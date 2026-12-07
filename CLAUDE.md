@@ -105,6 +105,9 @@ src/
   lib/
     data.ts         # seed↔Supabase fetch boundary (see "Data Layer")
     news.ts         # новости — локально
+    project-videos.ts  # ролики YouTube по slug проекта — локально, без БД. Читают
+                    # /projects/[id] (ProjectVideos: плеер-фасад + миниатюры) и
+                    # брошюра (PztmShowcase — QR). Постеры в public/portfolio/pztm/
     company-facts.ts  # Подтверждённые сканами факты: БИН, адрес, телефон, лицензии,
                     # год основания, yearsOnMarket(). Единственный источник для них.
     site.ts         # SITE_URL (canonical origin)
@@ -206,8 +209,9 @@ A new project lands on the map automatically if its `location` text resolves; ot
 - After editing print pages you MUST rebuild or the public file goes stale. Hero button, /services
   button, Footer link and /admin/portfolio preview all point to the static `/portfolio.pdf`.
 - Branded QR (gold WAG triangle in the centre) = `print/BrandQr.tsx`: built inline from `qrcode`
-  as vector paths, error correction H, same look as `scripts/build-brand-qr.mjs`. Used for the two
-  ПЗТМ construction videos (`PztmShowcase.tsx`, `PZTM_VIDEOS`), the testimonials card and the site
+  as vector paths, error correction H, same look as `scripts/build-brand-qr.mjs`. Used for the three
+  ПЗТМ construction videos (`PztmShowcase.tsx`; URLs from `src/lib/project-videos.ts`, all in one
+  row of cards — the page has no room for a second row), the testimonials card and the site
   link on the contacts page; the cards are links in the PDF. Keep URLs short (`youtu.be/<id>`, no
   `?si=`). Verify scans with ZXing (`zxing-cpp`), not OpenCV — OpenCV can't read rounded finder
   patterns at all.

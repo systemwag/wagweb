@@ -546,6 +546,8 @@ const SEED_PARTNER_FILES: { file: string; name: string }[] = [
   { file: 'Снимок экрана 2025-06-21 162017-Photoroom.png', name: 'СПК «Актобе»' },
   { file: '7a29c2e4-bc43-4817-8212-f7e985ee9929.jpg',  name: 'СПС Энерго' },
   { file: '2.png',          name: 'Зерде Керамика' },
+  { file: 'cinkler.png',    name: 'Цинклер' },
+  { file: 'adala-group.png', name: 'Adala Group' },
 ];
 
 const SEED_PARTNERS: Partner[] = SEED_PARTNER_FILES.map((p, i) => ({

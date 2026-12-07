@@ -1170,9 +1170,14 @@
 /* ═══════════════════════════════════════════════════════════════════
    15 · PARTNERS
    ═══════════════════════════════════════════════════════════════════ */
+/* Four per row; flex rather than grid so an incomplete last row (18 logos =
+   4 × 4 + 2) sits centred instead of hanging off the left edge. Rows still
+   stretch to share the free height (align-content: stretch). */
 .partnersGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: stretch;
   gap: 3mm;
   margin: 3mm 0;
   flex: 1;
@@ -1182,6 +1187,7 @@
    thin emblem). Each cell now reads as part of one system instead of
    a collage of unrelated assets. */
 .partnerCard {
+  flex: 0 0 calc((100% - 9mm) / 4);  /* four per row in .partnersGrid */
   display: flex;
   flex-direction: column;
   background: var(--plate);
@@ -1476,17 +1482,22 @@
 /* 3:4, not 2:3 — frees ~10 mm for the video QR cards below; two of the
    three portrait shots are 3:4 originals anyway. */
 .pztmPortRow .pztmPhoto { aspect-ratio: 3 / 4; }
+/* All videos in one row: the page has no room for a second row of cards
+   (a 3rd card on its own row overflowed by ~31 mm). Three cards of ~57 mm
+   take a 20 mm QR and the title at body size; minmax(0, …) keeps the
+   columns equal — with plain 1fr the unbreakable youtu.be link widened its
+   column past the page edge. The link (≈29 mm) just fits the text column. */
 .pztmVideoRow {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; margin-top: 2.5mm;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3mm; margin-top: 2.5mm;
 }
 .pztmVideo {
-  display: flex; align-items: center; gap: 4mm; padding: 3mm;
+  display: flex; align-items: center; gap: 2.5mm; padding: 2.5mm;
   border-radius: 1.5mm; border: 0.15mm solid rgba(255,255,255,0.14);
   background: var(--c-dark-2);
   color: inherit; text-decoration: none;
 }
-.pztmVideoQr { display: block; flex: 0 0 25mm; width: 25mm; height: 25mm; }
-.pztmVideoText { display: flex; flex-direction: column; gap: 1.8mm; min-width: 0; }
+.pztmVideoQr { display: block; flex: 0 0 20mm; width: 20mm; height: 20mm; }
+.pztmVideoText { display: flex; flex-direction: column; gap: 1.4mm; min-width: 0; }
 .pztmVideoKicker {
   display: flex; align-items: center; gap: 1.5mm;
   font-family: var(--heading); font-size: var(--t-meta); font-weight: 600;
@@ -1494,10 +1505,10 @@
 }
 .pztmVideoKicker svg { width: 2.2mm; height: 2.2mm; fill: currentColor; flex-shrink: 0; }
 .pztmVideoTitle {
-  font-family: var(--heading); font-size: var(--t-lead); font-weight: 700;
+  font-family: var(--heading); font-size: var(--t-body); font-weight: 700;
   color: #F0F2F8; line-height: 1.25;
 }
-.pztmVideoUrl { font-size: var(--t-meta); color: rgba(240,242,248,0.6); letter-spacing: 0.02em; }
+.pztmVideoUrl { font-size: var(--t-meta); color: rgba(240,242,248,0.6); }
 
 .pztmNetBand {
   margin-top: auto; padding: 5mm 6mm; background: var(--c-dark);

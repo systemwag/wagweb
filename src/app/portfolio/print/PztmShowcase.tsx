@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import styles from './print.module.css';
 import d from './case.module.css';
 import BrandQr from './BrandQr';
+import { getProjectVideos, PZTM_SLUG, youtubeUrl } from '@/lib/project-videos';
 
 /* ─────────────────────────────────────────────────────────────────
    ПЗТМ LTD — bespoke СМР (construction) showcase, 2 pages, opening the
@@ -76,6 +77,7 @@ const COPY: Record<'ru' | 'en', PztmCopy> = {
     videos: [
       'Ход строительства рельсосварочного предприятия',
       'Железнодорожный путь завода · аэросъёмка, октябрь 2026',
+      'Железнодорожный путь на площадке · аэросъёмка, ноябрь 2026',
     ],
     netTitle: 'ПЕРЕУСТРОЙСТВО ИНЖЕНЕРНЫХ СЕТЕЙ · 8,3 КМ',
     networks: [
@@ -128,6 +130,7 @@ const COPY: Record<'ru' | 'en', PztmCopy> = {
     videos: [
       'Construction of the rail welding plant',
       'The plant’s railway track · aerial footage, October 2026',
+      'Railway track on the plant site · aerial footage, November 2026',
     ],
     netTitle: 'UTILITY NETWORK RELOCATIONS · 8.3 KM',
     networks: [
@@ -139,12 +142,11 @@ const COPY: Record<'ru' | 'en', PztmCopy> = {
   },
 };
 
-/* Construction videos on the company YouTube channel. Short youtu.be links
-   without the ?si= share token: the QR stays small and easy to scan. */
-const PZTM_VIDEOS = [
-  'https://youtu.be/7EKiLv8AG2c',
-  'https://youtu.be/TY2lyMrE9Vg',
-];
+/* Construction videos on the company YouTube channel — the same list the
+   ПЗТМ project page on the site plays (src/lib/project-videos.ts). Short
+   youtu.be links without the ?si= share token: the QR stays small and easy
+   to scan. */
+const PZTM_VIDEOS = getProjectVideos(PZTM_SLUG).map((v) => youtubeUrl(v.youtubeId));
 
 /* Landscape site photos — shown first, in landscape cells (never cropped
    into a vertical frame). */
@@ -269,7 +271,7 @@ export default function PztmShowcase({
                 <span className={styles.pztmVideoText}>
                   <span className={styles.pztmVideoKicker}>
                     <svg viewBox="0 0 10 10" aria-hidden><path d="M2 1l7 4-7 4z" /></svg>
-                    {c.videoKicker} {String(i + 1).padStart(2, '0')} · YouTube
+                    {c.videoKicker} {String(i + 1).padStart(2, '0')}
                   </span>
                   <span className={styles.pztmVideoTitle}>{c.videos[i]}</span>
                   <span className={styles.pztmVideoUrl}>{url.replace('https://', '')}</span>

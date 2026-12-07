@@ -237,6 +237,180 @@
   display: block;
 }
 
+/* ── Видео с объекта (ProjectVideos) ── */
+.videos {
+  margin-bottom: var(--space-md);
+}
+
+.videoFrame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: var(--bg-secondary);
+}
+
+.videoIframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.videoPoster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.videoPosterImg {
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out), filter 0.3s ease;
+  filter: brightness(0.82);
+}
+
+.videoPoster:hover .videoPosterImg,
+.videoPoster:focus-visible .videoPosterImg {
+  transform: scale(1.03);
+  filter: brightness(0.95);
+}
+
+.videoPlay {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(4,6,12,0.7);
+  border: 1px solid rgba(212,168,67,0.45);
+  color: var(--gold);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  transition: background 0.25s ease, transform 0.25s var(--ease-out), border-color 0.25s ease;
+  /* Иконка «play» оптически смещена вправо от центра круга */
+  padding-left: 4px;
+}
+
+.videoPoster:hover .videoPlay,
+.videoPoster:focus-visible .videoPlay {
+  background: rgba(212,168,67,0.16);
+  border-color: var(--gold);
+  transform: scale(1.08);
+}
+
+.videoCaption {
+  margin-top: var(--space-sm);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.videoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--gold);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.videoLink:hover { color: var(--gold-light); }
+
+.videoThumbs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+/* Как миниатюры фотогалереи: приглушены, активная — в золотой рамке. */
+.videoThumb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+
+.videoThumb:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+.videoThumbImgWrap {
+  position: relative; /* anchor for next/image fill */
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: var(--bg-secondary);
+  opacity: 0.62;
+  transition: border-color 0.2s, opacity 0.2s;
+}
+
+.videoThumb:hover .videoThumbImgWrap {
+  border-color: rgba(212,168,67,0.3);
+  opacity: 1;
+}
+
+.videoThumbActive .videoThumbImgWrap {
+  border-color: var(--gold);
+  opacity: 1;
+}
+
+.videoThumbImg {
+  object-fit: cover;
+}
+
+.videoThumbPlay {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(4,6,12,0.7);
+  border: 1px solid rgba(212,168,67,0.45);
+  color: var(--gold);
+  padding-left: 2px;
+}
+
+.videoThumbTitle {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+.videoThumb:hover .videoThumbTitle,
+.videoThumbActive .videoThumbTitle {
+  color: var(--text-secondary);
+}
+
 /* Text */
 .sectionHeading {
   margin: var(--space-xl) 0 var(--space-md);

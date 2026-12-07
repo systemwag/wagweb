@@ -454,6 +454,8 @@ const EN_CONTENT: PrintContent = {
       { file: 'Снимок экрана 2025-06-21 162017-Photoroom.png', name: 'SPK Aktobe' },
       { file: '7a29c2e4-bc43-4817-8212-f7e985ee9929.jpg', name: 'SPS Energo' },
       { file: '2.png',          name: 'Zerde Keramika' },
+      { file: 'cinkler.png',    name: 'Tsinkler' },
+      { file: 'adala-group.png', name: 'Adala Group' },
     ],
     repeatLabel: 'CLIENTS WITH REPEAT CONTRACTS',
     registryLabel: 'FULL CLIENT REGISTRY · www.westarlangroup.kz',

@@ -4,7 +4,9 @@ import Link                  from 'next/link';
 import Footer                from '@/components/Footer/Footer';
 import BreadcrumbJsonLd      from '@/components/ui/BreadcrumbJsonLd';
 import ProjectGallery        from './ProjectGallery';
+import ProjectVideos         from './ProjectVideos';
 import { getProjectBySlug, getProjectSlugs } from '@/lib/data';
+import { getProjectVideos }  from '@/lib/project-videos';
 import styles                from './project.module.css';
 
 interface Props {
@@ -33,6 +35,8 @@ export default async function ProjectPage({ params }: Props) {
   const project = await getProjectBySlug(id);
 
   if (!project) notFound();
+
+  const videos = getProjectVideos(project.slug);
 
   return (
     <>
@@ -116,6 +120,8 @@ export default async function ProjectPage({ params }: Props) {
 
                 <h2 className={`heading-3 ${styles.sectionHeading}`}>Описание проекта</h2>
                 <p className={styles.description}>{project.description}</p>
+
+                {videos.length > 0 && <ProjectVideos videos={videos} />}
 
                 <h2 className={`heading-3 ${styles.sectionHeading}`}>Выполненные работы</h2>
                 <p className={styles.description}>
