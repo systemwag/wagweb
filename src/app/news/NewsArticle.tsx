@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import CardLink from '@/components/Overlay/CardLink';
 import { getNewsItems, type NewsItem } from '@/lib/news';
+import { tie } from '@/lib/typo';
 import NewsGallery from './[slug]/NewsGallery';
 import VideoEmbed from './[slug]/VideoEmbed';
 import styles from './[slug]/article.module.css';
@@ -22,9 +23,9 @@ export default function NewsArticle({ item, variant }: { item: NewsItem; variant
         {item.location && <span className={styles.location}>{item.location}</span>}
       </div>
       {inWindow
-        ? <h2 id="window-title" className={styles.title} data-window-title="">{item.title}</h2>
-        : <h1 className={`heading-1 ${styles.title}`}>{item.title}</h1>}
-      <p className={styles.lead}>{item.excerpt}</p>
+        ? <h2 id="window-title" className={styles.title} data-window-title="">{tie(item.title)}</h2>
+        : <h1 className={`heading-1 ${styles.title}`}>{tie(item.title)}</h1>}
+      <p className={styles.lead}>{tie(item.excerpt)}</p>
     </header>
   );
 
@@ -53,7 +54,7 @@ export default function NewsArticle({ item, variant }: { item: NewsItem; variant
       <div className={styles.layout}>
         <article className={styles.article}>
           {item.body.map((para, idx) => (
-            <p key={idx} className={styles.para}>{para}</p>
+            <p key={idx} className={styles.para}>{tie(para)}</p>
           ))}
           {item.video && <VideoEmbed video={item.video} />}
         </article>
@@ -65,7 +66,7 @@ export default function NewsArticle({ item, variant }: { item: NewsItem; variant
               {item.facts.map((fact) => (
                 <div key={fact.label} className={styles.fact}>
                   <dt className={styles.factLabel}>{fact.label}</dt>
-                  <dd className={styles.factValue}>{fact.value}</dd>
+                  <dd className={styles.factValue}>{tie(fact.value)}</dd>
                 </div>
               ))}
             </dl>
@@ -95,7 +96,7 @@ export default function NewsArticle({ item, variant }: { item: NewsItem; variant
                 className={`glass-card ${styles.moreCard}`}
               >
                 <time className={styles.date} dateTime={other.date}>{other.dateLabel}</time>
-                <span className={styles.moreCardTitle}>{other.title}</span>
+                <span className={styles.moreCardTitle}>{tie(other.title)}</span>
               </CardLink>
             ))}
           </div>

@@ -79,7 +79,6 @@ export const HUBS: Hub[] = [
   { id: 'birshogyr',   label: 'Биршогыр',        anchor: 'birshogyr',    rank: 2 },
   { id: 'irgiz',       label: 'Иргиз',           anchor: 'irgiz',        rank: 2 },
   { id: 'aitekebi',    label: 'Айтеке би',       anchor: 'aitekebi',     rank: 2 },
-  { id: 'karabulak',   label: 'Карабулак',       anchor: 'karabulak',    rank: 2 },
   { id: 'taskala',     label: 'Тасқала',         anchor: 'taskala',      rank: 2 },
   { id: 'beyneu',      label: 'Бейнеу',          anchor: 'beyneu',       rank: 1 },
   { id: 'astana',      label: 'Астана',          anchor: 'astana',       rank: 1 },
@@ -101,6 +100,9 @@ export const PLACES: Place[] = [
   { id: 'kyzgaldakty',  label: 'ст. Кызгалдакты · р-н Астана', lat: 50.3100, lon: 57.1400, region: 'AKT', hub: 'aktobe', precision: 'approx' },
   { id: 'arbz',         label: 'Завод АРБЗ',                  lat: 50.2600, lon: 57.2400, region: 'AKT', hub: 'aktobe', precision: 'approx' },
   { id: 'ilek',         label: 'Илекский водозабор',          lat: 50.4200, lon: 57.1500, region: 'AKT', hub: 'aktobe', precision: 'approx' },
+  /* Алгинский район, но до Актобе 20–30 км: сёла входят в тот же узел */
+  { id: 'zheruiyk',     label: 'с. Жеруйык · Алгинский р-н',  lat: 50.1776, lon: 56.9262, region: 'AKT', hub: 'aktobe', precision: 'exact' },
+  { id: 'amangeldy',    label: 'с. Амангелды · Алгинский р-н', lat: 50.2939, lon: 57.5758, region: 'AKT', hub: 'aktobe', precision: 'exact' },
 
   /* Хромтауский узел */
   { id: 'koktau',     label: 'пос. Коктау · Хромтауский р-н', lat: 50.2500, lon: 58.4500, region: 'AKT', hub: 'khromtau', precision: 'approx' },
@@ -121,23 +123,20 @@ export const PLACES: Place[] = [
 
   /* Актюбинская область — районы и линейные станции */
   { id: 'koltaban',    label: 'Кольтабанский с.о. · Байганинский р-н', lat: 48.6000, lon: 55.7000, region: 'AKT', hub: 'baiganin',    precision: 'district' },
-  { id: 'kenzhaly',    label: 'ст. Кенжалы',              lat: 48.6500, lon: 55.8000, region: 'AKT', hub: 'baiganin',    precision: 'approx' },
+  { id: 'kenzhaly',    label: 'ст. Кенжалы',              lat: 48.9405, lon: 56.2319, region: 'AKT', hub: 'baiganin',    precision: 'exact' },
   { id: 'shubarkuduk', label: 'ст. Шубаркудук',           lat: 49.1400, lon: 56.4900, region: 'AKT', hub: 'shubarkuduk', precision: 'exact' },
   { id: 'zhem',        label: 'ст. Жем (Эмба)',           lat: 48.8300, lon: 58.1400, region: 'AKT', hub: 'zhem',        precision: 'exact' },
-  { id: 'birshogyr',   label: 'ст. Биршогыр',             lat: 48.5500, lon: 58.5000, region: 'AKT', hub: 'birshogyr',   precision: 'approx' },
+  { id: 'birshogyr',   label: 'ст. Биршогыр',             lat: 48.4597, lon: 58.5533, region: 'AKT', hub: 'birshogyr',   precision: 'exact' },
   { id: 'irgiz',       label: 'Иргизский район',          lat: 48.6100, lon: 61.2700, region: 'AKT', hub: 'irgiz',       precision: 'district' },
   { id: 'aitekebi',    label: 'Айтекебийский район',      lat: 50.2000, lon: 62.1400, region: 'AKT', hub: 'aitekebi',    precision: 'district' },
-  { id: 'karabulak',   label: 'Карабулакский с.о.',       lat: 50.7500, lon: 56.5000, region: 'AKT', hub: 'karabulak',   precision: 'district',
-    note: 'Сельский округ не уточнён в БД — координата по Мартукскому району. Проверить.' },
 
   /* Центр, юг, восток */
   { id: 'astana',   label: 'Астана',                    lat: 51.1605, lon: 71.4704, region: 'AST', hub: 'astana',   precision: 'exact' },
   { id: 'shymkent', label: 'Шымкент',                   lat: 42.3417, lon: 69.5901, region: 'SHY', hub: 'shymkent', precision: 'exact' },
   { id: 'bakty',    label: 'Бакты · Урджарский р-н',    lat: 46.6800, lon: 82.7200, region: 'ABA', hub: 'bakty',    precision: 'approx' },
-  { id: 'khorgos',  label: 'СЭЗ «Хоргос — Восточные ворота»', lat: 44.2100, lon: 80.3600, region: 'ZHE', hub: 'khorgos', precision: 'approx',
-    note: 'В БД указана Алматинская обл.; после реформы 2022 г. Панфиловский р-н — Жетысуская обл.' },
-  { id: 'kospan',   label: 'с. Коспан',                 lat: 44.2000, lon: 78.4000, region: 'ZHE', hub: 'kospan',   precision: 'region',
-    note: 'Точное село не подтверждено источником — координата ориентировочная.' },
+  { id: 'khorgos',  label: 'СЭЗ «Хоргос — Восточные ворота»', lat: 44.2100, lon: 80.3600, region: 'ZHE', hub: 'khorgos', precision: 'approx' },
+  /* В проекте — «Коспан»; на картах село на реке Биже подписано «Каспан» */
+  { id: 'kospan',   label: 'с. Коспан · Кербулакский р-н', lat: 44.4950, lon: 78.2669, region: 'ZHE', hub: 'kospan', precision: 'exact' },
 
   /* Зарубежье */
   { id: 'novotroitsk', label: 'Новотроицк · Оренбургская обл.', lat: 51.2000, lon: 58.3100, region: 'RU-ORE', hub: 'novotroitsk', precision: 'exact' },
@@ -154,6 +153,8 @@ const RULES: Array<{ place: string; match: RegExp }> = [
   { place: 'kyzgaldakty', match: /кызгалдакты/ },
   { place: 'razezd41',    match: /41[-\s]?(й\s)?разъезд/ },
   { place: 'ilek',        match: /илекск/ },
+  { place: 'zheruiyk',    match: /жеруй?ы[кш]|ушкуд[ыу]к/ },
+  { place: 'amangeldy',   match: /аман[гк]елд[иы]|карабулак/ },
   { place: 'arbz',        match: /арбз/ },
   { place: 'aktobe-1',    match: /актобе[-\s]?(1|i{1,2}|2)\b/ },
   { place: 'zhinishke',   match: /жинишке/ },
@@ -181,7 +182,6 @@ const RULES: Array<{ place: string; match: RegExp }> = [
   { place: 'birshogyr',   match: /биршогыр|бирыштр|биршогир/ },
   { place: 'irgiz',       match: /иргиз/ },
   { place: 'aitekebi',    match: /айтекеби/ },
-  { place: 'karabulak',   match: /карабулак/ },
 
   { place: 'novotroitsk', match: /новотроицк/ },
   { place: 'khorgos',     match: /хоргос/ },

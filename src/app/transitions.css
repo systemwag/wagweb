@@ -4,12 +4,18 @@
  *
  * Правила:
  * — движется только названное; остальная страница живая и под переходом не мигает;
- * — старая картинка лежит под новой целой, пока та не закроет её: если гасить
- *   обе сразу, между ними на миг проступает фон («моргание»);
+ * — фото: старая картинка лежит под новой целой, пока та не закроет её. Текст:
+ *   старый гаснет за --vt-leave и не растягивается, новый проявляется следом на
+ *   той же подложке — двух текстов сразу не видно;
  * — переходы короткие: пока идёт один, React придерживает следующий.
  */
 
-:root { --window-bg: #080C16; }
+:root {
+  --window-bg: #080C16;
+  --vt-leave: 90ms;
+  /* Снимки с разных камер — к одному тону, без пересъёмки */
+  --photo-tone: saturate(0.86) contrast(1.03) brightness(0.95);
+}
 
 /* Клики во время перехода проходят к странице */
 ::view-transition { pointer-events: none; }
@@ -37,7 +43,18 @@ body > header { view-transition-name: site-header; }
 ::view-transition-new(site-header) { animation: none; }
 
 /* Окно и фото темнят и шапку: там ей отдельная картинка не нужна */
-html:active-view-transition-type(window, shot) body > header { view-transition-name: none; }
+html:active-view-transition-type(window, shot, shot-next, shot-prev) body > header,
+html:active-view-transition-type(photo-swap):has([data-overlay] [data-window-scroller]) body > header { view-transition-name: none; }
+
+/*
+ * Если страница прокручена больше чем на ~4000 px, Chrome (158–159) во время перехода
+ * не рисует закреплённое: пропадают шапка и затемнение, окно гаснет в пустую панель.
+ * На 0,3 с перехода они встают на ту же высоту самой страницы (--page-y, morph.ts).
+ */
+html:active-view-transition-type(window, shot, shot-next, shot-prev, photo-swap) {
+  & body > header { position: absolute; margin-top: var(--page-y); }
+  & body > [data-overlay] { position: absolute; inset: var(--page-y) auto auto 0; width: 100%; height: 100dvh; }
+}
 
 ::view-transition-old(.page) { animation: var(--dur-nav) vt-hold; mix-blend-mode: normal; }
 ::view-transition-new(.page) {
@@ -50,31 +67,33 @@ html:active-view-transition-type(window, shot) body > header { view-transition-n
 
 ::view-transition-group(wag-window),
 ::view-transition-group(wag-photo),
-::view-transition-group(wag-title),
 ::view-transition-group(wag-shot) {
   animation-duration: var(--dur-nav);
   animation-timing-function: var(--ease-out);
 }
 ::view-transition-group(wag-window) { z-index: 200; border-radius: var(--radius-lg); }
 ::view-transition-group(wag-photo)  { z-index: 201; }
-::view-transition-group(wag-title)  { z-index: 202; }
 ::view-transition-group(wag-shot)   { z-index: 301; }
 
 ::view-transition-image-pair(wag-window) { overflow: clip; border-radius: var(--radius-lg); }
 ::view-transition-image-pair(wag-photo),
 ::view-transition-image-pair(wag-shot) { overflow: clip; }
 
-::view-transition-old(wag-window),
 ::view-transition-old(wag-photo),
 ::view-transition-old(wag-shot) { animation: var(--dur-nav) vt-hold; mix-blend-mode: normal; }
-::view-transition-new(wag-window),
 ::view-transition-new(wag-photo),
 ::view-transition-new(wag-shot) {
-  animation: calc(var(--dur-nav) * 0.6) ease-out both vt-in;
+  animation: 120ms ease-out both vt-in;
   mix-blend-mode: normal;
 }
+/* Карточка и окно — в натуральную величину на общей подложке, рамка их открывает */
+::view-transition-image-pair(wag-window) { background: var(--window-bg); }
+/* Карточки на экране нет или это телефон — окно летит само, подложка не нужна */
+html:active-view-transition-type(window-alone)::view-transition-image-pair(wag-window) { background: none; }
 ::view-transition-old(wag-window),
-::view-transition-new(wag-window) { background: var(--window-bg); }
+::view-transition-new(wag-window) { width: auto; height: auto; mix-blend-mode: normal; }
+::view-transition-old(wag-window) { animation: var(--vt-leave) linear both vt-out; }
+::view-transition-new(wag-window) { animation: 160ms ease-out 60ms both vt-in; }
 
 /* Фото кадрируется по дороге, а не сплющивается */
 ::view-transition-old(wag-photo),
@@ -82,20 +101,12 @@ html:active-view-transition-type(window, shot) body > header { view-transition-n
 ::view-transition-old(wag-shot),
 ::view-transition-new(wag-shot) { height: 100%; object-fit: cover; }
 
-/* Заголовок: старое начертание быстро уступает новому */
-::view-transition-old(wag-title) { animation: calc(var(--dur-nav) * 0.4) ease-out both vt-out; mix-blend-mode: normal; }
-::view-transition-new(wag-title) { animation: calc(var(--dur-nav) * 0.7) ease-out calc(var(--dur-nav) * 0.2) both vt-in; mix-blend-mode: normal; }
-
 /* У новости с видео фото в окне нет — старое уходит само */
-::view-transition-old(wag-photo):only-child,
-::view-transition-old(wag-title):only-child { animation: var(--dur-ui) ease-out both vt-out; }
+::view-transition-old(wag-photo):only-child { animation: var(--dur-ui) ease-out both vt-out; }
 
 /* Карточки на экране нет (открыли «Вперёд», закрыли после листания) — из центра */
 ::view-transition-new(wag-window):only-child { animation: var(--dur-nav) var(--ease-out) both vt-grow; }
 ::view-transition-old(wag-window):only-child { animation: var(--dur-ui) ease-in both vt-shrink; }
-::view-transition-new(.window-dock) { animation: var(--dur-nav) ease-out both vt-in; }
-::view-transition-old(.window-dock) { animation: var(--dur-ui) ease-out both vt-out; }
-::view-transition-group(.window-dock) { z-index: 203; }
 
 @media (max-width: 767px) {
   ::view-transition-new(wag-window):only-child { animation: var(--dur-nav) var(--ease-out) both vt-sheet-in; }
@@ -115,22 +126,34 @@ html:active-view-transition-type(window-next, window-prev) [data-window-close] {
 ::view-transition-group(.window-prev) { z-index: 201; }
 ::view-transition-image-pair(.window-next),
 ::view-transition-image-pair(.window-prev) { overflow: clip; border-radius: var(--radius-lg); }
-::view-transition-old(.window-next) { --vt-to: -24px; animation: var(--dur-panel) var(--ease-out) both vt-give-way; }
-::view-transition-new(.window-next) { --vt-from: 48px; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
-::view-transition-old(.window-prev) { --vt-to: 24px; animation: var(--dur-panel) var(--ease-out) both vt-give-way; }
-::view-transition-new(.window-prev) { --vt-from: -48px; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
+::view-transition-old(.window-next),
+::view-transition-old(.window-prev) { animation: var(--vt-leave) linear both vt-give-way; }
+::view-transition-new(.window-next),
+::view-transition-new(.window-prev) { animation: var(--dur-panel) var(--ease-out) 80ms both vt-arrive; }
+::view-transition-old(.window-next) { --vt-to: -16px; }
+::view-transition-new(.window-next) { --vt-from: 32px; }
+::view-transition-old(.window-prev) { --vt-to: 16px; }
+::view-transition-new(.window-prev) { --vt-from: -32px; }
 
 /* ── Миниатюра → фото во весь экран ──────────────────────────── */
 
 ::view-transition-group(.shot-veil) { z-index: 300; }
-::view-transition-new(.shot-veil) { animation: var(--dur-ui) ease-out both vt-in; }
+::view-transition-group(.shot-veil) { z-index: 300; }
 ::view-transition-old(.shot-veil) { animation: var(--dur-panel) ease-out both vt-out; }
-::view-transition-group(.shot-next),
-::view-transition-group(.shot-prev) { z-index: 301; }
-::view-transition-old(.shot-next) { --vt-to: -32px; animation: var(--dur-ui) var(--ease-out) both vt-give-way; }
-::view-transition-new(.shot-next) { --vt-from: 48px; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
-::view-transition-old(.shot-prev) { --vt-to: 32px; animation: var(--dur-ui) var(--ease-out) both vt-give-way; }
-::view-transition-new(.shot-prev) { --vt-from: -48px; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
+
+/* Соседний кадр: рамка переходит от размера к размеру, снимки в ней целиком */
+::view-transition-group(wag-shot.shot-next),
+::view-transition-group(wag-shot.shot-prev) { animation-duration: var(--dur-panel); }
+::view-transition-image-pair(wag-shot.shot-next),
+::view-transition-image-pair(wag-shot.shot-prev) { overflow: visible; }
+::view-transition-old(wag-shot.shot-next),
+::view-transition-old(wag-shot.shot-prev) { object-fit: contain; animation: var(--dur-ui) var(--ease-out) both vt-give-way; }
+::view-transition-new(wag-shot.shot-next),
+::view-transition-new(wag-shot.shot-prev) { object-fit: contain; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
+::view-transition-old(.shot-next) { --vt-to: -32px; }
+::view-transition-new(.shot-next) { --vt-from: 48px; }
+::view-transition-old(.shot-prev) { --vt-to: 32px; }
+::view-transition-new(.shot-prev) { --vt-from: -48px; }
 
 /* Другое фото в той же рамке */
 ::view-transition-image-pair(.photo-swap) { overflow: clip; border-radius: var(--radius-lg); }
@@ -145,11 +168,13 @@ html:active-view-transition-type(filter) [data-filter-bar] { view-transition-nam
 ::view-transition-old(filter-bar) { display: none; }
 ::view-transition-new(filter-bar) { animation: none; }
 
-::view-transition-group(.card-move) { animation-duration: var(--dur-nav); animation-timing-function: var(--ease-out); }
-::view-transition-old(.card-move) { animation: var(--dur-panel) vt-hold; mix-blend-mode: normal; }
-::view-transition-new(.card-move) { animation: var(--dur-panel) ease-out both vt-in; mix-blend-mode: normal; }
-::view-transition-old(.card-out) { animation: var(--dur-ui) ease-out both vt-shrink; }
-::view-transition-new(.card-in) { animation: var(--dur-nav) var(--ease-out) both vt-grow; }
+/* Карточка едет сразу в новом виде и не растягивается: её открывает рамка */
+::view-transition-group(.card-move) { animation-duration: var(--dur-nav); animation-timing-function: var(--ease-out); z-index: 1; }
+::view-transition-image-pair(.card-move) { overflow: clip; border-radius: var(--radius-lg); background: #070A13; }
+::view-transition-old(.card-move) { display: none; }
+::view-transition-new(.card-move) { animation: none; width: auto; height: auto; mix-blend-mode: normal; }
+::view-transition-old(.card-out) { animation: var(--vt-leave) linear both vt-out; }
+::view-transition-new(.card-in) { animation: var(--dur-nav) var(--ease-out) var(--vt-leave) both vt-grow; }
 
 /* Реестр проектирования под карточками: сразу на новом месте, только проявляется */
 ::view-transition-group(.table-swap) { animation: none; }

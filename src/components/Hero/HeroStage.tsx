@@ -133,7 +133,8 @@ export default function HeroStage() {
           <div className={styles.sheet} data-scene={id} data-changed={changed} data-leaving={phase === 'leave' || undefined}>
             <picture>
               <source media={MOBILE} srcSet={sceneSvg(id, 'mobile')} />
-              <img className={styles.pencil} src={sceneSvg(id, 'full')} alt={SCENES[id].alt} decoding="async" fetchPriority="low" />
+              {/* Первый лист — самое крупное на экране: 5–15 КБ, грузится вперёд скриптов */}
+              <img className={styles.pencil} src={sceneSvg(id, 'full')} alt={SCENES[id].alt} decoding="async" fetchPriority={changed ? 'low' : 'high'} />
             </picture>
             {ready && (
               <DrawingScene

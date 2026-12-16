@@ -6,19 +6,16 @@ import Image from 'next/image';
 import CardLink from '@/components/Overlay/CardLink';
 import { useUrlFilter } from '@/components/Overlay/useUrlFilter';
 import { plural } from '@/lib/plural';
+import { glue } from '@/lib/typo';
 import type { DesignProject, DesignCategory } from '@/lib/types';
-import { CATEGORY_LABEL } from './design-view';
+import catalog from '@/components/Overlay/WorkCatalog.module.css';
+import { blueprint, CATEGORY_LABEL, categoryLabel } from './design-view';
 import styles from './design.module.css';
 
 const ALL_CATS: DesignCategory[] = ['full-cycle', 'design', 'documentation', 'feasibility'];
 
-const TABS = [
-  { key: 'all',           label: 'Все работы' },
-  { key: 'full-cycle',    label: 'Полный цикл' },
-  { key: 'design',        label: 'Рабочий проект' },
-  { key: 'documentation', label: 'Документация' },
-  { key: 'feasibility',   label: 'ТЭО' },
-];
+/** Сколько строк реестра видно сразу; остальные — под «Показать ещё». */
+const ROWS_SHOWN = 12;
 
 type SortKey = 'number' | 'client' | 'category';
 type SortDir = 'asc' | 'desc';
@@ -55,10 +52,10 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
   const results = useRef<HTMLDivElement>(null);
   const filter = useUrlFilter({ path: '/design', param: 'category', values: ALL_CATS, bar: controls, list: results });
   const activeTab = filter.value ?? 'all';
-  const setActiveTab = (tab: string) => filter.pick(tab === 'all' ? null : tab);
   const [search, setSearch]       = useState('');
   const [sortKey, setSortKey]     = useState<SortKey>('number');
   const [sortDir, setSortDir]     = useState<SortDir>('asc');
+  const [allRows, setAllRows]     = useState(false);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { 'full-cycle': 0, 'design': 0, 'documentation': 0, 'feasibility': 0 };
@@ -70,11 +67,13 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
     let list = projects;
     if (activeTab !== 'all') list = list.filter(p => p.category === activeTab);
     if (search.trim()) {
-      const q = search.toLowerCase();
-      list = list.filter(p =>
-        p.client.toLowerCase().includes(q) ||
-        p.works.some(w => w.toLowerCase().includes(q))
-      );
+      // Каждое слово запроса ищется во всех сведениях работы, а не только в названии заказчика.
+      const words = search.toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean);
+      list = list.filter(p => {
+        const text = [p.number, p.client, ...p.works, p.location, p.description, categoryLabel(p), CATEGORY_LABEL[p.category], p.year]
+          .filter(Boolean).join(' ').toLowerCase().replace(/ё/g, 'е');
+        return words.every(w => text.includes(w));
+      });
     }
     return [...list].sort((a, b) => {
       let av: string | number = '', bv: string | number = '';
@@ -94,84 +93,80 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
 
   const sort = { sortKey, sortDir, onSort: handleSort };
 
-  const resetFilters = () => { setSearch(''); setActiveTab('all'); };
+  const resetFilters = () => { setSearch(''); filter.pick(null); };
   const isFiltered = !!(search || activeTab !== 'all');
 
-  /* Работы с чертежами показываем карточками над таблицей — у них есть что
-     показать глазами, и они должны быть первым, что видит посетитель.
-     Остальные остаются строками, чтобы реестр на сотню записей оставался
-     обозримым. Разбиение идёт уже после фильтров и поиска, поэтому обе
-     части всегда согласованы между собой. */
+  /* Работы с чертежами — карточками над таблицей: их есть чем показать. Остальные —
+     строками. Делим уже после фильтра и поиска, поэтому обе части согласованы. */
   const withDrawings = useMemo(() => filtered.filter(p => p.images.length > 0), [filtered]);
   const rest         = useMemo(() => filtered.filter(p => p.images.length === 0), [filtered]);
 
+  // При поиске видны сразу все найденные строки
+  const searching = search.trim() !== '';
+  const firstRows = rest.slice(0, ROWS_SHOWN);
+  const moreRows = rest.slice(ROWS_SHOWN);
+
+  const chip = (to: DesignCategory | null, label: string, count: number) => (
+    <a
+      key={to ?? ''}
+      href={filter.hrefFor(to)}
+      className={catalog.chip}
+      aria-current={filter.value === to}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        filter.pick(to);
+      }}
+    >
+      {label}
+      <span className={catalog.chipCount}>{count}</span>
+    </a>
+  );
+
   return (
-    <div className={styles.tableBlock}>
+    /* Своя обёртка: закреплённый фильтр кончается вместе с реестром */
+    <div>
       {filter.watcher}
 
-      {/* ── Category stats ─────────────────────────────── */}
-      <div className={styles.statsStrip}>
-        {ALL_CATS.map(cat => (
-          <button
-            key={cat}
-            className={`${styles.statCard} ${styles[`statCard_${cat}`]} ${activeTab === cat ? styles.statCardActive : ''}`}
-            aria-pressed={activeTab === cat}
-            onClick={() => setActiveTab(activeTab === cat ? 'all' : cat)}
-          >
-            <div className={styles.statHeader}>
-              <span className={styles.statCount}>{counts[cat]}</span>
-              <span className={styles.statPct}>{Math.round((counts[cat] / projects.length) * 100)}%</span>
-            </div>
-            <span className={styles.statLabel}>{CATEGORY_LABEL[cat]}</span>
-            <div className={styles.statTrack}>
-              <div
-                className={`${styles.statFill} ${styles[`statFill_${cat}`]}`}
-                style={{ width: `${(counts[cat] / projects.length) * 100}%` }}
-              />
-            </div>
-          </button>
-        ))}
-      </div>
-
-      {/* ── Controls ────────────────────────────────────── */}
-      <div ref={controls} className={styles.controls}>
-        <div className={styles.tabs}>
-          {TABS.map(t => (
-            <button
-              key={t.key}
-              className={`${styles.tab} ${activeTab === t.key ? styles.tabActive : ''}`}
-              aria-pressed={activeTab === t.key}
-              onClick={() => setActiveTab(t.key)}
-            >
-              {t.label}
-              <span className={styles.tabCount}>
-                {t.key === 'all' ? projects.length : (counts[t.key] ?? 0)}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <div className={styles.searchWrap}>
-          <svg className={styles.searchIcon} viewBox="0 0 16 16" fill="none" width="14" height="14">
-            <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.4"/>
-            <path d="M10.5 10.5l3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
-          </svg>
-          <input
-            className={styles.search}
-            type="search"
-            enterKeyHint="search"
-            aria-label="Поиск по реестру"
-            placeholder="Заказчик или вид работ..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-          {search && (
-            <button type="button" className={styles.searchClear} onClick={() => setSearch('')} aria-label="Очистить">✕</button>
-          )}
+      {/* Та же строка фильтра, что на «Строительстве» и «Обслуживании» */}
+      <div ref={controls} className={catalog.bar} data-filter-bar="">
+        <div className="container">
+          <nav className={catalog.chips} aria-label="Фильтр">
+            {chip(null, 'Все', projects.length)}
+            {ALL_CATS.map((cat) => chip(cat, CATEGORY_LABEL[cat], counts[cat]))}
+          </nav>
         </div>
       </div>
 
+      <section className={styles.tableSection}>
+      <div className="container">
       <div ref={results} className={styles.results}>
+        <div className={styles.searchRow}>
+          <p className={styles.found} role="status">
+            {isFiltered
+              ? <>Найдено <strong>{filtered.length}</strong> из {projects.length}</>
+              : <><strong>{projects.length}</strong> {plural(projects.length, 'проектная работа', 'проектные работы', 'проектных работ')} в реестре</>}
+          </p>
+          <div className={styles.searchWrap}>
+            <svg className={styles.searchIcon} viewBox="0 0 16 16" fill="none" width="14" height="14" aria-hidden="true">
+              <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.4"/>
+              <path d="M10.5 10.5l3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+            </svg>
+            <input
+              className={styles.search}
+              type="search"
+              enterKeyHint="search"
+              aria-label="Поиск по реестру"
+              placeholder="Заказчик, объект, вид работ…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            {search && (
+              <button type="button" className={styles.searchClear} onClick={() => setSearch('')} aria-label="Очистить">✕</button>
+            )}
+          </div>
+        </div>
+
       {/* ── Карточки работ с чертежами ──────────────────── */}
       {withDrawings.length > 0 && (
         <div className={styles.showcase}>
@@ -198,7 +193,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
                 {/* Лист вписывается целиком: планы и профили кадрировать нельзя. */}
                 <div className={styles.dCardImage} data-card-photo="">
                   <Image
-                    src={p.images[0]}
+                    src={blueprint(p.images[0])}
                     alt={`${p.client} — чертёж проекта`}
                     fill
                     sizes="(max-width: 768px) 260px, (max-width: 1100px) 50vw, 420px"
@@ -221,13 +216,13 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
                 <div className={styles.dCardBody}>
                   <div className={styles.dCardTop}>
                     <span className={`${styles.badge} ${styles[`badge_${p.category}`]}`}>
-                      {CATEGORY_LABEL[p.category]}
+                      {categoryLabel(p)}
                     </span>
                     {p.year && <span className={styles.dCardYear}>{p.year}</span>}
                   </div>
 
-                  <h3 className={styles.dCardTitle} data-card-title="">{p.client}</h3>
-                  {p.description && <p className={styles.dCardDesc}>{p.description}</p>}
+                  <h3 className={styles.dCardTitle}>{glue(p.client)}</h3>
+                  {p.description && <p className={styles.dCardDesc}>{glue(p.description)}</p>}
 
                   {p.location && (
                     <span className={styles.dCardMeta}>
@@ -235,7 +230,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
                         <path d="M7 1C4.8 1 3 2.8 3 5c0 3.5 4 8 4 8s4-4.5 4-8c0-2.2-1.8-4-4-4z" stroke="currentColor" strokeWidth="1.2"/>
                         <circle cx="7" cy="5" r="1.3" stroke="currentColor" strokeWidth="1.2"/>
                       </svg>
-                      {p.location}
+                      {glue(p.location)}
                     </span>
                   )}
 
@@ -257,7 +252,11 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
       {/* ── Table ───────────────────────────────────────── */}
       {filtered.length === 0 ? (
         <div className={styles.empty}>
-          <div className={styles.emptyGlyph}>◻</div>
+          <svg className={styles.emptyGlyph} viewBox="0 0 48 48" fill="none" width="56" height="56" aria-hidden="true">
+            <path d="M8 6h22l8 8v12M8 6v36h16M30 6v8h8M14 18h12M14 25h8M14 32h6" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+            <circle cx="32" cy="33" r="7" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M37 38l6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
           <p className={styles.emptyText}>Ничего не найдено</p>
           <button className={styles.emptyReset} onClick={resetFilters}>Сбросить фильтры</button>
         </div>
@@ -277,57 +276,27 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
             <span className={styles.thWorks}>Состав работ</span>
           </div>
 
-          {/* Строка реестра — <details>: состав работ есть в странице сразу, поэтому
-              он печатается, находится поиском и раскрывается без скриптов. */}
-          {rest.map((p) => (
-            <details key={p.id} className={`${styles.record} ${styles[`record_${p.category}`]}`}>
-              <summary className={styles.row}>
-                <span className={styles.numBadge}>{String(p.number ?? '—').padStart(2, '0')}</span>
-                <span>
-                  <span className={styles.clientName}>{p.client}</span>
-                  {p.year && <span className={styles.yearPill}>{p.year}</span>}
-                </span>
-                <span className={styles.tdCat}>
-                  <span className={`${styles.badge} ${styles[`badge_${p.category}`]}`}>
-                    <span className={`${styles.badgeDot} ${styles[`badgeDot_${p.category}`]}`} />
-                    {CATEGORY_LABEL[p.category]}
-                  </span>
-                </span>
-                <span className={styles.tdWorks}>
-                  {p.works[0]}
-                  {p.works.length > 1 && (
-                    <span className={`${styles.moreTag} ${styles[`moreTag_${p.category}`]}`}>+{p.works.length - 1}</span>
-                  )}
-                </span>
-                <span className={styles.chevron} aria-hidden="true">
-                  <svg viewBox="0 0 10 6" fill="none" width="10" height="6">
-                    <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </span>
-              </summary>
+          {firstRows.map((p) => <Row key={p.id} p={p} />)}
 
-              <div className={styles.expandContent}>
-                <ol className={styles.worksList}>
-                  {p.works.map((w, i) => (
-                    <li key={i} className={styles.worksItem}>
-                      <span className={styles.worksIndex} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                      <span className={styles.worksText}>{w}</span>
-                    </li>
-                  ))}
-                </ol>
-                <Link
-                  href={`/design/${p.id}`}
-                  className={`${styles.cardLink} ${styles[`cardLink_${p.category}`]}`}
-                  scroll={false}
-                >
-                  Открыть карточку
-                  <svg viewBox="0 0 16 16" fill="none" width="12" height="12" aria-hidden="true">
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </Link>
-              </div>
+          {/* Остальное свёрнуто, но в разметке есть: ссылки видят поисковики,
+              а «найти на странице» в браузере само раскрывает нужное место */}
+          {moreRows.length > 0 && (
+            <details
+              className={styles.moreRows}
+              open={searching || allRows}
+              onToggle={(e) => {
+                const box = e.currentTarget;
+                if (searching || box.open === allRows) return;
+                setAllRows(box.open);
+                if (!box.open) box.querySelector('summary')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+              }}
+            >
+              <summary className={styles.moreButton} hidden={searching}>
+                {allRows ? 'Свернуть' : `Показать ещё ${moreRows.length}`}
+              </summary>
+              {moreRows.map((p) => <Row key={p.id} p={p} />)}
             </details>
-          ))}
+          )}
 
           <div className={styles.tableFooter}>
             {isFiltered ? (
@@ -352,6 +321,62 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
         </ViewTransition>
       )}
       </div>
+      </div>
+      </section>
     </div>
+  );
+}
+
+/** Строка реестра — <details>: состав работ есть в странице сразу, поэтому
+    он печатается, находится поиском и раскрывается без скриптов. */
+function Row({ p }: { p: DesignProject }) {
+  return (
+    <details className={`${styles.record} ${styles[`record_${p.category}`]}`}>
+      <summary className={styles.row}>
+        <span className={styles.numBadge}>{String(p.number ?? '—').padStart(2, '0')}</span>
+        <span>
+          <span className={styles.clientName}>{glue(p.client)}</span>
+          {p.year && <span className={styles.yearPill}>{p.year}</span>}
+        </span>
+        <span className={styles.tdCat}>
+          <span className={`${styles.badge} ${styles[`badge_${p.category}`]}`}>
+            <span className={`${styles.badgeDot} ${styles[`badgeDot_${p.category}`]}`} />
+            {categoryLabel(p)}
+          </span>
+        </span>
+        <span className={styles.tdWorks}>
+          {p.works[0]}
+          {p.works.length > 1 && (
+            <span className={`${styles.moreTag} ${styles[`moreTag_${p.category}`]}`}>+{p.works.length - 1}</span>
+          )}
+        </span>
+        <span className={styles.chevron} aria-hidden="true">
+          <svg viewBox="0 0 10 6" fill="none" width="10" height="6">
+            <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </span>
+      </summary>
+
+      <div className={styles.expandContent}>
+        <ol className={styles.worksList}>
+          {p.works.map((w, i) => (
+            <li key={i} className={styles.worksItem}>
+              <span className={styles.worksIndex} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span className={styles.worksText}>{w}</span>
+            </li>
+          ))}
+        </ol>
+        <Link
+          href={`/design/${p.id}`}
+          className={`${styles.cardLink} ${styles[`cardLink_${p.category}`]}`}
+          scroll={false}
+        >
+          Открыть карточку
+          <svg viewBox="0 0 16 16" fill="none" width="12" height="12" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </Link>
+      </div>
+    </details>
   );
 }

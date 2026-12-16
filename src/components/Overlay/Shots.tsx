@@ -1,8 +1,9 @@
 'use client';
 
-import { addTransitionType, startTransition, useRef, useState, ViewTransition, type KeyboardEvent, type MouseEvent } from 'react';
+import { addTransitionType, startTransition, useEffect, useRef, useState, ViewTransition, type KeyboardEvent, type MouseEvent } from 'react';
 import Image from 'next/image';
 import { useLightbox, type Shot } from './Lightbox';
+import { pinPage } from './morph';
 import styles from './Shots.module.css';
 
 /** Клик с Ctrl, Shift и подобным оставляем браузеру: новая вкладка, сохранить. */
@@ -20,6 +21,15 @@ export default function Shots({ shots, label }: { shots: Shot[]; label: string }
   const thumbs = useRef<(HTMLElement | null)[]>([]);
   const drawings = Boolean(shots[0]?.document);
 
+  // Выбранная миниатюра не прячется за краем ленты
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = strip.current;
+    const thumb = thumbs.current[active];
+    if (!box || !thumb || box.scrollWidth <= box.clientWidth) return;
+    box.scrollTo({ left: thumb.offsetLeft - (box.clientWidth - thumb.offsetWidth) / 2, behavior: 'smooth' });
+  }, [active]);
+
   const lightbox = useLightbox(
     shots,
     (i) => (i === active ? main.current : thumbs.current[i]),
@@ -32,6 +42,7 @@ export default function Shots({ shots, label }: { shots: Shot[]; label: string }
 
   const show = (i: number) => {
     if (i === shown) return;
+    pinPage();
     startTransition(() => {
       addTransitionType('photo-swap');
       setActive(i);
@@ -46,7 +57,7 @@ export default function Shots({ shots, label }: { shots: Shot[]; label: string }
 
   const big = (
     <Image
-      src={current.src}
+      src={current.preview ?? current.src}
       alt={current.alt}
       fill
       sizes="(max-width: 900px) 100vw, 800px"
@@ -85,9 +96,9 @@ export default function Shots({ shots, label }: { shots: Shot[]; label: string }
       </ViewTransition>
 
       {shots.length > 1 && (
-        <div className={styles.thumbs} role="group" aria-label={label} onKeyDown={onKeyDown}>
+        <div ref={strip} className={styles.thumbs} role="group" aria-label={label} onKeyDown={onKeyDown}>
           {shots.map((shot, i) => {
-            const img = <Image src={shot.src} alt="" fill sizes="160px" className={styles.img} />;
+            const img = <Image src={shot.preview ?? shot.src} alt="" fill sizes="160px" className={styles.img} />;
             const ref = (el: HTMLElement | null) => { thumbs.current[i] = el; };
             return drawings ? (
               i > 0 && (

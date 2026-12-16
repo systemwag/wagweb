@@ -1,3 +1,4 @@
+import { glue } from '@/lib/typo';
 import styles from './WorkTitle.module.css';
 
 /**
@@ -6,6 +7,6 @@ import styles from './WorkTitle.module.css';
  * не находилось бы поиском по странице и портилось при копировании.
  */
 export default function WorkTitle({ children }: { children: string }) {
-  return children.split(/(ж\/д)/iu).map((part, i) =>
+  return glue(children).split(/(ж\/д)/iu).map((part, i) =>
     (i % 2 ? <span key={i} className={styles.whole}>{part}</span> : part));
 }

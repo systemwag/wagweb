@@ -35,209 +35,22 @@
 
 /* ── Table section ─────────────────────────────────────── */
 .tableSection {
-  padding: 0 0 var(--space-3xl);
-  border-top: 1px solid var(--glass-border);
+  padding: 32px 0 var(--space-3xl);
 }
 
-.tableBlock { padding-top: var(--space-2xl); }
-
-/* ── Stats strip ───────────────────────────────────────── */
-.statsStrip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-bottom: 28px;
-}
-
-.statCard {
-  --stripe-color: var(--gold);
-  position: relative;
-  padding: 18px 18px 17px;
-  background:
-    repeating-linear-gradient(
-      0deg, transparent, transparent 3px,
-      rgba(255,255,255,0.011) 3px, rgba(255,255,255,0.011) 4px
-    ),
-    rgba(4, 6, 14, 0.72);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.2s, background 0.2s, transform 0.15s;
-  overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Цветная полоса сверху */
-.statCard::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--stripe-color) 0%, transparent 65%);
-  opacity: 0.8;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Accent corner */
-.statCard::after {
-  content: '';
-  position: absolute;
-  bottom: 0; right: 0;
-  width: 0; height: 0;
-  border-style: solid;
-  border-width: 0 0 14px 14px;
-  border-color: transparent transparent rgba(212,168,67,0.18) transparent;
-  pointer-events: none;
-}
-
-.statCard:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card-hover);
-}
-
-.statCard_full-cycle { --stripe-color: var(--gold); }
-.statCard_full-cycle:hover,
-.statCardActive.statCard_full-cycle {
-  border-color: rgba(212,168,67,0.35);
-}
-
-.statCard_design { --stripe-color: var(--teal); }
-.statCard_design::after  { border-color: transparent transparent rgba(0,196,167,0.18) transparent; }
-.statCard_design:hover,
-.statCardActive.statCard_design {
-  border-color: rgba(0,196,167,0.35);
-}
-
-.statCard_documentation { --stripe-color: var(--text-muted); }
-.statCard_documentation::after  { border-color: transparent transparent rgba(255,255,255,0.1) transparent; }
-.statCard_documentation:hover,
-.statCardActive.statCard_documentation {
-  border-color: rgba(255,255,255,0.18);
-}
-
-.statCard_feasibility { --stripe-color: var(--blue); }
-.statCard_feasibility::after  { border-color: transparent transparent rgba(79,132,255,0.18) transparent; }
-.statCard_feasibility:hover,
-.statCardActive.statCard_feasibility {
-  border-color: rgba(79,132,255,0.35);
-}
-
-.statHeader {
+/* ── Строка поиска ─────────────────────────────────────── */
+.searchRow {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  gap: 12px var(--space-lg);
+  margin-bottom: var(--space-xl);
 }
 
-.statCount {
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
+.found { font-size: 0.92rem; color: var(--text-secondary); }
+.found strong { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 
-.statPct {
-  font-family: monospace;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  letter-spacing: 0.05em;
-}
-
-.statLabel {
-  display: block;
-  font-size: 0.67rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-}
-
-.statTrack {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  height: 3px;
-  background: rgba(255,255,255,0.05);
-}
-
-.statFill {
-  height: 100%;
-  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 0 2px 2px 0;
-}
-
-.statFill_full-cycle    { background: linear-gradient(90deg, rgba(212,168,67,0.5), #D4A843); }
-.statFill_design        { background: linear-gradient(90deg, rgba(0,196,167,0.5), #00C4A7); }
-.statFill_documentation { background: linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.25)); }
-.statFill_feasibility   { background: linear-gradient(90deg, rgba(79,132,255,0.5), #4F84FF); }
-
-/* ── Controls ──────────────────────────────────────────── */
-.controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.tabs {
-  display: flex;
-  gap: 3px;
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 9px;
-  padding: 4px;
-  flex-wrap: wrap;
-}
-
-.tab {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 13px;
-  border-radius: 6px;
-  font-family: var(--font-heading);
-  font-size: 0.77rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: color 0.15s, background 0.15s;
-  white-space: nowrap;
-}
-
-.tab:hover { color: var(--text-primary); }
-
-.tabActive {
-  background: rgba(212,168,67,0.12);
-  color: var(--gold);
-  border: 1px solid rgba(212,168,67,0.2);
-}
-
-.tabCount {
-  font-size: 0.66rem;
-  font-family: monospace;
-  background: rgba(255,255,255,0.07);
-  border-radius: 8px;
-  padding: 1px 6px;
-  color: var(--text-muted);
-}
-
-.tabActive .tabCount {
-  background: rgba(212,168,67,0.15);
-  color: var(--gold);
-}
-
-.searchWrap {
-  position: relative;
-  margin-left: auto;
-}
+.searchWrap { position: relative; }
 
 .searchIcon {
   position: absolute;
@@ -255,7 +68,7 @@
   padding: 8px 36px 8px 34px;
   font-size: 0.84rem;
   color: var(--text-primary);
-  width: 260px;
+  width: 340px;
   transition: border-color 0.2s, background 0.2s;
   font-family: inherit;
 }
@@ -304,6 +117,28 @@
   gap: 16px;
   padding: 12px 16px;
 }
+
+/* Хвост реестра. Кнопка стоит под строками, хотя в разметке она первая */
+.moreRows { display: flex; flex-direction: column; border-top: 1px solid rgba(255,255,255,0.04); }
+
+.moreButton {
+  order: 1;
+  align-self: center;
+  margin: 18px 0;
+  padding: 11px 26px;
+  border: 1px solid rgba(212, 168, 67, 0.35);
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--gold);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color var(--t-base), border-color var(--t-base);
+}
+
+.moreButton::-webkit-details-marker { display: none; }
+.moreButton:hover { background: var(--gold-dim); border-color: var(--gold); }
+.moreButton[hidden] { display: none; }
 
 /* ── Table head ────────────────────────────────────────── */
 .tableHead {
@@ -448,7 +283,7 @@
 .restCount {
   font-family: monospace;
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255,255,255,0.08);
   border-radius: 999px;
@@ -459,6 +294,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--space-lg);
+}
+
+/* Один чертёж — во всю ширину: лист слева, сведения справа */
+@media (min-width: 769px) {
+  .showcaseGrid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .showcaseGrid > :only-child .dCard { flex-direction: row; }
+  .showcaseGrid > :only-child .dCardImage { flex: 0 0 46%; border-bottom: 0; border-right: 1px solid var(--glass-border); }
+  .showcaseGrid > :only-child .dCardBody { padding: 28px 32px; }
 }
 
 .dCard {
@@ -482,15 +325,15 @@
 
 .dCard_full-cycle   { --card-accent: var(--gold); }
 .dCard_design       { --card-accent: var(--teal); }
-.dCard_documentation{ --card-accent: var(--blue); }
-.dCard_feasibility  { --card-accent: var(--gold-light); }
+.dCard_documentation{ --card-accent: var(--text-secondary); }
+.dCard_feasibility  { --card-accent: var(--blue); }
 
-/* Чертёж вписывается целиком на светлой подложке — так читаются линии
-   плана; кадрирование под «обложку» уничтожает содержание листа. */
+/* Чертёж вписывается целиком: кадрирование под «обложку» уничтожает содержание
+   листа. Листы — в «синьке» на цвет страницы (design-view.ts), полей не видно. */
 .dCardImage {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: #f4f1ea;
+  background: var(--bg-primary);
   border-bottom: 1px solid var(--glass-border);
   overflow: hidden;
 }
@@ -510,8 +353,9 @@
   font-family: monospace;
   font-size: 0.7rem;
   font-weight: 600;
-  color: var(--bg-primary);
-  background: rgba(255,255,255,0.85);
+  color: var(--text-secondary);
+  background: rgba(4,6,12,0.78);
+  border: 1px solid rgba(255,255,255,0.14);
   border-radius: 4px;
   padding: 2px 7px;
 }
@@ -660,7 +504,7 @@
 
 .moreTag_full-cycle    { color: #D4A843; background: rgba(212,168,67,0.1);  border: 1px solid rgba(212,168,67,0.2); }
 .moreTag_design        { color: #00C4A7; background: rgba(0,196,167,0.1);   border: 1px solid rgba(0,196,167,0.2); }
-.moreTag_documentation { color: var(--text-muted); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); }
+.moreTag_documentation { color: var(--text-secondary); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); }
 .moreTag_feasibility   { color: #4F84FF; background: rgba(79,132,255,0.1);  border: 1px solid rgba(79,132,255,0.2); }
 
 /* ── Chevron ───────────────────────────────────────────── */
@@ -792,12 +636,7 @@
   gap: 12px;
 }
 
-.emptyGlyph {
-  font-size: 2.5rem;
-  opacity: 0.15;
-  line-height: 1;
-  margin-bottom: 4px;
-}
+.emptyGlyph { color: var(--gold); opacity: 0.7; }
 
 .emptyText {
   color: var(--text-muted);
@@ -821,14 +660,7 @@
 .emptyReset:hover { background: rgba(212,168,67,0.18); }
 
 /* ── Responsive ────────────────────────────────────────── */
-@media (max-width: 1024px) {
-  .statsStrip { grid-template-columns: repeat(2, 1fr); }
-}
-
 @media (max-width: 900px) {
-  .controls { flex-direction: column; align-items: stretch; }
-  .searchWrap { margin-left: 0; }
-  .search { width: 100%; }
   .tableHead,
   .row { grid-template-columns: 40px minmax(0, 1fr) 24px; gap: 12px; }
   .thCat,
@@ -838,21 +670,14 @@
   .expandContent { padding-left: 68px; }
 }
 
-@media (max-width: 600px) {
-  .statsStrip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .statCount { font-size: 1.5rem; }
-  .tabs { gap: 2px; }
-  .tab { padding: 5px 9px; font-size: 0.72rem; }
-  .tabCount { display: none; }
-}
-
 @media (max-width: 420px) {
-  .statsStrip { grid-template-columns: 1fr 1fr; }
   .expandContent { padding-left: 16px; }
 }
 
 /* Список работ на бумаге раскрыт целиком — кнопка и «+3» там лишние */
 @media print {
+  .moreButton,
+  .searchRow,
   .cardLink,
   .moreTag,
   .tdWorks,
@@ -874,33 +699,9 @@
   .heroTitle { margin: 0 0 var(--space-md); }
   .heroDesc { font-size: 1rem; line-height: 1.6; }
   .tableSection { padding-bottom: 64px; }
-  .tableBlock { padding-top: var(--space-lg); }
-
-  /* Те же четыре фильтра с теми же числами стоят в строке под шапкой */
-  .statsStrip { display: none; }
-
-  .controls { flex-wrap: nowrap; gap: 12px; margin-bottom: var(--space-lg); }
-  .tabs {
-    flex-wrap: nowrap;
-    gap: 4px;
-    margin-inline: calc(var(--space-md) * -1);
-    padding: 0 var(--space-md);
-    overflow-x: auto;
-    scrollbar-width: none;
-    background: none;
-    border: 0;
-    border-radius: 0;
-  }
-  .tab {
-    flex-shrink: 0;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-full);
-    font-size: 0.86rem;
-  }
-  .tabActive { border-color: rgba(212, 168, 67, 0.3); }
-  .tabCount { display: inline; }
+  .tableSection { padding-top: 20px; }
+  .searchRow { flex-direction: column-reverse; align-items: stretch; margin-bottom: var(--space-lg); }
+  .search { width: 100%; }
 
   /* 16 px: с меньшим шрифтом iPhone сам приближает страницу при вводе */
   .search { min-height: 48px; padding-right: 48px; font-size: 1rem; }
@@ -933,7 +734,6 @@
 
 /* Планшет: те же размеры под палец; 16 px в поиске — без прыжка масштаба на iPad */
 @media (pointer: coarse) and (min-width: 769px) {
-  .tab { min-height: 44px; }
   .search { min-height: 44px; font-size: 1rem; }
   .thButton { min-height: 44px; }
   .tableHead { padding-block: 0; }

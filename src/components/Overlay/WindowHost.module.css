@@ -1,12 +1,20 @@
 /* Окно карточки (WindowHost). Как оно влетает и улетает — src/app/transitions.css */
 
-.root:focus { outline: none; }
-
-/* Выше шапки (1000) и ниже фото во весь экран (2000) */
-.veil {
+/* Выше шапки (1000) и ниже фото во весь экран (2000). Закреплена только эта рамка,
+   остальное стоит в ней: на время перехода transitions.css переставляет её одну */
+.root {
   position: fixed;
   inset: 0;
   z-index: 1500;
+  pointer-events: none;
+}
+
+.root > * { pointer-events: auto; }
+.root:focus { outline: none; }
+
+.veil {
+  position: absolute;
+  inset: 0;
   background: rgba(2, 3, 8, 0.74);
   opacity: 0;
   visibility: hidden;
@@ -26,9 +34,9 @@
 }
 
 .frame {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 1501;
+  z-index: 1;
   margin: auto;
   width: min(1120px, calc(100vw - 48px));
   height: fit-content;
@@ -41,6 +49,9 @@
   border-radius: var(--radius-lg);
   box-shadow: 0 32px 96px rgba(0, 0, 0, 0.6);
 }
+
+/* Без снимков окно уже: рядом со сведениями нечего показать */
+.frame:has([data-sign]) { width: min(760px, calc(100vw - 48px)); }
 
 .scroller {
   flex: 1 1 auto;
@@ -73,9 +84,9 @@
 
 /* Стоит на одном месте, какой бы высоты ни было окно: листать можно не целясь */
 .dock {
-  position: fixed;
+  position: absolute;
   inset: auto 0 max(16px, env(safe-area-inset-bottom));
-  z-index: 1502;
+  z-index: 2;
   width: fit-content;
   margin-inline: auto;
   display: flex;
@@ -85,6 +96,11 @@
   background: var(--window-bg);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-full);
+  transition: opacity var(--dur-nav) ease-out;
+}
+
+@starting-style {
+  .dock { opacity: 0; }
 }
 
 .step {
@@ -129,7 +145,7 @@ a.step:hover { color: var(--gold); background: var(--gold-dim); }
   .frame {
     inset: 8px 0 0;
     margin: 0;
-    width: auto;
+    width: auto !important;
     height: auto;
     max-height: none;
     border-width: 1px 0 0;

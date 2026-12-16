@@ -6,6 +6,7 @@ import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import CardLink from '@/components/Overlay/CardLink';
 import { getNewsItems } from '@/lib/news';
 import { REQUEST_HREF } from '@/components/Header/nav-links';
+import { tie } from '@/lib/typo';
 import styles from './news.module.css';
 
 export const metadata: Metadata = {
@@ -69,8 +70,8 @@ export default function NewsPage() {
                         <time className={styles.date} dateTime={item.date}>{item.dateLabel}</time>
                       </div>
 
-                      <h2 className={styles.cardTitle} data-card-title="">{item.title}</h2>
-                      <p className={styles.cardExcerpt}>{item.excerpt}</p>
+                      <h2 className={styles.cardTitle} data-card-title="">{tie(item.title)}</h2>
+                      <p className={styles.cardExcerpt}>{tie(item.excerpt)}</p>
 
                       <span className={styles.readMore}>
                         Читать полностью

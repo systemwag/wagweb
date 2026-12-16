@@ -2,6 +2,7 @@ import WorkDetails, { WorkSection, WorkText } from '@/components/Overlay/WorkDet
 import { realDescription } from '@/lib/card-text';
 import { WORK_TYPE_LABELS, type MaintenanceProject } from '@/lib/types';
 import { photoShots } from '../projects/project-view';
+import { maintenanceAccent, maintenanceSign } from './maintenance-view';
 
 /** Сведения об объекте обслуживания — для окна и для его страницы. */
 export default function MaintenanceDetails({
@@ -16,9 +17,11 @@ export default function MaintenanceDetails({
     <WorkDetails
       variant={variant}
       category={WORK_TYPE_LABELS[project.work_type]}
+      accent={maintenanceAccent(project)}
       title={project.title}
       shots={photoShots(project.image_url, project.images, project.title)}
       shotsLabel="Фотографии объекта"
+      sign={maintenanceSign(project)}
       facts={[
         Boolean(project.client) && { label: 'Заказчик', value: project.client },
         Boolean(project.period) && { label: 'Период', value: project.period },

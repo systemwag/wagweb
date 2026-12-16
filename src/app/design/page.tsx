@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Footer from '@/components/Footer/Footer';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
+import PageCta from '@/components/ui/PageCta';
+import { REQUEST_HREF } from '@/components/Header/nav-links';
 import { getDesignProjects } from '@/lib/data';
 import { plural } from '@/lib/plural';
 import DesignTable from './DesignTable';
@@ -38,21 +40,24 @@ export default async function DesignPage() {
               <span className="text-gradient-gold">проектные работы</span>
             </h1>
             <p className={`${styles.heroDesc} hero-reveal-3`}>
-              {projects.length} {plural(projects.length, 'объект', 'объекта', 'объектов')} в реестре —{' '}
-              {fullCycle} {plural(fullCycle, 'полный цикл', 'полных цикла', 'полных циклов')},{' '}
-              {design} {plural(design, 'рабочий проект', 'рабочих проекта', 'рабочих проектов')},{' '}
-              {docs} {plural(docs, 'техническая документация', 'технические документации', 'технических документаций')},{' '}
-              {feasibility} ТЭО.
+              {projects.length}&nbsp;{plural(projects.length, 'объект', 'объекта', 'объектов')} в&nbsp;реестре&nbsp;—{' '}
+              {fullCycle}&nbsp;{plural(fullCycle, 'полный цикл', 'полных цикла', 'полных циклов')},{' '}
+              {design}&nbsp;{plural(design, 'рабочий проект', 'рабочих проекта', 'рабочих проектов')},{' '}
+              {docs}&nbsp;{plural(docs, 'техническая документация', 'технические документации', 'технических документаций')},{' '}
+              {feasibility}&nbsp;ТЭО и&nbsp;работ по&nbsp;технической возможности.
             </p>
           </div>
           <div className={styles.heroGlow} aria-hidden="true" />
         </section>
 
-        <section className={styles.tableSection}>
-          <div className="container">
-            <DesignTable projects={projects} />
-          </div>
-        </section>
+        <DesignTable projects={projects} />
+
+        <PageCta
+          title={<>Похожий <span className="text-gradient-gold">проект</span>?</>}
+          primary={{ label: 'Обсудить проект', href: REQUEST_HREF }}
+        >
+          Расскажите, что нужно построить или спроектировать, — ответим в&nbsp;течение одного рабочего дня.
+        </PageCta>
 
       </main>
       <Footer />

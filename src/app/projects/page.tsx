@@ -8,24 +8,16 @@ import { getProjects, getMaintenanceProjects, getDesignProjects } from '@/lib/da
 import { buildGeoIndex } from '@/lib/geo/works';
 import styles from './projects.module.css';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
+import PageCta from '@/components/ui/PageCta';
+import { REQUEST_HREF } from '@/components/Header/nav-links';
+import { coverPhoto } from '@/components/Overlay/cover-photo';
 import { realDescription } from '@/lib/card-text';
 import type { Project } from '@/lib/types';
-import { STATUS_LABEL } from './project-view';
+import { projectAccent, projectSign, STATUS_LABEL } from './project-view';
 
 export const metadata: Metadata = {
   title: 'Выполненные объекты — строительно-монтажные работы',
   description: 'Портфель СМР West Arlan Group: инженерные коммуникации, промышленные объекты, дороги и подъездные пути по всему Казахстану — с фото, сроками и объёмами работ.',
-};
-
-/* Accent colour per category — references design tokens from globals.css,
-   set as the `--card-accent` custom property on each card. */
-const CATEGORY_COLOR: Record<string, string> = {
-  'Железнодорожная инфраструктура': 'var(--gold)',
-  'Инженерные изыскания':           'var(--teal)',
-  'Промышленные объекты':           'var(--blue)',
-  'Коммуникации':                   'var(--teal)',
-  'Геодезия':                       'var(--gold-light)',
-  'Проектирование':                  'var(--gold)',
 };
 
 const STATUS_TONE: Record<Project['status'], WorkCard['status']['tone']> = {
@@ -35,11 +27,22 @@ const STATUS_TONE: Record<Project['status'], WorkCard['status']['tone']> = {
 };
 
 /** Категории, которые есть в реестре; железная дорога — в конце списка. */
-function projectGroups(projects: Project[]): WorkGroup[] {
+function projectGroups(projects: Project[], designTotal: number): WorkGroup[] {
   const RAIL = 'Железнодорожная инфраструктура';
   return [...new Set(projects.map((p) => p.category))]
     .sort((a, b) => Number(a === RAIL) - Number(b === RAIL))
-    .map((name) => ({ value: name, label: name, count: projects.filter((p) => p.category === name).length }));
+    .map((name) => ({
+      value: name,
+      label: name,
+      count: projects.filter((p) => p.category === name).length,
+      ...(name === 'Проектирование' && {
+        more: {
+          text: `В разделе «Проектирование» — ${designTotal} ${plural(designTotal, 'проектная работа', 'проектные работы', 'проектных работ')}.`,
+          href: '/design',
+          label: 'Открыть раздел',
+        },
+      }),
+    }));
 }
 
 export default async function ProjectsPage() {
@@ -59,13 +62,14 @@ export default async function ProjectsPage() {
     period: p.year ? String(p.year) : '',
     location: p.location,
     scale: p.length,
-    image: p.image_url ?? p.images?.[0] ?? null,
+    ...coverPhoto(p),
+    sign: projectSign(p),
     tags: p.tags?.slice(0, 3) ?? [],
     status: { label: STATUS_LABEL[p.status] ?? p.status, tone: STATUS_TONE[p.status] },
-    accent: CATEGORY_COLOR[p.category] ?? 'var(--gold)',
+    accent: projectAccent(p),
   }));
 
-  const groups = projectGroups(projects);
+  const groups = projectGroups(projects, design.length);
 
   /* Карта одна на весь сайт; на странице СМР она открывается с включённым
      только строительством, остальные типы работ пользователь включает сам. */
@@ -96,7 +100,7 @@ export default async function ProjectsPage() {
 
             <div className={`${styles.heroStats} hero-reveal-4`}>
               <div className={styles.statItem}>
-                <span className={styles.statValue}>{projects.length}+</span>
+                <span className={styles.statValue}>{projects.length}</span>
                 <span className={styles.statLabel}>Объектов</span>
               </div>
               <div className={styles.statDivider} aria-hidden="true" />
@@ -133,6 +137,13 @@ export default async function ProjectsPage() {
           groups={groups}
           emptyText="По выбранной категории проектов не найдено."
         />
+
+        <PageCta
+          title={<>Похожий <span className="text-gradient-gold">проект</span>?</>}
+          primary={{ label: 'Обсудить проект', href: REQUEST_HREF }}
+        >
+          Расскажите, что нужно построить или спроектировать, — ответим в&nbsp;течение одного рабочего дня.
+        </PageCta>
 
       </main>
 

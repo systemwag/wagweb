@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tie } from '../typo';
+import { glue, tie } from '../typo';
 
 const NB = String.fromCharCode(0xa0);
 const JOIN = String.fromCharCode(0x2060);
@@ -17,6 +17,11 @@ describe('tie', () => {
   });
   it('не разрывает «ж/д»', () => {
     expect(show('ж/д пути')).toBe('ж/+д пути');
+  });
+  it('glue меняет одни пробелы: поиск по странице находит «ж/д» и «14–16»', () => {
+    const s = 'Ремонт ж/д путей № 14–16 — ТОО «Агран»';
+    expect(glue(s).replaceAll(NB, ' ')).toBe(s);
+    expect(glue(s).replaceAll(NB, '_')).toBe('Ремонт ж/д путей №_14–16_— ТОО_«Агран»');
   });
   it('не меняет слова, которые лишь начинаются как единица или предлог', () => {
     expect(show('5 миллионов')).toBe('5 миллионов');

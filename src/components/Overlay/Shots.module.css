@@ -16,12 +16,13 @@
 
 .open:focus-visible { outline-offset: -4px; }
 
-.img { object-fit: cover; }
+.img { object-fit: cover; filter: var(--photo-tone); }
 
-/* Чертёж кадрировать нельзя; бумажный фон, иначе тонкие линии теряются */
+/* Чертёж кадрировать нельзя; фон — как у листа в «синьке», краёв не видно */
 .shots[data-document] .main,
-.shots[data-document] .thumb { background-color: #f4f1ea; background-size: contain; }
-.shots[data-document] .img { object-fit: contain; }
+.shots[data-document] .thumb { background-color: var(--bg-primary); background-size: contain; }
+.shots[data-document] .main { border-bottom: 1px solid var(--glass-border); }
+.shots[data-document] .img { object-fit: contain; filter: none; }
 .shots[data-document] .main .img { padding: 10px; }
 
 .zoom {
@@ -42,6 +43,7 @@
 }
 
 .thumbs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: var(--space-sm);
@@ -63,3 +65,16 @@
 .shots[data-document] .thumb { opacity: 1; }
 .thumb:hover { opacity: 1; border-color: rgba(212, 168, 67, 0.5); }
 .thumb[aria-current='true'] { opacity: 1; border-color: var(--gold); }
+
+/* Телефон: одна лента, листается пальцем */
+@media (max-width: 767px) {
+  .thumbs {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 20px;
+  }
+  .thumb { flex: 0 0 88px; scroll-snap-align: start; }
+}

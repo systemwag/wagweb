@@ -1,13 +1,13 @@
 'use client';
 
 import {
-  addTransitionType, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
+  addTransitionType, Fragment, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
   ViewTransition, type MouseEvent, type ReactNode,
 } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { isTopLayer, openLayer } from './layers';
-import { clearNames, inSight, setNames, underlay } from './morph';
+import { clearNames, inSight, pinPage, setNames, underlay } from './morph';
 import { cardOrder } from './card-order';
 import { WindowContext, type OpenCard } from './window-context';
 import { useSheetSwipe } from './useSheetSwipe';
@@ -99,17 +99,18 @@ export default function WindowHost({ modal, children }: { modal: ReactNode; chil
         .map(linkPath);
       const order = onPage.includes(next.path) ? cardOrder([...new Set(onPage)], next.path) : next.order;
 
-      if (!swap && !isSheet()) {
-        const card = cardFor(next.path);
+      const card = swap || isSheet() ? null : cardFor(next.path);
+      if (card) {
         setNames({
           'wag-window': card,
-          'wag-photo': card?.querySelector<HTMLElement>('[data-card-photo]'),
-          'wag-title': card?.querySelector<HTMLElement>('[data-card-title]'),
+          'wag-photo': card.querySelector<HTMLElement>('[data-card-photo]'),
         });
       }
+      pinPage();
       startTransition(() => {
         addTransitionType('window');
         if (swap) addTransitionType(direction.current);
+        else if (!card) addTransitionType('window-alone');
         setWasOpen(true);
         setShown({ ...next, order });
       });
@@ -120,21 +121,17 @@ export default function WindowHost({ modal, children }: { modal: ReactNode; chil
       current.current = null;
       if (!was) return;
       landing.current = cardFor(was.path);
-      if (landing.current && !isSheet()) {
+      const flies = landing.current !== null && !isSheet();
+      if (landing.current && flies) {
         const photo = landing.current.querySelector<HTMLElement>('[data-card-photo]');
-        const title = landing.current.querySelector<HTMLElement>('[data-card-title]');
-        // Прокрученные внутри окна части не летят: их не видно
-        const mine = (sel: string) => {
-          const el = root.current?.querySelector<HTMLElement>(sel);
-          return el && inSight(el) ? el : null;
-        };
-        setNames({
-          'wag-photo': photo && mine('[data-window-photo]'),
-          'wag-title': title && mine('[data-window-title]'),
-        });
+        const mine = root.current?.querySelector<HTMLElement>('[data-window-photo]');
+        // Прокрученное внутри окна фото не летит: его не видно
+        setNames({ 'wag-photo': photo && mine && inSight(mine) ? mine : null });
       }
+      pinPage();
       startTransition(() => {
         addTransitionType('window');
+        if (!flies) addTransitionType('window-alone');
         setShown(null);
       });
     };
@@ -173,6 +170,7 @@ export default function WindowHost({ modal, children }: { modal: ReactNode; chil
       <div
         ref={root}
         className={styles.root}
+        data-overlay=""
         tabIndex={-1}
         {...(visible && { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'window-title' })}
       >
@@ -238,7 +236,6 @@ function Frame({
       const from = pressed.current;
       setNames({
         'wag-photo': from?.querySelector('[data-card-photo]') ? el.querySelector<HTMLElement>('[data-window-photo]') : null,
-        'wag-title': from?.querySelector('[data-card-title]') ? el.querySelector<HTMLElement>('[data-window-title]') : null,
       });
     }
     return () => {
@@ -252,12 +249,12 @@ function Frame({
       setNames({
         'wag-window': card,
         'wag-photo': card.querySelector<HTMLElement>('[data-card-photo]'),
-        'wag-title': card.querySelector<HTMLElement>('[data-card-title]'),
       });
     };
   }, [root, pressed, landing, onClose]);
 
   useLayoutEffect(() => {
+    root.current?.querySelector('[data-window-scroller]')?.scrollTo({ top: 0, behavior: 'instant' });
     const same = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-card][href="${CSS.escape(card.path)}"]`)]
       .find((a) => !root.current?.contains(a));
     underlay(
@@ -307,27 +304,25 @@ function Frame({
               <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </button>
+          {/* Рамка прокрутки остаётся, меняется только содержимое: новую рамку на
+              далеко прокрученной странице Chrome в переходе не рисует */}
           <ViewTransition
-            key={card.path}
-            enter={{ 'window-next': 'window-next', 'window-prev': 'window-prev', default: 'none' }}
-            exit={{ 'window-next': 'window-next', 'window-prev': 'window-prev', default: 'none' }}
+            update={{ 'window-next': 'window-next', 'window-prev': 'window-prev', default: 'none' }}
             default="none"
           >
             <div className={styles.scroller} data-window-scroller="">
-              {card.node}
+              <Fragment key={card.path}>{card.node}</Fragment>
             </div>
           </ViewTransition>
         </div>
       </ViewTransition>
 
-      <ViewTransition enter="window-dock" exit="window-dock" default="none">
-        <nav className={styles.dock} aria-label="Соседние карточки">
-          <Step to={prev} label="Предыдущая карточка" onGo={() => onStep('window-prev')} path="M10 3L5 8l5 5" />
-          {index > 0 && <span className={styles.count}>{index} / {total}</span>}
-          <Step to={next} label="Следующая карточка" onGo={() => onStep('window-next')} path="M6 3l5 5-5 5" />
-          <a className={styles.asPage} href={card.path}>Открыть страницей</a>
-        </nav>
-      </ViewTransition>
+      <nav className={styles.dock} aria-label="Соседние карточки">
+        <Step to={prev} label="Предыдущая карточка" onGo={() => onStep('window-prev')} path="M10 3L5 8l5 5" />
+        {index > 0 && <span className={styles.count}>{index} / {total}</span>}
+        <Step to={next} label="Следующая карточка" onGo={() => onStep('window-next')} path="M6 3l5 5-5 5" />
+        <a className={styles.asPage} href={card.path}>Открыть страницей</a>
+      </nav>
     </>
   );
 }

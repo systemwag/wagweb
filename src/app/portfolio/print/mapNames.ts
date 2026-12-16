@@ -13,7 +13,6 @@ const PLACES_EN: Record<string, string> = {
   birshogyr: 'Birshogyr',
   irgiz: 'Irgiz',
   aitekebi: 'Aiteke Bi',
-  karabulak: 'Karabulak',
   taskala: 'Taskala',
   beyneu: 'Beyneu',
   astana: 'Astana',

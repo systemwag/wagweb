@@ -1,4 +1,5 @@
 import type { Shot } from '@/components/Overlay/Lightbox';
+import type { WorkSignKind } from '@/components/Overlay/WorkSign';
 import type { Project } from '@/lib/types';
 
 export const STATUS_LABEL: Record<string, string> = {
@@ -18,6 +19,30 @@ export function photoShots(main: string | null, images: string[] | null, title: 
 }
 
 export const projectShots = (p: Project) => photoShots(p.image_url, p.images, p.title);
+
+const CATEGORY_SIGN: Record<string, WorkSignKind> = {
+  'Железнодорожная инфраструктура': 'track-build',
+  'Промышленные объекты': 'industrial',
+  'Коммуникации': 'networks',
+};
+
+const CATEGORY_COLOR: Record<string, string> = {
+  'Железнодорожная инфраструктура': 'var(--gold)',
+  'Инженерные изыскания': 'var(--teal)',
+  'Промышленные объекты': 'var(--blue)',
+  'Коммуникации': 'var(--teal)',
+  'Геодезия': 'var(--gold-light)',
+};
+
+/** Цвет категории: один на карточке и в окне. */
+export const projectAccent = (p: Project): string => CATEGORY_COLOR[p.category] ?? 'var(--gold)';
+
+/** Условный знак для объекта без фото: по категории, у мачт и демонтажа — свой. */
+export function projectSign(p: Project): WorkSignKind {
+  if (p.tags?.includes('Мачта')) return 'mast';
+  if (p.tags?.includes('Демонтаж')) return 'track-remove';
+  return CATEGORY_SIGN[p.category] ?? 'design';
+}
 
 /** В колонке `length` у одних объектов размер («400 м»), у других — вид работ («Демонтаж»). */
 export function projectScale(p: Project): { label: string; value: string } | null {

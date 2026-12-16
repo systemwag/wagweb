@@ -39,6 +39,15 @@ export function useUrlFilter({
     window.history.replaceState(null, '', hrefFor(next));
   };
 
+  // Телефон: кнопки фильтра — лента; выбранная не остаётся обрезанной у края
+  useLayoutEffect(() => {
+    const chip = bar.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    const tape = chip?.parentElement;
+    if (!tape || tape.scrollWidth <= tape.clientWidth) return;
+    const shift = chip.getBoundingClientRect().left - tape.getBoundingClientRect().left;
+    tape.scrollBy({ left: shift - (tape.clientWidth - chip.offsetWidth) / 2, behavior: 'instant' });
+  }, [value, bar]);
+
   // Список стал короче и уехал под строку фильтров — подводим его начало под неё
   useLayoutEffect(() => {
     if (!picked.current) return;

@@ -10,13 +10,15 @@ import { usePhone } from '@/components/ui/Fold';
 import { useCloseWatcher } from '@/components/ui/useCloseWatcher';
 import { ZoomCamera } from '@/components/ui/zoom-camera';
 import { isTopLayer, openLayer } from './layers';
-import { clearNames, inSight, setNames, underlay } from './morph';
+import { clearNames, inSight, pinPage, setNames, underlay } from './morph';
 import styles from './Lightbox.module.css';
 
 export interface Shot {
   src: string;
   alt: string;
   caption?: string;
+  /** Другой вид того же листа для страницы (чертёж на тёмном фоне); во весь экран — `src`. */
+  preview?: string;
   /** Скан или чертёж: мелкий текст, сжимать нельзя, нужен оригинал отдельной ссылкой. */
   document?: boolean;
 }
@@ -44,6 +46,7 @@ export function useLightbox(
 
   const open = (i: number) => {
     setNames({ 'wag-shot': thumbFor(i) });
+    pinPage();
     startTransition(() => {
       addTransitionType('shot');
       setIndex(i);
@@ -100,6 +103,7 @@ function Viewer({
 
   const close = useCallback(() => {
     setNames({ 'wag-shot': back.current && inSight(back.current) ? box.current : null });
+    pinPage();
     startTransition(() => {
       addTransitionType('shot');
       onIndex(null);
@@ -108,6 +112,7 @@ function Viewer({
 
   const step = (delta: 1 | -1) => {
     if (shots.length < 2) return;
+    pinPage();
     startTransition(() => {
       addTransitionType(delta > 0 ? 'shot-next' : 'shot-prev');
       onIndex((index + delta + shots.length) % shots.length);
@@ -171,98 +176,113 @@ function Viewer({
   }, []);
 
   return (
-    <ViewTransition enter="shot-veil" exit="shot-veil" default="none" onEnter={clearNames} onExit={clearNames}>
-      <div
-        ref={layer}
-        className={styles.layer}
-        role="dialog"
-        aria-modal="true"
-        aria-label={shot.alt}
-        tabIndex={-1}
-        data-zoomed={scale > 1 || undefined}
-        onClick={close}
-      >
-        <ViewTransition
-          key={shot.src}
-          enter={{ 'shot-next': 'shot-next', 'shot-prev': 'shot-prev', default: 'none' }}
-          exit={{ 'shot-next': 'shot-next', 'shot-prev': 'shot-prev', default: 'none' }}
-          default="none"
+    <>
+      {/* Переход запускает React, когда появляется граница. Сам слой для этого не
+          годится: новое с именем Chrome на далеко прокрученной странице не рисует,
+          поэтому слой проявляется своим CSS, а границей служит невидимая метка */}
+      <ViewTransition enter="shot-start" exit="none" default="none" onEnter={clearNames}>
+        <span className={styles.start} aria-hidden="true" />
+      </ViewTransition>
+      <ViewTransition enter="none" exit="shot-veil" default="none" onExit={clearNames}>
+        <div
+          ref={layer}
+          className={styles.layer}
+          data-overlay=""
+          role="dialog"
+          aria-modal="true"
+          aria-label={shot.alt}
+          tabIndex={-1}
+          data-zoomed={scale > 1 || undefined}
+          onClick={close}
         >
-          <div
-            ref={box}
-            className={styles.box}
-            data-document={shot.document || undefined}
-            style={{ '--ratio': ratio } as React.CSSProperties}
-            onClick={(e) => e.stopPropagation()}
+          <div className={styles.veil} aria-hidden="true" />
+
+          {/* Имя у соседних кадров одно: отдельный новый кадр Chrome на далеко
+              прокрученной странице в переходе не рисует (см. transitions.css) */}
+          <ViewTransition
+            key={shot.src}
+            name="wag-shot"
+            share={{ 'shot-next': 'shot-next', 'shot-prev': 'shot-prev', default: 'none' }}
+            enter="none"
+            exit="none"
+            default="none"
           >
-            <Image
-              src={shot.src}
-              alt={shot.alt}
-              fill
-              sizes="95vw"
-              unoptimized={original}
-              loading="eager"
-              draggable={false}
-              className={styles.img}
-              onLoad={(e) => {
-                const { naturalWidth, naturalHeight } = e.currentTarget;
-                if (naturalWidth) setRatios((was) => ({ ...was, [shot.src]: naturalWidth / naturalHeight }));
-              }}
-            />
-            {!original && full[shot.src] && (
+            <div
+              ref={box}
+              className={styles.box}
+              data-document={shot.document || undefined}
+              style={{ '--ratio': ratio } as React.CSSProperties}
+              onClick={(e) => e.stopPropagation()}
+            >
               <Image
                 src={shot.src}
-                alt=""
+                alt={shot.alt}
                 fill
-                unoptimized
+                sizes="95vw"
+                unoptimized={original}
                 loading="eager"
                 draggable={false}
-                className={styles.full}
-                data-ready={full[shot.src] === 'ready' || undefined}
-                onLoad={() => setFull((was) => ({ ...was, [shot.src]: 'ready' }))}
+                className={styles.img}
+                onLoad={(e) => {
+                  const { naturalWidth, naturalHeight } = e.currentTarget;
+                  if (naturalWidth) setRatios((was) => ({ ...was, [shot.src]: naturalWidth / naturalHeight }));
+                }}
               />
-            )}
-          </div>
-        </ViewTransition>
+              {!original && full[shot.src] && (
+                <Image
+                  src={shot.src}
+                  alt=""
+                  fill
+                  unoptimized
+                  loading="eager"
+                  draggable={false}
+                  className={styles.full}
+                  data-ready={full[shot.src] === 'ready' || undefined}
+                  onLoad={() => setFull((was) => ({ ...was, [shot.src]: 'ready' }))}
+                />
+              )}
+            </div>
+          </ViewTransition>
 
-        <div className={styles.bar} data-zoom-bar="" onClick={(e) => e.stopPropagation()}>
-          <p className={styles.caption}>{shot.caption ?? shot.alt}</p>
-          {shot.document && (
-            <a href={shot.src} target="_blank" rel="noopener noreferrer" className={styles.original}>
-              Открыть оригинал
-            </a>
-          )}
-          <span className={styles.steps}>
-            <button type="button" onClick={() => camera.current?.zoomBy(1 / 1.6)} aria-disabled={scale <= 1} aria-label="Уменьшить">
-              <Icon path="M3 8h10" />
-            </button>
-            <button type="button" onClick={() => camera.current?.zoomBy(1.6)} aria-disabled={scale >= maxScale} aria-label="Увеличить">
-              <Icon path="M3 8h10M8 3v10" />
-            </button>
-          </span>
-          <span className={styles.status} role="status">
-            {scale > 1 ? `Увеличено в ${String(Math.round(scale * 10) / 10).replace('.', ',')} раза` : ''}
-          </span>
-          {shots.length > 1 && (
+          <div className={styles.bar} data-zoom-bar="" onClick={(e) => e.stopPropagation()}>
+            <p className={styles.caption}>{shot.caption ?? shot.alt}</p>
+            {shot.document && (
+              <a href={shot.src} target="_blank" rel="noopener noreferrer" className={styles.original}>
+                Открыть оригинал
+              </a>
+            )}
             <span className={styles.steps}>
-              <button type="button" onClick={() => step(-1)} aria-label="Предыдущее изображение">
-                <Icon path="M10 3L5 8l5 5" />
+              <button type="button" onClick={() => camera.current?.zoomBy(1 / 1.6)} aria-disabled={scale <= 1} aria-label="Уменьшить">
+                <Icon path="M3 8h10" />
               </button>
-              <span className={styles.count}>{index + 1} / {shots.length}</span>
-              <button type="button" onClick={() => step(1)} aria-label="Следующее изображение">
-                <Icon path="M6 3l5 5-5 5" />
+              <button type="button" onClick={() => camera.current?.zoomBy(1.6)} aria-disabled={scale >= maxScale} aria-label="Увеличить">
+                <Icon path="M3 8h10M8 3v10" />
               </button>
             </span>
-          )}
-        </div>
+            <span className={styles.status} role="status">
+              {scale > 1 ? `Увеличено в ${String(Math.round(scale * 10) / 10).replace('.', ',')} раза` : ''}
+            </span>
+            {shots.length > 1 && (
+              <span className={styles.steps}>
+                <button type="button" onClick={() => step(-1)} aria-label="Предыдущее изображение">
+                  <Icon path="M10 3L5 8l5 5" />
+                </button>
+                <span className={styles.count}>{index + 1} / {shots.length}</span>
+                <button type="button" onClick={() => step(1)} aria-label="Следующее изображение">
+                  <Icon path="M6 3l5 5-5 5" />
+                </button>
+              </span>
+            )}
+          </div>
 
-        <button type="button" className={styles.close} onClick={close} aria-label="Закрыть">
-          <svg viewBox="0 0 14 14" fill="none" width="16" height="16" aria-hidden="true">
-            <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
-    </ViewTransition>
+          <button type="button" className={styles.close} onClick={close} aria-label="Закрыть">
+            <svg viewBox="0 0 14 14" fill="none" width="16" height="16" aria-hidden="true">
+              <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      </ViewTransition>
+    </>
   );
 }
 

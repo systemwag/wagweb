@@ -7,7 +7,7 @@
  * на странице под окном, а React не допускает двух смонтированных границ
  * с одним именем. Движение при этом запускает React — его граница вокруг окна.
  */
-export type MorphName = 'wag-window' | 'wag-photo' | 'wag-title' | 'wag-shot';
+export type MorphName = 'wag-window' | 'wag-photo' | 'wag-shot';
 
 const named = new Set<HTMLElement>();
 let sweep: ReturnType<typeof setTimeout> | undefined;
@@ -29,6 +29,15 @@ export function setNames(parts: Partial<Record<MorphName, HTMLElement | null>>) 
   // Переход мог не состояться (вкладка скрыта, старый браузер) — имена не должны
   // дожить до следующего.
   sweep = setTimeout(clearNames, 1500);
+}
+
+/**
+ * Запоминает, докуда прокручена страница. Звать перед каждым переходом окна или
+ * фото: пока он идёт, они стоят не «на экране», а на этой высоте страницы
+ * (transitions.css) — закреплённое Chrome теряет, если прокручено больше ~4000 px.
+ */
+export function pinPage() {
+  document.documentElement.style.setProperty('--page-y', `${window.scrollY}px`);
 }
 
 /** На экране ли элемент хотя бы частично: к уехавшему из вида лететь некуда. */

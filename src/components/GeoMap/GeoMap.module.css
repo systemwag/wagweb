@@ -562,7 +562,7 @@
 
 /* ── Сноска и отладка ──────────────────────────────────────── */
 .footnote {
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   line-height: 1.6;
   color: var(--text-muted);
   max-width: 78ch;
@@ -647,6 +647,8 @@
     border-radius: 0;
   }
   .svg { height: clamp(260px, 76vw, 420px); }
+  /* Внизу справа на узкой карте стоят точки Хоргоса и Коспана */
+  .zoom { top: var(--space-sm); bottom: auto; }
 
   .listButton {
     display: flex;

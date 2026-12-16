@@ -45,9 +45,10 @@
 .chip[aria-current='true'] .chipCount { color: inherit; }
 
 /* ── Сетка ── */
-/* Высота — чтобы короткий список не подтягивал страницу вверх: фильтры стоят где стояли.
+/* Высота (с подвалом страницы — целый экран) — чтобы короткий список не подтягивал
+   страницу вверх: фильтры стоят где стояли.
    overflow-anchor — чтобы браузер не прокручивал страницу вслед за уехавшей карточкой */
-.section { overflow-anchor: none; min-height: calc(100dvh - 300px); padding: 48px 0 112px; }
+.section { overflow-anchor: none; min-height: calc(100dvh - 500px); padding: 48px 0 112px; }
 
 .grid {
   display: grid;
@@ -79,7 +80,7 @@
 
 @media (hover: hover) {
   .card:hover { border-color: color-mix(in srgb, var(--card-accent) 60%, transparent); translate: 0 -3px; }
-  .card:hover .photo { scale: 1.04; }
+  .card:hover .photo { scale: calc(var(--zoom, 1) * 1.04); }
   .card:hover .more svg { translate: 4px 0; }
 }
 
@@ -94,17 +95,32 @@
 
 .featured .media { aspect-ratio: 16 / 7; }
 
-.photo { object-fit: cover; transition: scale var(--dur-reveal) var(--ease-out); }
+.photo { object-fit: cover; filter: var(--photo-tone); scale: var(--zoom, 1); transition: scale var(--dur-reveal) var(--ease-out); }
 
-/* Без фото — узкая полоса с сеткой вместо пустой рамки */
+/* Коллаж: на обложке один кадр, без белых швов */
+.media[data-cover] { --zoom: 1.2; }
+.media[data-cover='top'] .photo { object-position: 50% 0; transform-origin: 50% 0; }
+.media[data-cover='bottom'] .photo { object-position: 50% 100%; transform-origin: 50% 100%; }
+
+/* Без фото — полоса с условным знаком вида работ. Если соседняя карточка выше,
+   растёт она, а не пустота под текстом */
 .noMedia {
-  height: 60px;
+  position: relative;
+  flex: 1 0 84px;
+  overflow: hidden;
+  color: var(--card-accent);
   border-bottom: 1px solid var(--glass-border);
-  background:
-    linear-gradient(color-mix(in srgb, var(--card-accent) 8%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, color-mix(in srgb, var(--card-accent) 8%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
-    var(--bg-secondary);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--card-accent) 7%, #070A13), #070A13 75%);
 }
+
+.noMedia > svg {
+  position: absolute;
+  inset: 0;
+  margin-block: auto;
+  mask-image: linear-gradient(90deg, #000 40%, transparent 96%);
+}
+
+.noMedia ~ .body { flex: none; }
 
 .status {
   position: absolute;
@@ -151,7 +167,7 @@
 .featured .title { font-size: 1.25rem; }
 
 .desc {
-  flex: 1;
+  flex: none;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -161,6 +177,8 @@
   line-height: 1.6;
   color: var(--text-secondary);
 }
+
+.noMedia ~ .body .desc { -webkit-line-clamp: 5; line-clamp: 5; }
 
 .meta {
   display: flex;
@@ -201,6 +219,28 @@
 }
 
 .more svg { transition: translate var(--t-base); }
+
+/* Одна карточка — во всю ширину: снимок или знак слева, сведения справа */
+.grid[data-single] { grid-template-columns: minmax(0, 1fr); }
+
+@media (min-width: 701px) {
+  .grid[data-single] .card { flex-direction: row; min-height: 300px; }
+  .grid[data-single] .media { flex: 0 0 46%; aspect-ratio: auto; }
+  .grid[data-single] .noMedia { flex: 0 0 46%; border-bottom: 0; border-right: 1px solid var(--glass-border); }
+  .grid[data-single] .noMedia > svg { max-height: 190px; }
+  .grid[data-single] .body { flex: 1; padding: 56px 32px 28px; }
+  .grid[data-single] .title { font-size: 1.4rem; }
+}
+
+.tail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: var(--space-xl);
+}
+
+.tail p { margin-right: 8px; color: var(--text-secondary); }
 
 .empty {
   display: flex;
@@ -243,12 +283,12 @@
     grid-template-rows: auto 1fr;
     height: auto;
   }
-  .grid > :not(.featured) .media { grid-row: 1 / -1; aspect-ratio: auto; min-height: 136px; }
-  .noMedia { display: none; }
-  .grid > div .card:has(> .noMedia) { grid-template-columns: minmax(0, 1fr); }
+  .grid > :not(.featured) :is(.media, .noMedia) { grid-row: 1 / -1; aspect-ratio: auto; min-height: 136px; }
+  .grid > :not(.featured) .media[data-cover] { --zoom: 2.15; }
+  .noMedia { border-bottom: 0; border-right: 1px solid var(--glass-border); }
+  .noMedia > svg { max-height: 64px; mask-image: none; }
 
-  .grid > :not(.featured) .status,
-  .noMedia + .status {
+  .grid > :not(.featured) .status {
     position: static;
     align-self: flex-start;
     justify-self: start;
@@ -257,8 +297,7 @@
     border: 0;
     background: none;
   }
-  .grid > :not(.featured) .status::before,
-  .noMedia + .status::before {
+  .grid > :not(.featured) .status::before {
     content: '';
     display: inline-block;
     width: 6px;
@@ -275,7 +314,6 @@
   .top { font-size: 0.78rem; line-height: 1.35; }
 
   .featured .body { padding: var(--space-md); }
-  .featured .noMedia ~ .body { padding: 6px 14px 14px; }
 }
 
 /* На бумаге значок статуса — обычной строкой, а не поверх года или снимка */

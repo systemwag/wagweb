@@ -2,9 +2,13 @@ import type { Metadata } from 'next';
 import Footer from '@/components/Footer/Footer';
 import WorkCatalog, { type WorkCard, type WorkGroup } from '@/components/Overlay/WorkCatalog';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
+import PageCta from '@/components/ui/PageCta';
+import { REQUEST_HREF } from '@/components/Header/nav-links';
+import { coverPhoto } from '@/components/Overlay/cover-photo';
 import { realDescription } from '@/lib/card-text';
 import { getMaintenanceProjects } from '@/lib/data';
 import { WORK_TYPE_LABELS, type WorkType } from '@/lib/types';
+import { maintenanceAccent, maintenanceSign } from './maintenance-view';
 import styles from './maintenance.module.css';
 
 export const metadata: Metadata = {
@@ -16,15 +20,6 @@ export const metadata: Metadata = {
 const STATUS_LABEL: Record<string, string> = {
   'completed': 'Завершён',
   'ongoing':   'Текущий',
-};
-
-const WORK_TYPE_COLOR: Record<WorkType, string> = {
-  current_maintenance: '#00C4A7',
-  current_repair:      '#D4A843',
-  medium_repair:       '#F0C85A',
-  capital_repair:      '#FAE08A',
-  inspection:          '#4F84FF',
-  reconstruction:      '#D4A843',
 };
 
 const WORK_TYPES_ORDER: WorkType[] = [
@@ -59,13 +54,14 @@ export default async function MaintenancePage() {
     period: p.period,
     location: p.location,
     client: p.client,
-    image: p.image_url ?? p.images?.[0] ?? null,
+    ...coverPhoto(p),
+    sign: maintenanceSign(p),
     tags: p.tags?.slice(0, 3) ?? [],
     status: {
       label: STATUS_LABEL[p.status] ?? p.status,
       tone: p.status === 'completed' ? 'done' : 'active',
     },
-    accent: WORK_TYPE_COLOR[p.work_type] ?? 'var(--gold)',
+    accent: maintenanceAccent(p),
   }));
 
   return (
@@ -89,7 +85,7 @@ export default async function MaintenancePage() {
 
             <div className={`${styles.heroStats} hero-reveal-4`}>
               <div className={styles.statItem}>
-                <span className={styles.statValue}>{all.length}+</span>
+                <span className={styles.statValue}>{all.length}</span>
                 <span className={styles.statLabel}>Объектов</span>
               </div>
               <div className={styles.statDivider} aria-hidden="true" />
@@ -119,6 +115,13 @@ export default async function MaintenancePage() {
           groups={groups}
           emptyText="По выбранному типу работ проектов не найдено."
         />
+
+        <PageCta
+          title={<>Нужно регулярное <span className="text-gradient-gold">обслуживание</span>?</>}
+          primary={{ label: 'Обсудить контракт', href: REQUEST_HREF }}
+        >
+          Расскажите, что нужно содержать, осмотреть или отремонтировать, — ответим в&nbsp;течение одного рабочего дня.
+        </PageCta>
 
       </main>
 
