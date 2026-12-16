@@ -41,7 +41,9 @@
 
 .chip[data-on='true'] { color: var(--text-primary); border-color: var(--chip-color); }
 .chip[data-on='true'] .chipDot { background: var(--chip-color); box-shadow: 0 0 10px var(--chip-color); }
-.chip[data-on='false'] { opacity: 0.45; }
+/* Выключенный вид: пустой кружок и пунктир. Прозрачность гасила подпись до нечитаемой */
+.chip[data-on='false'] { background: transparent; border-style: dashed; }
+.chip[data-on='false'] .chipDot { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
 
 .chip[data-kind='build']       { --chip-color: var(--c-build); }
 .chip[data-kind='maintenance'] { --chip-color: var(--c-maintenance); }
@@ -58,7 +60,7 @@
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   padding-left: 9px;
   margin-left: 2px;
   border-left: 1px solid var(--glass-border);

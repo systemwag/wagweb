@@ -62,7 +62,7 @@ export default function WorkDetails({
 
       <div className={styles.body}>{children}</div>
 
-      <aside className={styles.side}>
+      <div className={styles.side}>
         <dl className={styles.facts}>
           {rows.map((f) => (
             <div key={f.label} className={styles.fact}>
@@ -74,7 +74,7 @@ export default function WorkDetails({
 
         {tags && tags.length > 0 && (
           <div>
-            <h3 className={styles.sideTitle}>Виды работ</h3>
+            <h2 className={styles.sideTitle}>Виды работ</h2>
             <ul className={styles.tags}>
               {tags.map((tag) => <li key={tag}>{tag}</li>)}
             </ul>
@@ -85,7 +85,7 @@ export default function WorkDetails({
           <p>{cta.text}</p>
           <Link href="/contacts" className="btn btn-primary">{cta.label}</Link>
         </div>
-      </aside>
+      </div>
     </article>
   );
 }
@@ -94,7 +94,7 @@ export default function WorkDetails({
 export function WorkSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>{title}</h3>
+      <h2 className={styles.sectionTitle}>{title}</h2>
       {children}
     </section>
   );
