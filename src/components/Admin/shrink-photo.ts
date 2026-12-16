@@ -10,7 +10,9 @@ const MAX_EDGE = 2560;
 export async function fitForUpload(file: File): Promise<File> {
   if (file.size <= MAX_BYTES) return file;
 
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await createImageBitmap(file).catch(() => {
+    throw new Error('файл не открывается как картинка');
+  });
   const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);

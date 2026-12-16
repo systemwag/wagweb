@@ -132,7 +132,7 @@ export default async function AboutPage() {
                 <span className="section-label">Наша миссия</span>
                 <h2 className="heading-2 title-rule">
                   Создавать надёжную инфраструктуру для{' '}
-                  <span className="text-gradient-gold">будущего&nbsp;Казахстана</span>
+                  <span className="text-gradient-gold">будущего Казахстана</span>
                 </h2>
                 <p className={styles.body}>
                   Безопасность эксплуатации, долговечность и точное соблюдение

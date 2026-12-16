@@ -275,7 +275,7 @@ export default async function ServicesPage() {
                   <li key={s.roman} className={styles.principleStep}>
                     <span className={styles.principleStepRoman}>{s.roman}</span>
                     <span className={styles.principleStepLabel}>{s.label}</span>
-                    <span className={styles.principleStepMeta}>{s.meta}</span>
+                    <span className={styles.principleStepMeta}>{tie(s.meta)}</span>
                   </li>
                 ))}
               </ol>

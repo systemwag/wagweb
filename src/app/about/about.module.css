@@ -38,6 +38,8 @@
 }
 
 .missionText h2 { margin: var(--space-md) 0 var(--space-lg); }
+/* Золотая часть заголовка — одной строкой, пока помещается */
+@media (min-width: 360px) { .missionText h2 span { white-space: nowrap; } }
 
 .missionStats {
   display: grid;
@@ -249,7 +251,7 @@
 }
 
 @media (max-width: 768px) {
-  .missionGrid   { grid-template-columns: 1fr; }
+  .missionGrid   { grid-template-columns: minmax(0, 1fr); }
   .valuesGrid    { grid-template-columns: 1fr; }
   .groupGrid     { grid-template-columns: 1fr; }
 }
