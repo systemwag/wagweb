@@ -33,60 +33,61 @@ ORIGINALS = os.path.join(os.path.dirname(ROOT), "_site-originals")
 SRC_DOSSIER = os.path.join(ORIGINALS, "Информация для портфолио.pdf")
 SRC_REISSUE = os.path.join(ORIGINALS, "Чертежи WAG-штамп 2026-07.pdf")
 SRC_ASPOWER = os.path.join(ORIGINALS, "Актобе Стекло (внеплощадочные электросети).pdf")
-# QazCement rail cluster (папка «для презинтации» в корне репо, НЕ в public/)
-QC = os.path.join(ROOT, "для презинтации", "2. QazCement Industries")
+# QazCement rail cluster (папка «для презинтации» лежит в _site-originals, НЕ в public/)
+QC = os.path.join(ORIGINALS, "для презинтации", "2. QazCement Industries")
 SRC_QC_INTERNAL = os.path.join(QC, "Внутреннее ЖД развитие", "Том 4. Книга 1 ПЖ Путь железнодорожный 23.02.2026.pdf")
 SRC_QC_ACCESS   = os.path.join(QC, "Проект внешний подъездной жд путь для заказчика", "Том 4 Книга 1 Путь железнодорожный 30.06.2026.pdf")
 SRC_QC_STATION  = os.path.join(QC, "Проект станционных путей для заказчика", "КТЖ Кенжалы Том IV Книга 1 Путь железнодорожный 28.05.2026.pdf")
 # Aktobe Steklo — внешняя инфраструктура завода стеклотары (кластер 03)
-AS = os.path.join(ROOT, "для презинтации", "22. Актобе стекло")
+AS = os.path.join(ORIGINALS, "для презинтации", "22. Актобе стекло")
 SRC_AS_RAIL = os.path.join(AS, "1) Внешний проект", "PDF - Проект", "Том IV Путь железнодорожный - ПЖ по замечаниям.pdf")
 SRC_AS_ROAD = os.path.join(AS, "Строительство подъездной автодороги Актобе стекло", "Том_3._Альбом_1_-_АД_0305a7f5ea66ff68d632bd3a7262f4cf.pdf")
 # Уральская Сталь — станция Колесопрокатная + пост ЭЦ (кластер 04, РФ)
-URAL = os.path.join(ROOT, "для презинтации", "1. Уральская Сталь", "1. Уральская Сталь")
+URAL = os.path.join(ORIGINALS, "для презинтации", "1. Уральская Сталь", "1. Уральская Сталь")
 SRC_URAL_GP   = os.path.join(URAL, "Уральская сталь Генеральный план.pdf")
 SRC_URAL_POST = os.path.join(URAL, "Эскизный проект Железнодорожный пост.pdf")
 # СПК Актобе — ж/д подъездной путь к индустриальной зоне (одиночный лист, кластер 05)
-SRC_SPK = os.path.join(ROOT, "для презинтации", "3. 11. СПК Актобе.pdf")
+SRC_SPK = os.path.join(ORIGINALS, "для презинтации", "3. 11. СПК Актобе.pdf")
 # КТЖ Хоргос — 10 сортировочных путей + база ТОР Сухого порта (кластер 06)
-SRC_HORGOS = os.path.join(ROOT, "для презинтации", "4. КТЖ Хоргос.pdf")
+SRC_HORGOS = os.path.join(ORIGINALS, "для презинтации", "4. КТЖ Хоргос.pdf")
 # АМК — пути отстоя вагонов + реконструкция ст. Рудная (кластер 07)
-SRC_AMK = os.path.join(ROOT, "для презинтации", "5. АМК.pdf")
+SRC_AMK = os.path.join(ORIGINALS, "для презинтации", "5. АМК.pdf")
 # НефтеСтройСервис — газопровод высокого давления Ø108 3,8 МПа + ГРПШ (кластер 08)
-SRC_NSS = os.path.join(ROOT, "для презинтации", "6. НефтеСтройСервис.pdf")
+SRC_NSS = os.path.join(ORIGINALS, "для презинтации", "6. НефтеСтройСервис.pdf")
 # Синтез Урал — электроснабжение 0,4 кВ + наружное освещение подъездных путей (кластер 09)
-SRC_SINTEZ = os.path.join(ROOT, "для презинтации", "7. Синтез Урал.pdf")
+SRC_SINTEZ = os.path.join(ORIGINALS, "для презинтации", "7. Синтез Урал.pdf")
 # Zerde Керамика — подъездной + повышенный ж/д путь, ст. Жинишке (кластер 10)
-SRC_ZERDE = os.path.join(ROOT, "для презинтации", "9. Zerde керамика.pdf")
+SRC_ZERDE = os.path.join(ORIGINALS, "для презинтации", "9. Zerde керамика.pdf")
 # ОРПТ Фаэтон — ж/д подъездной путь к логистическому центру, ст. Жинишке (кластер 11)
-SRC_FAETON = os.path.join(ROOT, "для презинтации", "10. ОРПТ Фаэтон.pdf")
+SRC_FAETON = os.path.join(ORIGINALS, "для презинтации", "10. ОРПТ Фаэтон.pdf")
 # СинеМидасСтрой — РУ-10 кВ (питание АБ и ПЭС ж/д линии), Атырауская обл. (кластер 12)
-SRC_MIDAS = os.path.join(ROOT, "для презинтации", "13. СинеМидасСтрой.pdf")
+SRC_MIDAS = os.path.join(ORIGINALS, "для презинтации", "13. СинеМидасСтрой.pdf")
 # ТОО АРБЗ — наружные сети водоснабжения/водоотведения + пожаротушение завода (кластер 13)
-SRC_ARBZ = os.path.join(ROOT, "для презинтации", "23. ТОО АРБЗ.pdf")
+SRC_ARBZ = os.path.join(ORIGINALS, "для презинтации", "23. ТОО АРБЗ.pdf")
 # Завод Светотехника-W — ж/д подъездной путь, ст. Жинишке (кластер 14)
-SRC_SVET = os.path.join(ROOT, "для презинтации", "24. План железнодорожного пути ТОО Завод Светохника-W.pdf")
+SRC_SVET = os.path.join(ORIGINALS, "для презинтации", "24. План железнодорожного пути ТОО Завод Светохника-W.pdf")
 # КазГеоруд — автодорога 102 км + путепровод через трассу Самара-Шымкент (кластер 15)
-KGR = os.path.join(ROOT, "для презинтации", "14. Казгеоруд")
+KGR = os.path.join(ORIGINALS, "для презинтации", "14. Казгеоруд")
 SRC_KGR_AD     = os.path.join(KGR, "Раздел I. АД. Том III. Рабочие чертежи.pdf")
 SRC_KGR_BRIDGE = os.path.join(KGR, "Раздел III. ТОМ 2. Книга 1.2. Рабочие чертежи.pdf")
 # Coca-Cola — схема подключения к сетям ИТО (инвестиционное сопровождение, кластер 17)
-SRC_COLA = os.path.join(ROOT, "для презинтации", "8. Схема ИТО Кока кола.pdf")
+SRC_COLA = os.path.join(ORIGINALS, "для презинтации", "8. Схема ИТО Кока кола.pdf")
 # ПЗТМ LTD — СМР: ж/д пути рельсосварочного предприятия, ст. Кызгалдакты (кластер 01)
-SRC_PZTM = os.path.join(ROOT, "для презинтации", "19. ПЗТМ", "19. ПЗТМ  ПЖ.PDF")
+SRC_PZTM = os.path.join(ORIGINALS, "для презинтации", "19. ПЗТМ", "19. ПЗТМ  ПЖ.PDF")
 # КСГК — подъездная автодорога 20 км + мост через реку Биже 3×21 м (кластер 16)
-KSGK = os.path.join(ROOT, "для презинтации", "20. КСГК")
+KSGK = os.path.join(ORIGINALS, "для презинтации", "20. КСГК")
 SRC_KSGK_ROAD   = os.path.join(KSGK, "ТОМ 3. Книга 3.1. Автомобильная дорога.pdf")
 SRC_KSGK_BRIDGE = os.path.join(KSGK, "ТОМ 4. Книга 4.1. Мост через реку Биже на ПК11 00.pdf")
 OUT_DIR = os.path.join(ROOT, "public", "portfolio", "design")
 
+# Halves of a long sheet are cut between its tables, never through one.
 # (source pdf, 1-indexed page, basename, format, target long edge px[, crop]).
 # `crop` is an optional (x0, y0, x1, y1) rect in page-fraction coordinates,
 # applied BEFORE rendering — used to pull a readable detail out of an
 # ultra-wide sheet. Ultra-wide band sheets get a higher target so their
 # small annotation text survives the downscale.
 SHEETS = [
-    (SRC_DOSSIER, 2,  "drawing-power24",         "png", 2300),  # situational plan, ВЛ-110 кВ network map
+    (SRC_DOSSIER, 2,  "drawing-power24",         "png", 2300, (0, 0, 1, 0.885)),  # situational plan, ВЛ-110 кВ network map (без номера страницы отчёта)
     (SRC_REISSUE, 1,  "drawing-qazcement",       "png", 2300),  # разбивочный план М1:500 (штамп WAG, ТЭП 5046 м²)
     (SRC_REISSUE, 2,  "drawing-gas",             "jpg", 2300),  # satellite genplan (штамп WAG)
     (SRC_REISSUE, 3,  "drawing-gas-high",        "png", 2300),  # план газопровода высокого давления I кат. (штамп WAG)
@@ -97,8 +98,9 @@ SHEETS = [
     (SRC_DOSSIER, 19, "drawing-ural-04kv",       "png", 2600),  # Уральская Сталь: план сетей 0,4 кВ + ведомости
     (SRC_DOSSIER, 20, "drawing-ural-lighting",   "png", 3200),  # Уральская Сталь: план освещения (лента)
     # Станция Кенжалы, ЭЦ/СЦБ (штамп WAG, согласовано службами КТЖ):
-    # crop = главная горловина с постом ЭЦ и примыканием пути QazCement.
-    (SRC_DOSSIER, 22, "drawing-kenzhaly-signal", "png", 2600, (0.215, 0.36, 0.585, 0.97)),
+    # crop = главная горловина с постом ЭЦ и примыканием пути QazCement;
+    # правый край — до таблицы «Основные показатели», чтобы подписи не обрывались.
+    (SRC_DOSSIER, 22, "drawing-kenzhaly-signal", "png", 3000, (0.197, 0.44, 0.597, 0.77)),
     (SRC_DOSSIER, 22, "drawing-kenzhaly-full",   "png", 3200),  # полный схематический план (лента)
     # ПС 110/10 кВ «Aktobe Steklo» — внеплощадочные электросети (5-10/04-2025):
     (SRC_ASPOWER, 3,  "drawing-asteklo-power",   "png", 2400),  # план сетей ЭС М1:1000, трасса ВЛ 110 кВ
@@ -125,12 +127,12 @@ SHEETS = [
     (SRC_SPK, 1, "drawing-spk-rail", "png", 3600),  # план путевого развития, ведомости путей/стрелок
     # КТЖ Хоргос — единственный лист плана путевого развития (4768×842, 5.66:1)
     # разрезан пополам с нахлёстом → hero (левая) + band (правая):
-    (SRC_HORGOS, 2, "drawing-horgos-rail-1", "png", 2800, (0.00, 0, 0.52, 1)),
+    (SRC_HORGOS, 2, "drawing-horgos-rail-1", "png", 2800, (0.00, 0, 0.4945, 1)),
     (SRC_HORGOS, 2, "drawing-horgos-rail-2", "png", 2800, (0.48, 0, 1.00, 1)),
     # АМК — общий план путевого развития М1:2000 (6077×1290, 4.71:1). Основная
     # информация (ведомости путей/стрелок) — на ПРАВОЙ части, поэтому rail-2 шире
     # (58%) и идёт крупным hero, а rail-1 (левая, 48%) — узкой нижней лентой.
-    (SRC_AMK, 1, "drawing-amk-rail-1", "png", 2800, (0.00, 0, 0.48, 1)),
+    (SRC_AMK, 1, "drawing-amk-rail-1", "png", 2800, (0.00, 0, 0.506, 1)),
     (SRC_AMK, 1, "drawing-amk-rail-2", "png", 3200, (0.42, 0, 1.00, 1)),
     # НефтеСтройСервис — газопровод ВД: план (p2, 2.12:1) hero + профиль (p4, 4.96:1) band:
     (SRC_NSS, 2, "drawing-nss-gas-plan",    "png", 2600),  # план газопровода, ГРПШ, пересечения
@@ -142,11 +144,11 @@ SHEETS = [
     (SRC_ZERDE, 2, "drawing-zerde-plan",     "png", 3200),  # план ж/д пути + ведомости
     (SRC_ZERDE, 4, "drawing-zerde-elevated", "png", 3600),  # раскладка блоков повышенного пути (лента)
     # ОРПТ Фаэтон — план путевого развития (p2, 4167×842, 4.95:1) пополам → hero+band:
-    (SRC_FAETON, 2, "drawing-faeton-rail-1", "png", 2800, (0.00, 0, 0.52, 1)),
+    (SRC_FAETON, 2, "drawing-faeton-rail-1", "png", 3000, (0.00, 0, 0.6225, 1)),
     (SRC_FAETON, 2, "drawing-faeton-rail-2", "png", 2800, (0.48, 0, 1.00, 1)),
     # СинеМидасСтрой — план РУ-10 кВ (p2, 4167×842, 4.95:1) пополам → hero+band:
-    (SRC_MIDAS, 2, "drawing-midas-plan-1", "png", 2800, (0.00, 0, 0.52, 1)),
-    (SRC_MIDAS, 2, "drawing-midas-plan-2", "png", 2800, (0.48, 0, 1.00, 1)),
+    (SRC_MIDAS, 2, "drawing-midas-plan-1", "png", 2800, (0.00, 0, 0.476, 1)),
+    (SRC_MIDAS, 2, "drawing-midas-plan-2", "png", 2800, (0.476, 0, 1.00, 1)),
     # ТОО АРБЗ — план наружных сетей водоснабжения/водоотведения (p2, 2.12:1) hero:
     (SRC_ARBZ, 2, "drawing-arbz-plan", "png", 3000),  # план сетей ВК: ПЭ110, ст400/450, ПГ, ОС
     # Завод Светотехника-W — план ж/д пути (p2, 2.83:1) single hero:

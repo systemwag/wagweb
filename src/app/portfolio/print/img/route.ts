@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import sharp from 'sharp';
+import { LOGO_TRIM } from '../imageInfo';
 
 /* ─────────────────────────────────────────────────────────────────
    Print-only image toning for the brochure:
@@ -161,26 +162,93 @@ function photoMask(px: Buffer, width: number, height: number) {
   return (x: number, y: number) => mask[Math.floor(y / BLOCK) * bw + Math.floor(x / BLOCK)];
 }
 
+/* A drawing is scaled down to its placed size afterwards (often 2–3×), which
+   turns a hairline into a faint grey one. Two steps keep it readable:
+     · LINE_GAMMA lifts anti-aliased strokes towards full ink;
+     · SPREAD gives each line a soft one-pixel edge, so it survives scaling —
+       soft, so small dimension text doesn't clog. */
+const LINE_GAMMA = { dark: 3.6, light: 2.6 };
+const SPREAD = 0.4;
+/* On the dark page a solid fill (a building footprint, a façade) would glow
+   and outshine the drawing: its inside is dimmed to FILL_DIM, the rim and the
+   lines crossing it stay bright. Solid = areas at least ~2·FILL_R px across,
+   so thick lines are never hollowed out; a sheet where such areas take less
+   than FILL_MIN_SHARE has only map symbols, and they are left alone. */
+const FILL_R = 20;
+const FILL_MIN_SHARE = 0.015;
+const RIM_R = 5;
+const FILL_DIM = 0.3;
+const PLAIN = 1, ACCENT = 2;
+
+/** Number of set pixels in the (2r + 1)² window around every pixel. */
+function windowCount(src: Uint8Array, width: number, height: number, r: number, value: number) {
+  const out = new Uint16Array(src.length);
+  const cols = new Uint16Array(width);
+  const addRow = (y: number, sign: 1 | -1) => {
+    if (y < 0 || y >= height) return;
+    for (let x = 0, p = y * width; x < width; x++, p++) if (src[p] === value) cols[x] += sign;
+  };
+  for (let y = 0; y < r; y++) addRow(y, 1);
+  for (let y = 0; y < height; y++) {
+    addRow(y + r, 1);
+    addRow(y - r - 1, -1);
+    let sum = 0;
+    for (let x = 0; x < Math.min(r, width); x++) sum += cols[x];
+    for (let x = 0, p = y * width; x < width; x++, p++) {
+      if (x + r < width) sum += cols[x + r];
+      if (x - r - 1 >= 0) sum -= cols[x - r - 1];
+      out[p] = sum;
+    }
+  }
+  return out;
+}
+
+/** Share by which each pixel belongs to the inside of a solid fill (0…255). */
+function fillInside(ink: Uint8Array, kind: Uint8Array, width: number, height: number) {
+  const solid = new Uint8Array(ink.length);
+  for (let p = 0; p < ink.length; p++) if (ink[p] > 90) solid[p] = 1;
+  const wide = windowCount(solid, width, height, FILL_R, 1);
+  const full = (2 * FILL_R + 1) ** 2;
+  const core = new Uint8Array(ink.length);
+  let cores = 0;
+  for (let p = 0; p < ink.length; p++) if (wide[p] > full * 0.9) { core[p] = 1; cores++; }
+  if (cores < ink.length * FILL_MIN_SHARE) return null;
+  const area = windowCount(core, width, height, FILL_R, 1);
+  const inked = windowCount(solid, width, height, RIM_R, 1);
+  const accent = windowCount(kind, width, height, RIM_R, ACCENT);
+  const small = (2 * RIM_R + 1) ** 2;
+  const inside = core;
+  for (let p = 0; p < ink.length; p++) {
+    // A pixel of the other kind than its surroundings is a line on the fill.
+    const same = kind[p] === ACCENT ? accent[p] : inked[p] - accent[p];
+    const share = area[p] && same > small * 0.45 ? inked[p] / small : 0;
+    inside[p] = Math.round(255 * clamp01((share - 0.8) / 0.2));
+  }
+  return inside;
+}
+
 function toneDrawing(px: Buffer, width: number, height: number, dark: boolean) {
   const out = Buffer.alloc(px.length);
   const bg = dark ? PAGE_DARK : PAGE_CREAM;
   const region = photoMask(px, width, height);
-  for (let i = 0; i < px.length; i += 3) {
+  const gamma = dark ? LINE_GAMMA.dark : LINE_GAMMA.light;
+
+  // Pass 1: ink amount (0…255) and its kind per pixel; photo pixels have none.
+  const ink = new Uint8Array(width * height);
+  const kind = new Uint8Array(width * height);
+  const photo = new Uint8Array(width * height);
+  for (let i = 0, p = 0; i < px.length; i += 3, p++) {
     const r = px[i], g = px[i + 1], b = px[i + 2];
-    const p = i / 3;
-    const m = region(p % width, (p - (p % width)) / width);
-    if (m === PHOTO || (m === EDGE && lumOf(px, i) <= 0.88)) {
-      out[i] = r; out[i + 1] = g; out[i + 2] = b;
-      continue;
-    }
+    const x = p % width;
+    const m = region(x, (p - x) / width);
+    if (m === PHOTO || (m === EDGE && lumOf(px, i) <= 0.88)) { photo[p] = 1; continue; }
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
     const chroma = (max - min) / 255;
     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    // Paper → 0, line → 1; thin anti-aliased strokes are thickened — more on
-    // the dark page, where a faint grey hairline would vanish after the
-    // drawing is scaled down to its placed size.
+    // Paper → 0, line → 1.
     const ink0 = clamp01((1 - lum - 0.05) / 0.95);
-    const ink = 1 - (1 - ink0) ** (dark ? 2.8 : 1.8);
+    if (ink0 === 0 && chroma <= 0.28) continue;
+    const t = 1 - (1 - ink0) ** gamma;
     let hue = 0;
     if (max !== min) {
       if (max === r) hue = (60 * ((g - b) / (max - min)) + 360) % 360;
@@ -188,8 +256,23 @@ function toneDrawing(px: Buffer, width: number, height: number, dark: boolean) {
       else hue = 60 * ((r - g) / (max - min)) + 240;
     }
     const accent = chroma > 0.28 && (hue < 35 || hue > 320);
-    const fg = accent ? (dark ? GOLD_ON_DARK : GOLD_ON_LIGHT) : dark ? INK_LIGHT : INK_GRAPHITE;
-    const t = accent ? clamp01(Math.max(ink, chroma) * 1.4) : ink;
+    ink[p] = Math.round(255 * (accent ? clamp01(Math.max(t, chroma) * 1.4) : t));
+    kind[p] = accent ? ACCENT : PLAIN;
+  }
+
+  // Pass 2: spread the lines, dim the fills, mix with the page colour.
+  const inside = dark ? fillInside(ink, kind, width, height) : null;
+  for (let p = 0; p < ink.length; p++) {
+    const i = p * 3;
+    if (photo[p]) { out[i] = px[i]; out[i + 1] = px[i + 1]; out[i + 2] = px[i + 2]; continue; }
+    const x = p % width;
+    let t = ink[p], k = kind[p];
+    for (const q of [x > 0 ? p - 1 : p, x < width - 1 ? p + 1 : p, p >= width ? p - width : p, p + width < ink.length ? p + width : p]) {
+      if (ink[q] * SPREAD > t) { t = ink[q] * SPREAD; k = kind[q]; }
+    }
+    t /= 255;
+    if (inside) t *= 1 - (inside[p] / 255) * (1 - FILL_DIM);
+    const fg = k === ACCENT ? (dark ? GOLD_ON_DARK : GOLD_ON_LIGHT) : dark ? INK_LIGHT : INK_GRAPHITE;
     out[i] = mix(bg[0], fg[0], t);
     out[i + 1] = mix(bg[1], fg[1], t);
     out[i + 2] = mix(bg[2], fg[2], t);
@@ -231,7 +314,8 @@ async function limited<T>(job: () => Promise<T>): Promise<T> {
 }
 
 async function render(file: string, tone: string): Promise<Buffer> {
-  const input = await readFile(file);
+  let input: Buffer = await readFile(file);
+  if (tone === 'mono-light') input = await sharp(input).trim(LOGO_TRIM).toBuffer().catch(() => input);
   const base = sharp(input).rotate().resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true });
   if (tone === 'mono-light') {
     const { data, info } = await base.ensureAlpha().raw().toBuffer({ resolveWithObject: true });

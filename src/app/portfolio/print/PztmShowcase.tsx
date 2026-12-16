@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import styles from './print.module.css';
 import d from './case.module.css';
 import BrandQr from './BrandQr';
+import { CaseHead, Metrics } from './CaseSheet';
+import { typographEn, typographRu } from './content/typography';
 import { getProjectVideos, PZTM_SLUG, youtubeUrl } from '@/lib/project-videos';
 
 /* ─────────────────────────────────────────────────────────────────
@@ -51,7 +53,7 @@ const COPY: Record<'ru' | 'en', PztmCopy> = {
     metrics: [
       { value: '9,504', unit: 'км', label: 'Строительство железнодорожных путей' },
       { value: '0,527', unit: 'км', label: 'Примыкание соединительного пути к ст. Кызгалдакты' },
-      { value: '8,3', unit: 'км', label: 'Переустройство инженерных сетей' },
+      { value: '8,3', unit: 'км', label: 'Кабель и провод при переустройстве сетей' },
     ],
     worksLabel: 'ВЫПОЛНЕННЫЕ РАБОТЫ',
     works: [
@@ -79,12 +81,12 @@ const COPY: Record<'ru' | 'en', PztmCopy> = {
       'Железнодорожный путь завода · аэросъёмка, октябрь 2026',
       'Железнодорожный путь на площадке · аэросъёмка, ноябрь 2026',
     ],
-    netTitle: 'ПЕРЕУСТРОЙСТВО ИНЖЕНЕРНЫХ СЕТЕЙ · 8,3 КМ',
+    netTitle: 'ПЕРЕУСТРОЙСТВО ИНЖЕНЕРНЫХ СЕТЕЙ · 8,3 КМ КАБЕЛЯ И ПРОВОДА',
     networks: [
       { value: '1 612 м', label: 'Дальсвязь · оптокабель в ПЭ трубе' },
       { value: '1 738 м', label: 'ШЧ · сигнально-блокировочный кабель' },
       { value: 'ГНБ', label: 'Транстелеком · оптокабель, ж/б плиты' },
-      { value: '4 925 м', label: 'ЭЧ · ВЛ-10 кВ, 28 опор, провод АС-50' },
+      { value: '4 925 м', label: 'ЭЧ · провод АС-50 ВЛ-10 кВ, 37 новых опор' },
     ],
   },
   en: {
@@ -104,7 +106,7 @@ const COPY: Record<'ru' | 'en', PztmCopy> = {
     metrics: [
       { value: '9.504', unit: 'km', label: 'Construction of railway tracks' },
       { value: '0.527', unit: 'km', label: 'Connecting-track junction at Kyzgaldakty station' },
-      { value: '8.3', unit: 'km', label: 'Utility network relocations' },
+      { value: '8.3', unit: 'km', label: 'Cable and wire in network relocations' },
     ],
     worksLabel: 'COMPLETED WORKS',
     works: [
@@ -132,12 +134,12 @@ const COPY: Record<'ru' | 'en', PztmCopy> = {
       'The plant’s railway track · aerial footage, October 2026',
       'Railway track on the plant site · aerial footage, November 2026',
     ],
-    netTitle: 'UTILITY NETWORK RELOCATIONS · 8.3 KM',
+    netTitle: 'UTILITY NETWORK RELOCATIONS · 8.3 KM OF CABLE AND WIRE',
     networks: [
       { value: '1,612 m', label: 'Dalsvyaz · fibre cable in PE duct' },
       { value: '1,738 m', label: 'Signalling division · signal cable' },
       { value: 'HDD', label: 'Transtelecom · fibre cable, concrete slabs' },
-      { value: '4,925 m', label: 'Power division · 10 kV line, 28 poles, AC-50 wire' },
+      { value: '4,925 m', label: 'Power division · AC-50 wire, 10 kV line, 37 new poles' },
     ],
   },
 };
@@ -191,21 +193,14 @@ export default function PztmShowcase({
   stamp: string;
   locale?: 'ru' | 'en';
 }) {
-  const c = COPY[locale];
+  const c = locale === 'en' ? typographEn(COPY.en) : typographRu(COPY.ru);
   return (
     <>
       {/* ── Page 1 · выполненные работы (dark: the ПЗТМ spread has one tone) ── */}
       <section className={`${styles.page} ${styles.pageDark}`}>
         <Chrome pageNum={pageStart} total={total} stamp={stamp} dark />
         <div className={`${styles.pageInner} ${d.sheetDark}`}>
-          <div className={`${styles.eyebrow} ${styles.eyebrowDark}`}>{c.eyebrow1}</div>
-          <h2 className={d.sheetTitle}>{c.title1}</h2>
-          <div className={d.sheetMeta}>
-            <span className={d.sheetMetaClient}>{c.metaClient}</span>
-            <span className={d.sheetMetaSep}>·</span>
-            <span>{c.metaLocation}</span>
-            <span className={d.sheetStatus}>{c.status}</span>
-          </div>
+          <CaseHead eyebrow={c.eyebrow1} title={c.title1} client={c.metaClient} location={c.metaLocation} status={c.status} dark />
 
           <p className={d.sheetLead}>{c.lead}</p>
 
@@ -213,17 +208,7 @@ export default function PztmShowcase({
             <img src="/portfolio/pztm/pztm-hero.jpg" alt="" className={styles.pztmHeroImg} />
           </div>
 
-          <div className={d.metricRow}>
-            {c.metrics.map((m) => (
-              <div key={m.label} className={d.metric}>
-                <div className={d.metricValueRow}>
-                  <span className={d.metricValue}>{m.value}</span>
-                  {m.unit && <span className={d.metricUnit}>{m.unit}</span>}
-                </div>
-                <div className={d.metricLabel}>{m.label}</div>
-              </div>
-            ))}
-          </div>
+          <Metrics items={c.metrics} />
 
           <div className={d.scopeWrap}>
             <div className={d.scopeLabel}>{c.worksLabel}</div>

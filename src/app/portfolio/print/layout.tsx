@@ -7,7 +7,8 @@ export const metadata = {
 export default function PrintLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <style>{`
+      {/* data-print-document выключает печатные стили сайта (src/app/print-site.css) */}
+      <style data-print-document="">{`
         /* SCREEN: hide global chrome (header, GlobalVerticalBg) — but keep main content visible */
         body > header,
         body > [aria-hidden="true"] { display: none !important; }

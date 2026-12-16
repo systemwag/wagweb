@@ -5,7 +5,6 @@
    drawings toned to the page, scope list and stage line.
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ═══ 03–06 · PROJECT SHEETS ═════════════════════════════════════════ */
 .sheetTitle {
   font-family: var(--heading);
   font-weight: 700;
@@ -14,52 +13,28 @@
   letter-spacing: -0.015em;
   color: var(--c-ink);
   margin: 4mm 0 3mm;
-  max-width: 168mm;
 }
+/* Client and place on their own lines: no separator is left hanging when a
+   long address wraps. */
 .sheetMeta {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2.5mm;
+  flex-direction: column;
+  gap: 0.8mm;
+  min-width: 0;
   font-family: var(--heading);
   font-size: var(--t-body);
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
   color: var(--c-muted);
-  padding-bottom: 4mm;
-  border-bottom: 0.2mm solid var(--line-cream);
 }
-.sheetMetaClient { color: var(--gold); font-weight: 700; }
-.sheetMetaSep { color: var(--c-meta-soft); }
-.sheetStatus {
-  margin-left: auto;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2mm;
-  padding: 1.4mm 3.5mm;
-  border: 0.25mm solid var(--teal);
-  border-radius: 1mm;
-  background: rgba(0,168,142,0.08);
-  font-size: var(--t-meta);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--teal);
-  text-transform: uppercase;
-}
-.sheetStatus::before {
-  content: '';
-  width: 1.8mm;
-  height: 1.8mm;
-  border-radius: 50%;
-  background: var(--teal);
-}
+.sheetMetaClient { color: var(--gold-small); font-weight: 700; }
 
 .sheetLead {
   font-size: var(--t-lead);
   line-height: 1.5;
   color: var(--c-ink-2);
-  margin: 5mm 0 0;
+  margin: 4.5mm 0 0;
   text-align: justify;
   text-align-last: left;
   hyphens: auto;
@@ -73,7 +48,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 7mm;
-  margin: 6mm 0 6mm;
+  margin: 5.5mm 0 5.5mm;
 }
 .metric {
   padding: 0.5mm 0 0.5mm 4mm;
@@ -88,11 +63,12 @@
   letter-spacing: -0.03em;
   color: var(--gold);
 }
+.metricValueCyr { font-family: var(--body); font-weight: 700; letter-spacing: -0.035em; }
 .metricUnit {
   font-family: var(--heading);
   font-size: var(--t-body);
   font-weight: 600;
-  color: var(--gold);
+  color: var(--gold-small);
 }
 .metricLabel {
   font-family: var(--heading);
@@ -103,79 +79,78 @@
   color: var(--c-muted);
   margin-top: 1.5mm;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
-/* ── Case header: title block left, status seal right ───────────── */
+/* ── Case header: title across the page, then client/place | status seal ── */
 .caseHead {
-  display: flex;
-  align-items: flex-start;
-  gap: 8mm;
-  padding-bottom: 4mm;
+  padding-bottom: 3.5mm;
   border-bottom: 0.2mm solid var(--line-cream);
 }
-.caseHeadMain { flex: 1; min-width: 0; }
-.caseHeadMain .sheetMeta { padding-bottom: 0; border-bottom: none; }
+.caseHeadRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+}
 .seal {
   flex: 0 0 auto;
-  max-width: 58mm;
-  margin-top: 9mm;
-  padding: 2.5mm 3.5mm;
+  padding: 2mm 3.2mm;
   border: 0.3mm solid var(--teal);
   border-radius: 1mm;
-  display: flex;
-  flex-direction: column;
-  gap: 1mm;
-}
-.sealIcon { width: 3mm; height: 3mm; margin-right: 1.5mm; flex-shrink: 0; }
-.sealStatus {
   display: flex;
   align-items: center;
   font-family: var(--heading);
   font-size: var(--t-meta);
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--teal-small);
 }
+.sealIcon { width: 3mm; height: 3mm; margin-right: 1.5mm; flex-shrink: 0; }
 
 /* ── Drawings: toned to the page (no frame, no paper) and sharing the
    leftover height, so a sheet with short copy gets bigger drawings instead
-   of a hole and a long one never runs off the page. The image is
-   contained in its slot; its background is the page colour, so the
-   letterboxing is invisible. */
+   of a hole and a long one never runs off the page. */
 .figs {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: space-evenly;
   gap: 4mm;
   margin: 1mm 0 0;
 }
-/* Each plate starts at its drawing's natural height at full width (the
-   image's 100% height can't resolve while flex bases are computed, so it
-   falls back to the aspect ratio), then all plates shrink in proportion
-   when the page is tight and share the spare height when it isn't. */
-.fig { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; }
-.figBand { flex: 1 1 auto; }
-.plate {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-}
-.plateImg { display: block; width: 100%; height: 100%; object-fit: contain; }
 .figsAnnex { margin-top: 3mm; }
+/* Wide drawings can't fill an annex page: the first one stays tied to the
+   title, the spare height goes under each drawing in equal parts. */
+.figsAnnex:not(.figsSide) { justify-content: space-between; }
+.figsAnnex:not(.figsSide)::after { content: ''; margin-top: -4mm; }
 
+.cipher { white-space: nowrap; }
+
+/* Long sheets: caption under the drawing. Each plate starts at its drawing's
+   natural height at full width (the image's 100% height can't resolve while
+   flex bases are computed, so it falls back to the aspect ratio) and all
+   plates shrink in proportion when the page is tight. They never grow past
+   it, so a caption always sits right under its drawing and spare height goes
+   between the figures. */
+.fig { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+.plate { flex: 1 1 auto; min-height: 0; display: flex; }
+.plateImg { display: block; width: 100%; height: 100%; object-fit: contain; }
 .figCap {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4mm;
+  gap: 5mm;
   margin-top: 2mm;
 }
 .figCapText {
   font-size: var(--t-meta);
   color: var(--c-muted);
-  line-height: 1.3;
+  line-height: 1.35;
+  text-wrap: pretty;
 }
 .figKind {
   flex-shrink: 0;
@@ -183,20 +158,47 @@
   font-size: var(--t-meta);
   font-weight: 700;
   letter-spacing: 0.1em;
+  line-height: 1.35;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-small);
   white-space: nowrap;
 }
 
+/* Compact sheets: all drawings on the page share one width — the largest at
+   which they still fit the free height together (--stack = total height at
+   width 1) — and the captions form a column to their right. */
+.figsSide { container-type: size; gap: 5mm; justify-content: space-evenly; margin-top: 2mm; }
+.figsSide .fig {
+  --plate: min(136mm, (100cqh - var(--gaps) * 5mm) / var(--stack));
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: var(--plate) 1fr;
+  column-gap: 5mm;
+}
+.figsSide .plate { aspect-ratio: var(--ar); min-width: 0; }
+.figsSide .figCap {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 1.6mm;
+  margin: 0;
+  padding-top: 2mm;
+  border-top: 0.3mm solid var(--gold);
+}
+.figsSide .figKind { flex-shrink: 1; white-space: normal; letter-spacing: 0.06em; }
+
+.annexMetrics { margin-top: 6mm; }
+.annexMetrics .metricRow { margin: 0; }
+
 /* Scope of works — 2×2 bullet grid under the drawing */
-.scopeWrap { margin-top: 6mm; }
+.scopeWrap { margin-top: 5.5mm; }
 .scopeLabel {
   font-family: var(--heading);
   font-size: var(--t-meta);
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-small);
   margin-bottom: 3mm;
 }
 .scopeGrid {
@@ -221,8 +223,8 @@
   transform: rotate(45deg);
 }
 .sheetStage {
-  margin-top: auto;
-  padding-top: 4mm;
+  margin-top: 4mm;
+  padding-top: 3mm;
   border-top: 0.2mm solid var(--line-cream);
   font-family: var(--heading);
   font-size: var(--t-meta);
@@ -232,34 +234,16 @@
   line-height: 1.4;
 }
 
-/* ── Dark-sheet overrides (odd-index project sheets) ─────────────────── */
+/* ── Dark-sheet overrides ────────────────────────────────────────────── */
 .sheetDark .sheetTitle { color: #F0F2F8; }
-.sheetDark .sheetMeta {
-  color: rgba(240,242,248,0.6);
-  border-bottom-color: var(--line-dark);
-}
+.sheetDark .caseHead { border-bottom-color: var(--line-dark); }
+.sheetDark .sheetMeta { color: rgba(240,242,248,0.65); }
 .sheetDark .sheetMetaClient { color: var(--gold); }
-.sheetDark .sheetMetaSep { color: rgba(240,242,248,0.3); }
 .sheetDark .sheetLead { color: rgba(240,242,248,0.82); }
-.sheetDark .metricValue { color: var(--gold); }
-.sheetDark .metricUnit { color: rgba(240,200,90,0.85); }
-.sheetDark .metricLabel { color: var(--c-meta-dark); }
-.sheetDark .metric { border-left-color: var(--gold); }
-.sheetDark .scopeLabel { color: var(--gold); }
+.sheetDark .metricLabel { color: rgba(240,242,248,0.62); }
 .sheetDark .scopeItem { color: rgba(240,242,248,0.78); }
-.sheetDark .scopeItem::before { background: var(--teal); }
 .sheetDark .sheetStage {
-  color: rgba(240,242,248,0.55);
+  color: rgba(240,242,248,0.62);
   border-top-color: var(--line-dark);
 }
-.sheetDark .figCap { border-top-color: var(--line-dark); }
-.sheetDark .figCapText { color: rgba(240,242,248,0.6); }
-.sheetDark .figKind { color: var(--gold); }
-.sheetDark .sheetStatus {
-  color: var(--teal);
-  border-color: var(--teal);
-  background: rgba(0,196,167,0.12);
-}
-
-/* ═══ MERGED «ОТЗЫВЫ + ПАРТНЁРЫ» PAGE ════════════════════════════════ */
-
+.sheetDark .figCapText { color: rgba(240,242,248,0.68); }

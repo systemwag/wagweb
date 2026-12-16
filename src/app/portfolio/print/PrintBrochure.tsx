@@ -7,6 +7,9 @@ import PztmShowcase from './PztmShowcase';
 import BrandQr from './BrandQr';
 import { LAYOUT_COPY, type LayoutCopy } from './copy';
 import { WAG_TRIANGLE } from './wagTriangle';
+import { logoAspect } from './imageInfo';
+import { yearsOnMarket } from '@/lib/company-facts';
+import { placeName, regionName } from './mapNames';
 import PROJECT_CASES from './content/cases-ru';
 import PROJECT_CASES_EN from './content/cases-en';
 import { KZ_REGIONS, KZ_OUTLINE, VIEWBOX } from '@/lib/geo/kz-geo.generated';
@@ -22,6 +25,16 @@ import { hubRadius, layoutHubLabels, layoutRegionLabels, relaxHubs, tierFor } fr
    and sharing the free height. Rendered by scripts/build-pdf.mjs into
    public/portfolio.pdf and public/portfolio/portfolio-en.pdf.
    ───────────────────────────────────────────────────────────────── */
+
+/* Partner logos differ from 1:1 emblems to 5:1 wordmarks: an equal box makes
+   some shout and others vanish. Each gets the same optical area instead,
+   within the card. */
+const LOGO_AREA = 330;      // mm²
+const LOGO_MAX = { w: 36, h: 17 };
+function logoBox(aspect: number) {
+  const w = Math.min(Math.sqrt(LOGO_AREA * aspect), LOGO_MAX.w, LOGO_MAX.h * aspect);
+  return { width: `${w.toFixed(1)}mm`, height: `${(w / aspect).toFixed(1)}mm` };
+}
 
 /* WAG triangle mark — official logo (path in ./wagTriangle). */
 function WagMark({ className, gradientId = 'wagGold' }: { className?: string; gradientId?: string }) {
@@ -45,12 +58,11 @@ function WagMark({ className, gradientId = 'wagGold' }: { className?: string; gr
 
 const INDUSTRY_ICONS: ReactNode[] = [
   (
-    <svg key="rails" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-      <line x1="3" y1="9" x2="21" y2="9" />
-      <line x1="3" y1="15" x2="21" y2="15" />
-      <line x1="7" y1="7" x2="7" y2="17" />
-      <line x1="12" y1="7" x2="12" y2="17" />
-      <line x1="17" y1="7" x2="17" y2="17" />
+    <svg key="factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 21V11l5-3v3l5-3v3l5-3v13z" />
+      <line x1="7" y1="16" x2="7" y2="18" />
+      <line x1="12" y1="16" x2="12" y2="18" />
+      <line x1="17" y1="16" x2="17" y2="18" />
     </svg>
   ),
   (
@@ -71,11 +83,12 @@ const INDUSTRY_ICONS: ReactNode[] = [
     </svg>
   ),
   (
-    <svg key="factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 21V11l5-3v3l5-3v3l5-3v13z" />
-      <line x1="7" y1="16" x2="7" y2="18" />
-      <line x1="12" y1="16" x2="12" y2="18" />
-      <line x1="17" y1="16" x2="17" y2="18" />
+    <svg key="rails" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+      <line x1="3" y1="9" x2="21" y2="9" />
+      <line x1="3" y1="15" x2="21" y2="15" />
+      <line x1="7" y1="7" x2="7" y2="17" />
+      <line x1="12" y1="7" x2="12" y2="17" />
+      <line x1="17" y1="7" x2="17" y2="17" />
     </svg>
   ),
   (
@@ -160,7 +173,8 @@ const KIND_LABEL: Record<'ru' | 'en', Record<WorkKind, string>> = {
    (Russia), «Нефтестройсервис» — all three also appear as project cases —
    and «УКИЗ Актобе» for track maintenance. The rest are behind the QR. */
 const FEATURED_TESTIMONIALS = [3, 8, 11, 0];
-const TESTIMONIALS_URL = 'https://www.westarlangroup.kz/testimonials';
+const SITE = 'https://www.westarlangroup.kz';
+const TESTIMONIALS_URL = `${SITE}/testimonials`;
 
 /* ─────────────────────────────────────────────────────────────────
    Page plan — the same 38 pages as the v1 brochure.
@@ -207,6 +221,9 @@ const ISSUE_STAMP = 'WAG · PORTFOLIO · 2026';
 // SVG presentation attributes don't take var(), so the map text repeats the
 // --body / --heading stacks from print.module.css.
 const SVG_FONT_BODY    = "'WagOnest', 'WagNoto', 'WagSymbols', sans-serif";
+// The map is 178 mm wide for 1000 units: the website sizes would print at ~5 pt,
+// so nodes and labels are laid out larger here.
+const MAP_K = 1.2;
 const SVG_FONT_HEADING = "'WagGrotesk', 'WagOnest', 'WagNoto', 'WagSymbols', sans-serif";
 
 function CornerL({ pos }: { pos: 'tl' | 'tr' | 'bl' | 'br' }) {
@@ -214,7 +231,7 @@ function CornerL({ pos }: { pos: 'tl' | 'tr' | 'bl' | 'br' }) {
   return <span className={`${styles.cornerL} ${cls}`} aria-hidden />;
 }
 
-function PageChrome({ pageNum, dark = false }: { pageNum?: number; dark?: boolean }) {
+function PageChrome({ pageNum, dark = false, stamp = true }: { pageNum?: number; dark?: boolean; stamp?: boolean }) {
   return (
     <>
       <CornerL pos="tl" />
@@ -224,7 +241,7 @@ function PageChrome({ pageNum, dark = false }: { pageNum?: number; dark?: boolea
       {pageNum != null && (
         <>
           <div className={`${styles.pageNum} ${dark ? styles.pageNumDark : ''}`}>{pageNumLabel(pageNum)}</div>
-          <div className={`${styles.pageStamp} ${dark ? styles.pageStampDark : ''}`}>{ISSUE_STAMP}</div>
+          {stamp && <div className={`${styles.pageStamp} ${dark ? styles.pageStampDark : ''}`}>{ISSUE_STAMP}</div>}
         </>
       )}
     </>
@@ -262,15 +279,18 @@ export default async function PrintBrochure({
   const COUNT_REGISTRY = COUNT_SMR_BUILD + COUNT_MAINTENANCE + COUNT_PD;
 
   const geo = buildGeoIndex(projects, maintenance, design);
-  const geoHubs = relaxHubs(geo.hubs);
+  const geoHubs = relaxHubs(geo.hubs, MAP_K).map((h) => ({ ...h, label: placeName(h.id, h.label, locale) }));
   const geoRegionCount = new Map(geo.regions.map((r) => [r.code, r.total]));
-  const geoRegionLabels = layoutRegionLabels(geo.regions, geoHubs);
-  const geoHubLabels = layoutHubLabels(geoHubs, null, geoRegionLabels.map((l) => l.box));
-  const COUNT_YEARS = new Date().getFullYear() - 2010;
+  const geoRegionLabels = layoutRegionLabels(geo.regions, geoHubs, MAP_K)
+    .map((l) => ({ ...l, text: regionName(l.code, l.text, locale) }));
+  const geoHubLabels = layoutHubLabels(geoHubs, null, geoRegionLabels.map((l) => l.box), MAP_K);
+  const COUNT_YEARS = yearsOnMarket();
   const COUNT_COUNTRIES = 2;
 
   const items = c.testimonials.items;
   const featured = FEATURED_TESTIMONIALS.map((i) => items[i]).filter(Boolean);
+
+  const logoAspects = await Promise.all(c.partners.items.map((pa) => logoAspect(`/partners/${pa.file}`)));
 
   const dbCounts = JSON.stringify({
     projects: COUNT_SMR_BUILD,
@@ -299,6 +319,8 @@ export default async function PrintBrochure({
             <span className={styles.coverTitleAccent}>GROUP</span>
           </h1>
           <div className={styles.coverTitleRule} />
+          {/* What the group does — the first thing a reader asks on page one. */}
+          <div className={styles.coverTagline}>{c.cover.tagline.map((t) => t.main).join(' · ')}</div>
         </div>
         <div className={styles.coverFoot}>
           <div className={styles.coverCreds}>
@@ -309,7 +331,7 @@ export default async function PrintBrochure({
               </div>
             ))}
           </div>
-          <div className={styles.coverSite}>www.westarlangroup.kz</div>
+          <a href={SITE} className={styles.coverSite}>www.westarlangroup.kz</a>
         </div>
       </section>
 
@@ -356,7 +378,7 @@ export default async function PrintBrochure({
             </div>
           </div>
 
-          <div className={styles.legalBlockLabel}><span />{c.about.legalLabel}</div>
+          <div className={`${styles.aboutColTitle} ${styles.legalBlockLabel}`}><span className={styles.aboutColRule} />{c.about.legalLabel}</div>
           <div className={`${styles.legalCard} ${styles.legalCardDark} ${styles.legalHqCard}`}>
             <span className={`${styles.legalCardBadge} ${styles.legalCardBadgeGold}`}>HQ</span>
             <div className={styles.legalCardName}>West Arlan Group</div>
@@ -427,7 +449,7 @@ export default async function PrintBrochure({
                 stroke="rgba(212,168,67,0.55)" strokeWidth="1.6" strokeLinejoin="round" />
 
               {geoHubs.map((h) => {
-                const r = hubRadius(h.total);
+                const r = hubRadius(h.total, MAP_K);
                 const ring = r - 2.6;
                 const circ = 2 * Math.PI * ring;
                 const present = KIND_ORDER.filter((k) => h.byKind[k] > 0);
@@ -449,8 +471,8 @@ export default async function PrintBrochure({
                           strokeWidth="4" strokeDasharray={`${s.len} ${circ - s.len}`} strokeDashoffset={s.off} />
                       ))}
                     </g>
-                    <text y="3.6" textAnchor="middle" fill="#F0F2F8"
-                      fontFamily={SVG_FONT_HEADING} fontSize="11" fontWeight="600">
+                    <text y={3.8 * MAP_K} textAnchor="middle" fill="#F0F2F8"
+                      fontFamily={SVG_FONT_HEADING} fontSize={11 * MAP_K} fontWeight="600">
                       {h.total}
                     </text>
                   </g>
@@ -462,16 +484,16 @@ export default async function PrintBrochure({
                   allows Type3 only for SVG text drawn with a stroke. */}
               {geoRegionLabels.map((l) => (
                 <text key={l.code} x={l.x} y={l.y} textAnchor="middle"
-                  fill={l.has ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.22)'}
-                  fontFamily={SVG_FONT_BODY} fontSize="8.5" letterSpacing="1.2"
+                  fill={l.has ? 'rgba(255,255,255,0.62)' : 'rgba(255,255,255,0.36)'}
+                  fontFamily={SVG_FONT_BODY} fontSize={8.5 * MAP_K} letterSpacing="1.2"
                   paintOrder="stroke" stroke="rgba(4,6,12,0.55)" strokeWidth="2.5" strokeLinejoin="round">
                   {l.text}
                 </text>
               ))}
               {geoHubLabels.map((l) => (
                 <text key={l.id} x={l.x} y={l.y} textAnchor={l.anchor}
-                  fill={l.strong ? '#F0F2F8' : 'rgba(240,242,248,0.7)'}
-                  fontFamily={SVG_FONT_BODY} fontSize={l.strong ? 10.5 : 9.5}
+                  fill={l.strong ? '#F0F2F8' : 'rgba(240,242,248,0.82)'}
+                  fontFamily={SVG_FONT_BODY} fontSize={(l.strong ? 10.5 : 9.8) * MAP_K}
                   paintOrder="stroke" stroke="rgba(4,6,12,0.85)" strokeWidth="3" strokeLinejoin="round">
                   {l.text}
                 </text>
@@ -528,11 +550,11 @@ export default async function PrintBrochure({
 
           <div className={styles.qrGrid}>
             {[
-              { cls: styles.qrCardTeal, n: '01', count: COUNT_SMR_BUILD, qr: '/portfolio/qr-projects.png', path: '/projects' },
-              { cls: styles.qrCardBlue, n: '02', count: COUNT_MAINTENANCE, qr: '/portfolio/qr-maintenance.png', path: '/maintenance' },
-              { cls: styles.qrCardGold, n: '03', count: COUNT_PD, qr: '/portfolio/qr-design.png', path: '/design' },
+              { cls: styles.qrCardTeal, n: '01', count: COUNT_SMR_BUILD, path: '/projects' },
+              { cls: styles.qrCardBlue, n: '02', count: COUNT_MAINTENANCE, path: '/maintenance' },
+              { cls: styles.qrCardGold, n: '03', count: COUNT_PD, path: '/design' },
             ].map((q, i) => (
-              <a key={q.n} href={`https://www.westarlangroup.kz${q.path}`} className={`${styles.qrCard} ${q.cls}`}>
+              <a key={q.n} href={SITE + q.path} className={`${styles.qrCard} ${q.cls}`}>
                 <div className={styles.qrCardHeader}>
                   <span className={styles.qrCardNum}>{q.n}</span>
                   <span className={styles.qrCardTitle}>{c.qr.cards[i].title}</span>
@@ -541,14 +563,14 @@ export default async function PrintBrochure({
                   <span className={styles.qrCountNum}>{q.count}</span>
                   <span className={styles.qrCountLabel}>{c.qr.cards[i].countLabel}</span>
                 </div>
-                <img src={q.qr} alt="" className={styles.qrCodeWrap} aria-hidden />
+                <BrandQr url={SITE + q.path} gradientId={`registryQr${q.n}`} className={styles.qrCodeWrap} />
                 <div className={styles.qrUrl}>www.westarlangroup.kz<wbr />{q.path}</div>
                 <div className={styles.qrHint}>{c.qr.cards[i].hint}</div>
               </a>
             ))}
           </div>
 
-          <div className={`${styles.processLabel} ${styles.processLabelLight}`}><span />{c.qr.infoLabel}</div>
+          <div className={`${styles.processLabel} ${styles.processLabelLight}`}><span className={styles.aboutColRule} />{c.qr.infoLabel}</div>
           <div className={styles.qrInfoRow}>
             {c.qr.infoChips.map((chip) => (
               <div key={chip.title} className={styles.qrInfoChip}>
@@ -620,10 +642,10 @@ export default async function PrintBrochure({
           <div className={`${styles.leadBox} ${styles.leadBoxDark}`}>{c.partners.lead}</div>
 
           <div className={styles.partnersGrid}>
-            {c.partners.items.map((pa) => (
+            {c.partners.items.map((pa, i) => (
               <div key={pa.file} className={styles.partnerCard}>
                 <div className={styles.partnerLogoWrap}>
-                  <img src={`/portfolio/print/img?src=${encodeURIComponent(`/partners/${pa.file}`)}&tone=mono-light`} alt={pa.name} className={styles.partnerLogo} />
+                  <img src={`/portfolio/print/img?src=${encodeURIComponent(`/partners/${pa.file}`)}&tone=mono-light`} alt={pa.name} className={styles.partnerLogo} style={logoBox(logoAspects[i])} />
                 </div>
                 <div className={styles.partnerName}>{pa.name}</div>
               </div>
@@ -633,13 +655,9 @@ export default async function PrintBrochure({
           <div className={styles.partnerFooter}>
             <div className={styles.partnerFooterLeft}>
               <span className={styles.partnerFooterNum}>5+</span>
-              <span className={styles.partnerFooterText}>
-                <span className={styles.aboutColRule} />{c.partners.repeatLabel}
-              </span>
+              <span className={styles.partnerFooterText}>{c.partners.repeatLabel}</span>
             </div>
-            <div className={styles.partnerFooterRight}>
-              <span className={styles.aboutColRule} />{c.partners.registryLabel}
-            </div>
+            <div className={styles.partnerFooterRight}>{c.partners.registryLabel}</div>
           </div>
         </div>
       </section>
@@ -666,7 +684,7 @@ export default async function PrintBrochure({
                 <div className={styles.contactRowIcon}>{CONTACT_ICONS[i]}</div>
                 <div className={styles.contactRowBody}>
                   <div className={styles.contactRowLabel}>{row.label}</div>
-                  <div className={styles.contactRowValue}>{row.value}</div>
+                  <div className={styles.contactRowValue}><ContactLink value={row.value} /></div>
                 </div>
               </div>
             ))}
@@ -683,7 +701,7 @@ export default async function PrintBrochure({
                 <div className={styles.teamNum}>{tm.num}</div>
                 <div className={styles.teamRole}>{tm.role}</div>
                 <div className={styles.teamName}>{tm.name}</div>
-                {tm.phone ? <div className={styles.teamPhone}>{tm.phone}</div> : null}
+                {tm.phone ? <div className={styles.teamPhone}><ContactLink value={tm.phone} /></div> : null}
               </div>
             ))}
           </div>
@@ -708,23 +726,26 @@ export default async function PrintBrochure({
               <div className={styles.contactsFooterLabel}>
                 <span className={styles.aboutColRule} />{c.contacts.siteLabel}
               </div>
-              <a href="https://www.westarlangroup.kz" className={styles.contactsSite}>www.westarlangroup.kz</a>
+              <a href={SITE} className={styles.contactsSite}>www.westarlangroup.kz</a>
             </div>
             {/* Branded QR to the site — the WAG triangle sits in its centre. */}
-            <BrandQr url="https://www.westarlangroup.kz" gradientId="contactsQr" className={styles.contactsQr} />
+            <BrandQr url={SITE} gradientId="contactsQr" className={styles.contactsQr} />
           </div>
         </div>
       </section>
 
       {/* ═══ CLOSING MANIFESTO — back cover ═══════════════════════ */}
       <section className={`${styles.page} ${styles.pageDark} ${styles.closing}`}>
-        <PageChrome pageNum={CLOSING_PAGE} dark />
+        <PageChrome pageNum={CLOSING_PAGE} dark stamp={false} />
         <div className={styles.closingInner}>
           <div className={styles.closingEyebrow}>{c.closing.eyebrow}</div>
           <h2 className={styles.closingQuote}>{c.closing.quote}</h2>
           <p className={styles.closingByline}>{c.closing.byline}</p>
           <div className={styles.closingFooter}>
-            <div className={styles.closingFooterValue}>{ISSUE_STAMP}</div>
+            <div className={styles.closingFooterValue}>
+              <a href={SITE}>www.westarlangroup.kz</a>
+              <span>{ISSUE_STAMP}</span>
+            </div>
             <WagMark className={styles.closingMark} gradientId="wagClosing" />
           </div>
         </div>
@@ -736,6 +757,16 @@ export default async function PrintBrochure({
 /* ─────────────────────────────────────────────────────────────────
    Sub-components
    ───────────────────────────────────────────────────────────────── */
+
+/* Phones and the e-mail are tappable: the PDF is mostly read on a phone. */
+function ContactLink({ value }: { value: ReactNode }) {
+  if (typeof value !== 'string') return value;
+  if (/^\S+@\S+$/.test(value)) return <a href={`mailto:${value}`}>{value}</a>;
+  const digits = value.replace(/\D/g, '');
+  // 11 digits from 8 or 7 — a Kazakhstan number; the local 8 becomes +7.
+  if (/^[+8]/.test(value) && digits.length === 11) return <a href={`tel:+7${digits.slice(1)}`}>{value}</a>;
+  return value;
+}
 
 /* Direction page: the registry count is the headline proof, the six
    services each lead with their icon, and the four stages run along one
@@ -797,7 +828,7 @@ function DirectionPage({
         <div className={styles.dirSign}>
           <span>{entity}</span>
           <span className={styles.dirSignSep}>·</span>
-          <a href={`https://www.westarlangroup.kz${path}`}>www.westarlangroup.kz{path}</a>
+          <a href={SITE + path}>www.westarlangroup.kz{path}</a>
         </div>
       </div>
     </section>
@@ -841,7 +872,7 @@ function LicensePage({
             {titleMain}
           </h2>
           <div className={styles.bigBadge}>
-            <div className={styles.bigBadgeNum}>{badgeNum}</div>
+            <div className={styles.bigBadgeNum}>{badgeNum === 'I' ? <span className={styles.romanOne}>I</span> : badgeNum}</div>
             <div className={styles.bigBadgeLabel}>{badgeLabel}</div>
           </div>
         </div>
@@ -888,17 +919,15 @@ function AccreditationsPage({
         <div className={styles.accrGrid}>
           {a.cards.map((card) => (
             <div key={card.number} className={styles.accrCard}>
+              <div className={styles.accrNumber}>{card.number}</div>
               <img src={card.scan} alt={card.number} className={styles.accrImg} />
               <div className={styles.accrMeta}>
-                <div className={styles.accrNumber}>{card.number}</div>
                 <div className={styles.accrScope}>{card.scope}</div>
                 <div className={styles.accrTags}>
                   <span className={styles.accrTag}>{card.level}</span>
                   <span className={`${styles.accrTag} ${styles.accrTagHolder}`}>{card.holder}</span>
                 </div>
-                <div className={styles.accrValid}>
-                  <span className={styles.aboutColRule} />{card.validUntil}
-                </div>
+                <div className={styles.accrValid}>{card.validUntil}</div>
               </div>
             </div>
           ))}
@@ -908,20 +937,18 @@ function AccreditationsPage({
   );
 }
 
-/* Wrap occurrences of the group name in <em> so they read as a distinct
-   reference, not just italicised body text. */
-function renderQuoteWithLegacyName(text: string) {
-  const NAME = 'West Arlan Group';
-  const parts = text.split(NAME);
-  return parts.flatMap((part, i) =>
-    i === 0 ? [part] : [<em key={`n-${i}`}>{NAME}</em>, part],
-  );
+/* The company a letter is addressed to reads as a distinct reference. The
+   letters name «West Capital Construction LLP», the group's construction
+   company, and are quoted as written. */
+const LETTER_NAMES = /(West Capital Construction LLP|West Arlan Group)/;
+function renderQuote(text: string) {
+  return text.split(LETTER_NAMES).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
 }
 
 function FeaturedLetter({ t, quoteOpen, quoteClose }: { t: PrintTestimonial; quoteOpen: string; quoteClose: string }) {
   return (
     <figure className={styles.featCard}>
-      <blockquote className={styles.featQuote}>{quoteOpen}{renderQuoteWithLegacyName(t.quote)}{quoteClose}</blockquote>
+      <blockquote className={styles.featQuote}>{quoteOpen}{renderQuote(t.quote)}{quoteClose}</blockquote>
       <figcaption className={styles.featCaption}>
         <span className={styles.featClient}>{t.client}</span>
         <span className={styles.featSig}>{t.signatory} · {t.role}{t.date ? ` · ${t.date}` : ''}</span>

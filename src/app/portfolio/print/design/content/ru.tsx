@@ -80,7 +80,7 @@ const RU_DESIGN_CONTENT: DesignBrochureContent = {
     process: [
       { roman: 'I', title: 'ТУ и изыскания', meta: 'техусловия · трассировка · топооснова' },
       { roman: 'II', title: 'ПСД и РД', meta: 'проектно-сметная и рабочая' },
-      { roman: 'III', title: 'ГосЭкспертиза', meta: 'защита решений · согласование' },
+      { roman: 'III', title: 'Госэкспертиза', meta: 'защита решений · согласование' },
       { roman: 'IV', title: 'Авторский надзор', meta: 'сопровождение СМР' },
     ],
     footerLabel: 'ПРОЕКТНЫХ РАБОТ В РЕЕСТРЕ',

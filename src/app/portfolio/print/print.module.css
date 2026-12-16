@@ -45,7 +45,7 @@
   --c-cream-card-2:#F2E6CF;
   --c-ink:         #1A1A1A;
   --c-ink-2:       #4A4032;
-  --c-muted:       #8A7B5C;
+  --c-muted:       #6F6248;   /* 4.8:1 on cream — captions are 7.5 pt */
 
   /* Brand gold — RESERVED for headline accents and one decisive moment per
      page. Everything else (eyebrows, dividers, meta labels) uses the muted
@@ -61,7 +61,7 @@
      the previous flood of gold accents. */
   --c-meta:        #6E6555;
   --c-meta-soft:   #9D9181;
-  --c-meta-dark:        rgba(240,242,248,0.55);
+  --c-meta-dark:        rgba(240,242,248,0.62);
   --c-meta-dark-soft:   rgba(240,242,248,0.35);
 
   --line-gold:     rgba(201,148,31,0.45);
@@ -166,16 +166,17 @@
 /* Accent colours follow the page tone: one gold and one teal per tone
    instead of four golds picked per rule (contrast on cream vs on near-black).
    Brochure-wide colour code: gold = проектирование, teal = строительство,
-   blue = обслуживание. */
-.pageDark  { background: var(--c-dark); color: #F0F2F8; --gold: #E6BE57; --teal: #1AC2A6; --plate: #0A1124; }
-.pageLight { background: var(--c-cream); color: var(--c-ink); --gold: #B07F1C; --teal: #00A88E; --plate: var(--c-cream); }
+   blue = обслуживание. The -small pair is for labels and captions: on cream
+   the headline gold and teal are too pale below ~10 pt. */
+.pageDark  { background: var(--c-dark); color: #F0F2F8; --gold: #E6BE57; --teal: #1AC2A6; --gold-small: #E6BE57; --teal-small: #1AC2A6; --plate: #0A1124; }
+.pageLight { background: var(--c-cream); color: var(--c-ink); --gold: #B07F1C; --teal: #00A88E; --gold-small: #8F6310; --teal-small: #007A67; --plate: var(--c-cream); }
 
 /* Headings never leave a one-word tail; paragraphs avoid orphans. */
 .page h1, .page h2, .page h3 { text-wrap: balance; }
 .page p { text-wrap: pretty; }
 
 .pageInner {
-  padding: 18mm 16mm 14mm;
+  padding: 18mm 16mm 17.5mm;   /* the page stamp sits in the bottom band, clear of the content */
   height: 100%;
   width: 100%;
   box-sizing: border-box;
@@ -221,16 +222,16 @@
    line bottom-left, like a magazine masthead repeat. */
 .pageStamp {
   position: absolute;
-  bottom: 8mm;
+  bottom: 7.6mm;
   left: 16mm;
   font-family: var(--heading);
   font-size: var(--t-meta);
   letter-spacing: 0.22em;
-  color: rgba(74,64,50,0.45);
+  color: rgba(74,64,50,0.62);
   text-transform: uppercase;
   z-index: 6;
 }
-.pageStampDark { color: rgba(240,242,248,0.30); }
+.pageStampDark { color: rgba(240,242,248,0.42); }
 
 /* ═══════════════════════════════════════════════════════════════════
    17 · CLOSING MANIFESTO
@@ -267,12 +268,7 @@
   line-height: 1.55;
   color: rgba(240,242,248,0.65);
   margin: 0 0 14mm;
-  text-align: justify;
-  text-align-last: left;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  hyphenate-limit-chars: auto 4 3;
-  -webkit-hyphenate-limit-chars: auto 4 3;
+  text-align: left;
 }
 .closingFooter {
   display: flex;
@@ -287,7 +283,17 @@
   font-family: var(--heading);
   font-size: var(--t-body);
   letter-spacing: 0.20em;
-  color: rgba(240,242,248,0.75);
+  color: rgba(240,242,248,0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+}
+.closingFooterValue a {
+  font-size: var(--t-h3);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  text-decoration: none;
 }
 .closingMark { width: 32mm; height: 30mm; opacity: 0.8; }
 
@@ -304,17 +310,17 @@
 .coverTop { display: flex; justify-content: space-between; align-items: baseline; }
 .coverEyebrow {
   font-family: var(--heading);
-  font-size: var(--t-meta);
+  font-size: var(--t-body);
   font-weight: 500;
-  letter-spacing: 0.30em;
-  color: rgba(240,242,248,0.55);
+  letter-spacing: 0.24em;
+  color: rgba(240,242,248,0.72);
   text-transform: uppercase;
 }
 .coverIssue {
   font-family: var(--heading);
-  font-size: var(--t-meta);
-  font-weight: 500;
-  letter-spacing: 0.20em;
+  font-size: var(--t-body);
+  font-weight: 600;
+  letter-spacing: 0.18em;
   color: var(--gold);
 }
 .coverCenter {
@@ -324,7 +330,7 @@
   align-items: center;
   justify-content: center;
 }
-.coverMark { width: 66mm; height: 58mm; display: block; margin-bottom: 20mm; }
+.coverMark { width: 66mm; height: 58mm; display: block; margin-bottom: 18mm; }
 .coverTitle {
   text-align: center;
   font-family: var(--display);
@@ -351,6 +357,15 @@
     color-mix(in srgb, rgb(230,190,87) 95%, var(--c-dark)) 75%,
     var(--c-dark)                                          100%);
 }
+.coverTagline {
+  margin-top: 9mm;
+  font-family: var(--heading);
+  font-size: var(--t-h3);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(240,242,248,0.86);
+  text-align: center;
+}
 .coverFoot {
   display: flex;
   flex-direction: column;
@@ -362,27 +377,28 @@
 .coverCred { display: flex; flex-direction: column; gap: 1.3mm; }
 .coverCredLevel {
   font-family: var(--heading);
-  font-size: var(--t-meta);
+  font-size: var(--t-body);
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.10em;
   text-transform: uppercase;
   color: var(--gold);
 }
 .coverCredArea {
   font-family: var(--heading);
-  font-size: var(--t-meta);
+  font-size: var(--t-body);
   font-weight: 500;
-  letter-spacing: 0.03em;
-  color: rgba(240,242,248,0.62);
+  letter-spacing: 0.01em;
+  color: rgba(240,242,248,0.78);
   line-height: 1.35;
+  text-wrap: balance;
 }
 .coverSite {
   font-family: var(--heading);
-  font-size: var(--t-meta);
-  font-weight: 500;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: rgba(240,242,248,0.5);
+  font-size: var(--t-h3);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #F0F2F8;
+  text-decoration: none;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -399,6 +415,16 @@
   text-transform: uppercase;
 }
 .eyebrowDark { color: var(--c-meta-dark); }
+.eyebrowRow { padding-right: 24mm; }   /* clear of the page number */
+
+/* Roman «I» as a figure: without serifs it reads as a vertical bar. */
+.romanOne {
+  display: inline-block;
+  padding: 0 0.16em;
+  line-height: 0.5;
+  border-top: 0.13em solid currentColor;
+  border-bottom: 0.13em solid currentColor;
+}
 
 .titleH1 {
   /* Outfit lacks Cyrillic glyphs — must use Space Grotesk for Russian text */
@@ -459,21 +485,24 @@
 /* Page 03 scale intro — smaller italic lede with tighter leading. */
 .leadBoxScale {
   font-size: var(--t-body);
-  line-height: 1.4;
+  line-height: 1.5;
   font-style: italic;
+  margin: 2mm 0 2mm;
 }
 
 /* Industry section — label sits ABOVE the card grid as a column header,
    matching the mission/approach section style below. */
 .industrySection {
-  margin: 4mm 0 0;
+  margin: auto 0 0;
+  padding-top: 1mm;
 }
 /* 5 equal-width cards in one row — same cream-card design language as the
    legal entities row below, smaller scale + simpler content (icon + label
    only, no badges or meta lines). */
 .industryCards {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* the last card carries a list of networks and needs a wider column */
+  grid-template-columns: repeat(4, 1fr) 1.85fr;
   gap: 3mm;
   margin-top: 1mm;
 }
@@ -483,7 +512,7 @@
   align-items: center;
   justify-content: center;
   gap: 2.5mm;
-  padding: 4mm 2.5mm;
+  padding: 4mm 1.6mm;
   background: var(--c-cream-card);
   border: 0.15mm solid var(--line-cream);
   border-radius: 1.5mm;
@@ -514,7 +543,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8mm;
-  margin: 2mm 0 5mm;
+  margin: auto 0;   /* spare height opens the gaps between the blocks */
+  padding: 6mm 0;
 }
 .aboutCol p {
   font-size: var(--t-lead);
@@ -539,7 +569,7 @@
   font-size: var(--t-body);
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--gold);
+  color: var(--gold-small);
   margin-bottom: 2.5mm;
   text-transform: uppercase;
 }
@@ -550,24 +580,7 @@
   background: var(--gold);
 }
 
-.legalBlockLabel {
-  display: flex;
-  align-items: center;
-  gap: 3mm;
-  font-family: var(--heading);
-  font-size: var(--t-meta);
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  color: var(--gold);
-  margin-top: 0;
-  margin-bottom: 5mm;
-}
-.legalBlockLabel span {
-  display: inline-block;
-  width: 12mm;
-  height: 0.2mm;
-  background: var(--gold);
-}
+.legalBlockLabel { margin-bottom: 4.5mm; }
 
 .legalCards {
   display: grid;
@@ -580,7 +593,7 @@
   background: var(--c-cream-card);
   border: 0.15mm solid var(--line-cream);
   border-radius: 1.5mm;
-  min-height: 20mm;
+  min-height: 24mm;
 }
 
 /* HQ card — full-width horizontal bar above the subsidiaries */
@@ -681,8 +694,8 @@
   display: flex;
   gap: 8mm;
   font-family: var(--body);
-  font-size: var(--t-meta);
-  color: rgba(240,242,248,0.55);
+  font-size: var(--t-body);
+  color: rgba(240,242,248,0.75);
   z-index: 2;
 }
 .mapLegendItem { display: inline-flex; align-items: center; gap: 2mm; }
@@ -731,7 +744,7 @@
 .peopleDesc {
   font-size: var(--t-meta);
   line-height: 1.35;
-  color: rgba(240,242,248,0.6);
+  color: rgba(240,242,248,0.7);
   margin-top: 1.5mm;
 }
 
@@ -819,40 +832,46 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4mm;
-  margin: 3mm 0 4mm;
+  margin: auto 0;
 }
+/* The certificate keeps its page shape and as much size as the card allows;
+   the number runs across the top, the rest of the data stands beside it. */
 .accrCard {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5mm;
+  display: grid;
+  grid-template-columns: 49mm 1fr;
+  gap: 3mm 4mm;
+  align-items: start;
   background: var(--c-cream-card);
   border: 0.15mm solid var(--line-cream);
   border-radius: 1mm;
   padding: 3.5mm;
 }
 .accrImg {
+  display: block;
   width: 100%;
-  height: 58mm;
-  object-fit: contain;
+  height: auto;
   background: #fff;
   border: 0.15mm solid rgba(74,64,50,0.22);
-  border-radius: 0.8mm;
 }
 .accrMeta {
   display: flex;
   flex-direction: column;
-  gap: 1.6mm;
+  gap: 2.4mm;
+  height: 100%;
+  min-width: 0;
 }
 .accrNumber {
+  grid-column: 1 / -1;
   font-family: var(--heading);
   font-size: var(--t-body);
   font-weight: 700;
   letter-spacing: 0.01em;
-  color: var(--gold);
+  line-height: 1.3;
+  color: var(--gold-small);
 }
 .accrScope {
   font-size: var(--t-meta);
-  line-height: 1.34;
+  line-height: 1.4;
   color: var(--c-ink);
   text-align: left;  /* narrow column: ragged right, no rivers */
   text-align-last: left;
@@ -874,17 +893,14 @@
   background: color-mix(in srgb, var(--gold) 8%, transparent);
   border: 0.12mm solid var(--line-cream);
   border-radius: 0.6mm;
-  padding: 0.7mm 1.6mm;
+  padding: 0.7mm 1.4mm;
 }
 .accrTagHolder {
   color: var(--c-ink);
   background: rgba(0,168,142,0.09);
 }
 .accrValid {
-  display: flex;
-  align-items: center;
-  gap: 2mm;
-  margin-top: 0.4mm;
+  margin-top: auto;
   font-family: var(--heading);
   font-size: var(--t-meta);
   font-weight: 600;
@@ -919,6 +935,7 @@
      hairline border, crisp shadow) sits on the cream page. */
   flex: 1;
   min-height: 0;
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -926,7 +943,7 @@
 }
 .licScanImg {
   max-width: 100%;
-  max-height: 185mm;
+  max-height: calc(100cqh - 1mm);
   object-fit: contain;
   background: #fff;
   /* Uniform elevation + thin border masks the inevitable variation
@@ -943,8 +960,9 @@
 /* License meta — single divider above, no per-item gold border. */
 .licMetaGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  gap: 6mm;
+  grid-template-columns: 1fr 0.95fr 0.9fr 1.25fr;   /* the scope is the longest text */
+  gap: 5mm;
+  min-height: 29mm;   /* the longest value takes 4 lines: the scan keeps one place on all three pages */
   padding-top: 3.5mm;
   border-top: 0.2mm solid var(--line-cream);
 }
@@ -979,10 +997,11 @@
   align-items: center;
   justify-content: center;
   gap: 1mm;
-  width: 26mm;
-  height: 26mm;
+  flex-shrink: 0;
+  width: 34mm;
   border-radius: 1mm;
-  padding: 2mm;
+  padding: 3mm 2mm;
+  text-align: center;
   font-family: var(--heading);
 }
 .outlinedBadgeGold { border: 0.4mm solid var(--gold); background: color-mix(in srgb, var(--gold) 6%, transparent); }
@@ -1036,6 +1055,7 @@
 /* processLabel is tuned for dark pages; on cream pages use the ink meta color */
 .processLabelLight {
   color: var(--c-meta);
+  margin: auto 0 4mm;
 }
 /* span inside processLabel is now used for the gold rule prefix
    (aboutColRule style), unified with the rest of the brochure. */
@@ -1054,7 +1074,7 @@
   /* minmax(0,…) — long unbreakable URLs must not blow the tracks past the page */
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4mm;
-  margin: 2mm 0 5mm;
+  margin: auto 0;   /* spare height is shared above and below the cards */
 }
 .qrCard {
   position: relative;
@@ -1108,14 +1128,12 @@
   text-transform: uppercase;
   line-height: 1.4;
 }
+/* Pushed down: the labels above differ in length, the codes stay level. */
 .qrCodeWrap {
-  margin: 2mm auto;
+  margin: auto auto 2mm;
   display: block;
-  width: 34mm;
-  height: 34mm;
-  background: var(--c-cream-card);
-  padding: 1.5mm;
-  object-fit: contain;
+  width: 46mm;
+  height: 46mm;
 }
 .qrUrl {
   text-align: center;
@@ -1136,7 +1154,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 4mm;
-  margin-top: 3mm;
 }
 .qrInfoChip {
   padding: 3mm 4mm;
@@ -1193,10 +1210,10 @@
   background: var(--plate);
   border: 0.15mm solid color-mix(in srgb, var(--gold) 18%, transparent);
   border-radius: 1.5mm;
-  padding: 4mm 2mm 3mm;
+  padding: 3mm 2mm 3mm;
   align-items: center;
-  gap: 2.5mm;
-  min-height: 32mm;
+  gap: 2mm;
+  min-height: 0;
 }
 .partnerLogoWrap {
   flex: 1;
@@ -1204,12 +1221,11 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 22mm;
+  min-height: 0;
 }
 .partnerLogo {
-  max-width: 88%;
-  max-height: 20mm;
-  object-fit: contain;
+  display: block;
+  object-fit: contain;   /* size: logoBox() in PrintBrochure.tsx */
 }
 .partnerName {
   font-family: var(--heading);
@@ -1228,7 +1244,7 @@
   border-top: 0.15mm solid var(--line-dark);
   margin-top: 2mm;
 }
-.partnerFooterLeft { display: flex; align-items: baseline; gap: 3mm; }
+.partnerFooterLeft { display: flex; align-items: center; gap: 4mm; }
 .partnerFooterNum {
   font-family: var(--display);
   font-weight: 900;
@@ -1244,7 +1260,9 @@
   font-family: var(--heading);
   font-size: var(--t-meta);
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  max-width: 62mm;
   color: rgba(240,242,248,0.8);
   text-transform: uppercase;
 }
@@ -1255,9 +1273,12 @@
   font-family: var(--heading);
   font-size: var(--t-meta);
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.10em;
+  line-height: 1.4;
+  max-width: 70mm;
   color: var(--c-meta-dark);
   text-transform: uppercase;
+  text-align: right;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1267,12 +1288,12 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5mm 8mm;
-  margin: 4mm 0 6mm;
+  margin: 1mm 0 5mm;
 }
 .contactRow {
   display: flex;
   gap: 4mm;
-  padding: 4mm 0;
+  padding: 3mm 0 4mm;
   border-bottom: 0.1mm dashed rgba(240,242,248,0.10);
 }
 .contactRowIcon {
@@ -1302,6 +1323,7 @@
   color: #F0F2F8;
   line-height: 1.35;
 }
+.contactRowValue a, .teamPhone a { color: inherit; text-decoration: none; }
 
 .teamGrid {
   display: grid;
@@ -1311,7 +1333,7 @@
 }
 .teamCard {
   position: relative;
-  padding: 6mm 5mm 6mm 11mm;
+  padding: 4.5mm 5mm 4.5mm 13mm;
   background: rgba(13,18,34,0.5);
   border: 0.15mm solid rgba(240,242,248,0.06);
   border-left: 0.5mm solid var(--gold);
@@ -1321,10 +1343,10 @@
    slightly smaller so the role title is the visual focus. */
 .teamNum {
   position: absolute;
-  top: 3mm;
-  left: 3mm;
+  top: 4.5mm;
+  left: 5mm;
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 700;
   font-size: var(--t-lead);
   color: var(--gold);
   line-height: 1;
@@ -1410,7 +1432,7 @@
 .qrRemarkBand {
   /* Dark band on a light page: it needs the dark-page gold. */
   --gold: #E6BE57;
-  margin-top: auto;
+  margin-top: 10mm;
   display: flex;
   align-items: center;
   gap: 4.5mm;
@@ -1454,10 +1476,15 @@
 
 /* ── ПЗТМ · СМР-showcase (construction photos + сети band) ──────────────── */
 /* The hero photo takes the height the works list leaves free. */
-.pztmHeroWrap { flex: 1 1 0; min-height: 45mm; margin: 3.5mm 0 1mm; }
+.pztmHeroWrap {
+  flex: 1 1 0; min-height: 45mm; margin: 3.5mm 0 1mm;
+  overflow: hidden; border-radius: 1.5mm;
+}
+/* Slightly larger than its window: the half-cut passer-by at the right edge
+   of the shot stays outside. */
 .pztmHeroImg {
-  display: block; width: 100%; height: 100%; object-fit: cover;
-  border-radius: 1.5mm; border: 0.15mm solid var(--line-dark);
+  display: block; width: 103.2%; height: 103.2%; max-width: none;
+  object-fit: cover; object-position: left bottom;
 }
 /* Photo cells: landscape photos go in landscape (3:2) cells, portraits in
    portrait (3:4) cells — a landscape photo is never cropped into a vertical
@@ -1479,9 +1506,8 @@
 .pztmPortRow {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 2.5mm;
 }
-/* 3:4, not 2:3 — frees ~10 mm for the video QR cards below; two of the
-   three portrait shots are 3:4 originals anyway. */
-.pztmPortRow .pztmPhoto { aspect-ratio: 3 / 4; }
+/* 4:5, not 2:3 — frees the height for the video QR cards below. */
+.pztmPortRow .pztmPhoto { aspect-ratio: 4 / 5; }
 /* All videos in one row: the page has no room for a second row of cards
    (a 3rd card on its own row overflowed by ~31 mm). Three cards of ~57 mm
    take a 20 mm QR and the title at body size; minmax(0, …) keeps the
@@ -1556,7 +1582,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-small);
 }
 .credArea {
   font-family: var(--heading);
@@ -1568,10 +1594,15 @@
 }
 
 /* ── Testimonials: three letters in full, a QR to the rest on the site ── */
-.featList { display: flex; flex-direction: column; gap: 3.5mm; margin: 0 0 6mm; }
+/* The letters share the height left above the QR card. */
+.featList { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3.5mm; margin: 0 0 3.5mm; }
 .featCard {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   margin: 0;
-  padding: 4mm 5mm 4mm 6mm;
+  padding: 3mm 6mm 3mm 7mm;
   background: var(--c-cream-card);
   border-left: 0.6mm solid var(--gold);
   border-radius: 1mm;
@@ -1580,15 +1611,16 @@
   margin: 0;
   font-size: var(--t-lead);
   line-height: 1.5;
+  text-wrap: pretty;
   color: var(--c-ink);
 }
 .featQuote em { font-style: normal; font-weight: 700; color: var(--gold); }
-.featCaption { display: flex; flex-wrap: wrap; gap: 1mm 3mm; align-items: baseline; margin-top: 2mm; }
+.featCaption { display: flex; flex-wrap: wrap; gap: 1mm 3mm; align-items: baseline; margin-top: 2.2mm; }
 .featClient { font-family: var(--heading); font-size: var(--t-body); font-weight: 700; color: var(--c-ink); }
 .featSig { font-size: var(--t-meta); color: var(--c-muted); }
 .testiSite {
   margin-top: auto;
-  display: flex; align-items: center; gap: 6mm; padding: 4mm 5mm;
+  display: flex; align-items: center; gap: 6mm; padding: 3mm 5mm;
   background: var(--c-cream-card);
   border: 0.2mm solid var(--line-cream); border-radius: 1.5mm;
   color: inherit; text-decoration: none;
@@ -1597,7 +1629,7 @@
 .testiSiteText { display: flex; flex-direction: column; gap: 2mm; min-width: 0; }
 .testiSiteKicker {
   font-family: var(--heading); font-size: var(--t-meta); font-weight: 600;
-  letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold);
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-small);
 }
 .testiSiteTitle {
   font-family: var(--heading); font-size: var(--t-h3); font-weight: 700;
@@ -1640,6 +1672,7 @@
   line-height: 1.4;
   text-transform: uppercase;
   color: var(--c-meta-dark);
+  text-wrap: balance;
 }
 .dirLead {
   margin: 0;
@@ -1654,7 +1687,7 @@
   grid-template-columns: 1fr 1fr;
   grid-auto-rows: 1fr;
   column-gap: 10mm;
-  margin: 9mm 0 6mm;
+  margin: 8mm 0 5mm;
 }
 .dirSvc {
   padding: 4.5mm 0 3mm;
@@ -1670,7 +1703,7 @@
   color: #F0F2F8;
   margin-bottom: 1.5mm;
 }
-.dirSvcDesc { font-size: var(--t-body); line-height: 1.45; color: rgba(240,242,248,0.62); }
+.dirSvcDesc { font-size: var(--t-body); line-height: 1.45; color: rgba(240,242,248,0.7); }
 .dirStepsLabel {
   font-family: var(--heading);
   font-size: var(--t-meta);
@@ -1720,8 +1753,8 @@
 .dirStepTitle { font-family: var(--heading); font-size: var(--t-lead); font-weight: 700; color: #F0F2F8; }
 .dirStepMeta { font-size: var(--t-meta); line-height: 1.4; color: rgba(240,242,248,0.6); }
 .dirSign {
-  margin-top: 9mm;
-  padding-top: 4mm;
+  margin-top: 7mm;
+  padding-top: 3.5mm;
   border-top: 0.2mm solid var(--line-dark);
   display: flex;
   gap: 3mm;
