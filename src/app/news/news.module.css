@@ -42,7 +42,7 @@
 
 .category {
   font-family: var(--font-heading);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -144,48 +144,6 @@
 .readMore svg { transition: transform 0.25s var(--ease-out); }
 .card:hover .readMore svg { transform: translateX(4px); }
 
-/* ── CTA ──────────────────────────────── */
-.ctaSection {
-  padding: var(--space-2xl) 0 var(--space-3xl);
-}
-
-.ctaBox {
-  background: linear-gradient(135deg, rgba(212,168,67,0.07) 0%, rgba(0,196,167,0.04) 50%, rgba(79,132,255,0.04) 100%);
-  border: 1px solid rgba(212,168,67,0.18);
-  border-radius: var(--radius-xl);
-  padding: var(--space-2xl) var(--space-xl);
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.ctaBox::before {
-  content: '';
-  position: absolute;
-  top: -60px; right: -60px;
-  width: 240px; height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(212,168,67,0.1) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.ctaDesc {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 600px;
-  margin: var(--space-md) auto var(--space-xl);
-  position: relative;
-}
-
-.ctaActions {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-md);
-  flex-wrap: wrap;
-  position: relative;
-}
-
 /* ── Адаптив ──────────────────────────── */
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
@@ -198,7 +156,4 @@
   .heroDesc { font-size: 1rem; line-height: 1.6; }
   .section { padding: var(--space-lg) 0 var(--space-xl); }
   .cardBody { padding: var(--space-md); }
-  .ctaSection { padding: 0 0 64px; }
-  .ctaBox { padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); }
-  .ctaDesc { margin-bottom: var(--space-lg); }
 }

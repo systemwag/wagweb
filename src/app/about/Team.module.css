@@ -1,3 +1,48 @@
+/* Численность отделов: строка без карточек, числа — как на главной. */
+.staff {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dept {
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--space-md);
+  border-left: 1px solid var(--glass-border);
+}
+
+.count {
+  align-self: flex-start;
+  margin-bottom: var(--space-md);
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 4.6vw, 4rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.deptRole {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.deptWho {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.subtitle { margin: var(--space-2xl) 0 var(--space-lg); }
+
 /* Команда руководителей: типографические карточки без портретов.
    Фотографий в репозитории нет (public/team никогда не существовало) —
    имя и должность стоят сами по себе, без кружков-заглушек. */
@@ -62,10 +107,17 @@
 .lead .given { margin-top: 6px; font-size: 0.6em; }
 
 @media (max-width: 1024px) {
+  .staff { grid-template-columns: repeat(2, 1fr); gap: var(--space-xl) var(--space-lg); }
   .grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+@media (max-width: 768px) {
+  .subtitle { margin: var(--space-xl) 0 var(--space-md); }
+}
+
 @media (max-width: 540px) {
+  .staff { gap: var(--space-lg) var(--space-md); }
+  .count { margin-bottom: var(--space-sm); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
   .card { min-height: 0; padding: 14px; }
   .lead { padding: var(--space-md); }

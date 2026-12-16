@@ -1,24 +1,25 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
+import DrawingHero from '@/components/ui/DrawingHero';
 import { BIN, PHONE, PHONE_HREF, EMAIL, LICENSES } from '@/lib/company-facts';
 import styles from './kz.module.css';
 
 export const metadata: Metadata = {
   title: 'West Arlan Group — жобалау, құрылыс, қызмет көрсету',
   description:
-    'West Arlan Group — Ақтөбедегі толық циклді инжинирингтік компания: инженерлік іздестіру, жобалау, құрылыс-монтаж жұмыстары және инфрақұрылымға қызмет көрсету. І санатты мемлекеттік лицензиялар.',
+    'West Arlan Group — Ақтөбедегі толық циклді инжинирингтік компания: инженерлік іздестіру, жобалау, құрылыс-монтаж жұмыстары және инфрақұрылымға қызмет көрсету. І\u00A0санатты мемлекеттік лицензиялар.',
 };
 
 const directions = [
   {
     title: 'Жобалау',
-    desc: `Инженерлік іздестіру, жобалау-сметалық құжаттама, мемлекеттік сараптамадан өткізу. І санатты лицензия № ${LICENSES.pd.number} (${LICENSES.pd.issued}), алғаш берілген күні — ${LICENSES.pd.firstIssued}.`,
+    desc: `Инженерлік іздестіру, жобалау-сметалық құжаттама, мемлекеттік сараптамадан өткізу. І\u00A0санатты лицензия №\u00A0${LICENSES.pd.number} (${LICENSES.pd.issued}), алғаш берілген күні\u00A0— ${LICENSES.pd.firstIssued}.`,
     href: '/design',
   },
   {
     title: 'Құрылыс',
-    desc: 'Инженерлік желілер, автомобиль және темір жолдар, өнеркәсіптік объектілер — «кілт тапсыру» әдісімен. І санатты лицензия.',
+    desc: 'Инженерлік желілер, автомобиль және темір жолдар, өнеркәсіптік объектілер — «кілт тапсыру» әдісімен. І\u00A0санатты лицензия.',
     href: '/projects',
   },
   {
@@ -31,27 +32,25 @@ const directions = [
 export default function KzPage() {
   return (
     <>
-      <main className={styles.main}>
+      <main className={styles.main} lang="kk">
 
-        <section className={`${styles.hero} blueprint-bg`}>
-          <div className="container">
-            <span className="section-label hero-reveal-1">West Arlan Group · Ақтөбе · 2010 жылдан бері</span>
-            <h1 className={`heading-1 ${styles.title} hero-reveal-2`}>
-              Қазақстанның инфрақұрылымын<br />
-              <span className="text-gradient-gold">жобалаймыз және саламыз</span>
-            </h1>
-            <p className={`${styles.subtitle} hero-reveal-3`}>
-              Толық цикл: инженерлік іздестіруден бастап объектіні пайдалануға
-              тапсырғанға дейін. Құрылыс-монтаж жұмыстары мен жобалау қызметіне
-              І санатты мемлекеттік лицензиялар, техникалық қадағалау мен
-              ғимараттарды техникалық тексеруге аккредиттеу.
-            </p>
-            <div className={`${styles.heroActions} hero-reveal-4`}>
-              <Link href="/contacts" className="btn btn-primary">Жоба талқылау</Link>
-              <a href={PHONE_HREF} className="btn btn-outline">{PHONE}</a>
-            </div>
+        <DrawingHero scene="bridge">
+          <span className="section-label hero-reveal-1">West Arlan Group · Ақтөбе · 2010 жылдан бері</span>
+          <h1 className={`heading-1 ${styles.title} hero-reveal-2`}>
+            Қазақстанның инфрақұрылымын<br />
+            <span className="text-gradient-gold">жобалаймыз және саламыз</span>
+          </h1>
+          <p className={`${styles.subtitle} hero-reveal-3`}>
+            Толық цикл: инженерлік іздестіруден бастап объектіні пайдалануға
+            тапсырғанға дейін. Құрылыс-монтаж жұмыстары мен жобалау қызметіне
+            І&nbsp;санатты мемлекеттік лицензиялар, техникалық қадағалау мен
+            ғимараттарды техникалық тексеруге аккредиттеу.
+          </p>
+          <div className={`${styles.heroActions} hero-reveal-4`}>
+            <Link href="/contacts" className="btn btn-primary">Жоба талқылау</Link>
+            <a href={PHONE_HREF} className="btn btn-outline">{PHONE}</a>
           </div>
-        </section>
+        </DrawingHero>
 
         <section className={styles.section}>
           <div className="container">
@@ -70,7 +69,7 @@ export default function KzPage() {
               <dl className={styles.contactList}>
                 <div className={styles.contactRow}>
                   <dt>Мекенжай</dt>
-                  <dd>Ақтөбе қ., Қазанғап көшесі, 57В үй, 34 кеңсе</dd>
+                  <dd>Ақтөбе&nbsp;қ., Қазанғап көшесі, 57В&nbsp;үй, 34&nbsp;кеңсе</dd>
                 </div>
                 <div className={styles.contactRow}>
                   <dt>Телефон</dt>
@@ -91,14 +90,14 @@ export default function KzPage() {
               </dl>
               <p className={styles.note}>
                 Жобаңыз туралы айтыңыз — бір жұмыс күні ішінде жауап береміз.
-                Сайттың толық нұсқасы — <Link href="/">орыс тілінде</Link>.
+                Сайттың толық нұсқасы&nbsp;— <Link href="/">орыс тілінде</Link>.
               </p>
             </div>
           </div>
         </section>
 
       </main>
-      <Footer />
+      <Footer lang="kk" />
     </>
   );
 }

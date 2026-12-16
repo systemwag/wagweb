@@ -20,6 +20,17 @@
   .photo picture img { object-position: center; }
 }
 
+/* Кадр сдвинут вправо, левый край снимка тает в фоне под текстом */
+.frame[data-shift] .photo {
+  left: 26%;
+  right: -26%;
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+
+@media (max-width: 640px) {
+  .frame[data-shift] .photo { left: 20%; right: -20%; }
+}
+
 /* Затемнение поверх снимка: края уходят в фон страницы, текст читается */
 .frame::after {
   content: '';

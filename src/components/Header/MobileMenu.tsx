@@ -6,7 +6,7 @@ import { openLayer } from '@/components/Overlay/layers';
 import { useCloseWatcher } from '@/components/ui/useCloseWatcher';
 import { EMAIL, PHONE, PHONE_HREF } from '@/lib/company-facts';
 import { WAG_LOGO_PATH, WAG_LOGO_VIEWBOX } from '@/lib/wag-logo';
-import { isActiveLink, NAV_LINKS, REQUEST_HREF } from './nav-links';
+import { headerText, isActiveLink, isKk, NAV_LINKS, REQUEST_HREF } from './nav-links';
 import styles from './MobileMenu.module.css';
 
 /** Первые пять разделов — крупно, остальные — в два столбца под ними. */
@@ -24,6 +24,7 @@ export default function MobileMenu({ pathname, trigger, onClose }: {
   onClose: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const text = headerText(pathname);
 
   useLayoutEffect(() => {
     const el = root.current;
@@ -45,6 +46,7 @@ export default function MobileMenu({ pathname, trigger, onClose }: {
   return (
     <div
       ref={root}
+      lang={isKk(pathname) ? 'kk' : undefined}
       className={styles.menu}
       role="dialog"
       aria-modal="true"
@@ -76,7 +78,7 @@ export default function MobileMenu({ pathname, trigger, onClose }: {
               data-main={i < MAIN || undefined}
               aria-current={isActiveLink(link.href, pathname) ? 'page' : undefined}
             >
-              {link.label}
+              {text.nav[link.href]}
               <Pending />
             </Link>
           ))}
@@ -89,15 +91,15 @@ export default function MobileMenu({ pathname, trigger, onClose }: {
         <div className={styles.actions}>
           <a href={PHONE_HREF} className={styles.phone}>
             <span className={styles.phoneNum}>{PHONE}</span>
-            <span className={styles.hours}>Офис в Актобе, Пн–Пт 09:00–18:00</span>
+            <span className={styles.hours}>{text.hours}</span>
           </a>
           <Link href={REQUEST_HREF} className={`btn btn-primary ${styles.request}`}>
-            Оставить заявку
+            {text.request}
             <Pending />
           </Link>
           <div className={styles.minor}>
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <a href="/portfolio.pdf">Портфолио, PDF</a>
+            <a href="/portfolio.pdf">{text.portfolio}</a>
           </div>
         </div>
       </div>

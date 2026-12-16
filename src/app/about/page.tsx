@@ -3,9 +3,11 @@ import Link                from 'next/link';
 import { Construction, TrainTrack, Truck, Ruler } from 'lucide-react';
 import Footer              from '@/components/Footer/Footer';
 import Fold                from '@/components/ui/Fold';
-import AboutHero           from '@/components/AboutHero/AboutHero';
+import DrawingHero         from '@/components/ui/DrawingHero';
+import PageCta             from '@/components/ui/PageCta';
 import { getProjects, getMaintenanceProjects, getDesignProjects } from '@/lib/data';
 import { yearsOnMarket, BIN, LICENSES } from '@/lib/company-facts';
+import { REQUEST_HREF }    from '@/components/Header/nav-links';
 import styles              from './about.module.css';
 import teamStyles          from './Team.module.css';
 
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
 const values = [
   { title: 'Профессионализм и саморазвитие',          gold: 'Профессионализм',         desc: 'Бесспорный профессионализм и постоянное стремление к саморазвитию. Мы непрерывно совершенствуем свои знания и навыки, внедряя лучшие мировые практики в нашу работу.' },
   { title: 'Компетентная самостоятельность',          gold: 'Компетентная',            desc: 'Мы стремимся принимать обоснованные решения в рамках своих полномочий и несём ответственность за каждый шаг.' },
-  { title: 'Уважение к каждому клиенту',              gold: 'Уважение',                desc: 'Мы ценим доверие наших клиентов и обеспечиваем индивидуальный подход к каждому.' },
+  { title: 'Уважение к\u00A0каждому клиенту',              gold: 'Уважение',                desc: 'Мы ценим доверие наших клиентов и обеспечиваем индивидуальный подход к\u00A0каждому.' },
   { title: 'Командный дух',                           gold: 'Командный дух',           desc: 'Мы ценим командную работу, создаём комфортные условия внутри коллектива и поддерживаем тёплые, дружеские отношения.' },
   { title: 'Порядок и чистота во всём',               gold: 'Порядок',                 desc: 'На площадке и в документации: аккуратность исполнения — часть производственной культуры компании.' },
   { title: 'Экология',                                gold: 'Экология',                desc: 'Мы бережно относимся к природе и не оставляем после себя негативного следа. Работы в области охраны окружающей среды лицензированы.' },
@@ -32,30 +34,30 @@ const values = [
    только роль в группе. */
 const groupCompanies: { badge: string; name: string; role: string; meta?: string }[] = [
   {
-    badge: 'HQ',
+    badge: 'Головная компания',
     name: 'West Arlan Group',
-    role: 'Головная компания группы: лицензии I категории на СМР и проектирование, аккредитации на технадзор, обследование зданий и управление проектами.',
+    role: 'Головная компания группы: лицензии I\u00A0категории на\u00A0СМР и проектирование, аккредитации на технадзор, обследование зданий и управление проектами.',
     meta: `ТОО · БИН ${BIN} · Актобе`,
   },
   {
-    badge: 'ПД',
+    badge: 'Проектирование',
     name: 'Global Construction Project',
-    role: 'Проектная деятельность в составе группы. Аккредитация на технический надзор I уровня ответственности № KZ02VWC00283702.',
+    role: 'Проектная деятельность в составе группы. Аккредитация на технический надзор I\u00A0уровня ответственности №\u00A0KZ02VWC00283702.',
     meta: 'ТОО · Актобе',
   },
   {
-    badge: 'СМР',
+    badge: 'Строительство',
     name: 'West Capital Construction',
     role: 'Строительно-монтажные работы в составе группы. Компания, которой адресованы благодарственные письма заказчиков.',
     meta: 'LLP · Актобе',
   },
   {
-    badge: 'СиО',
+    badge: 'Поставка и обслуживание',
     name: 'West Altyn Kyran',
     role: 'Поставка материалов, оборудования и обслуживание в составе группы.',
   },
   {
-    badge: 'ЛОГ',
+    badge: 'Логистика',
     name: 'West Logistics',
     role: 'Логистика группы: перевозка материалов, техники и путевого оборудования на объекты.',
   },
@@ -78,7 +80,7 @@ function goldTitle(title: string, gold: string) {
    Сметчики относятся к проектному отделу; раньше они дублировались
    и в изыскательском. */
 const team = [
-  { name: 'Генеральный директор и руководство', role: 'Топ-менеджмент', count: 4 },
+  { name: 'Генеральный директор и\u00A0руководство', role: 'Топ-менеджмент', count: 4 },
   { name: 'Инженеры-проектировщики, ГИП, сметчики', role: 'Проектный отдел', count: 15 },
   { name: 'Геодезисты, геологи', role: 'Изыскательский отдел', count: 10 },
   { name: 'Прорабы, мастера, инженеры СЦБ', role: 'Строительные бригады', count: 50 },
@@ -110,12 +112,17 @@ export default async function AboutPage() {
 
       <main className={styles.main}>
 
-        {/* ── Page Hero — три слова, прочерченные один раз ── */}
-        <section className={`${styles.hero} blueprint-bg`}>
-          <div className={`container ${styles.heroContent}`}>
-            <AboutHero />
-          </div>
-        </section>
+        <DrawingHero scene="plant">
+          <span className="section-label hero-reveal-1">О компании</span>
+          <h1 className={`heading-1 ${styles.heroTitle} hero-reveal-2`}>
+            Компания<br />
+            <span className="text-gradient-gold">полного цикла</span>
+          </h1>
+          <p className={`${styles.heroDesc} hero-reveal-3`}>
+            Проектируем, строим, обслуживаем инфраструктуру и проводим техническое
+            обследование зданий и сооружений по&nbsp;всему Казахстану.
+          </p>
+        </DrawingHero>
 
         {/* ── Mission ── */}
         <section className={styles.section}>
@@ -134,7 +141,7 @@ export default async function AboutPage() {
                 </p>
                 <p className={styles.body}>
                   Компания ведёт инженерно-изыскательскую деятельность, проектную деятельность
-                  I категории и строительно-монтажные работы I категории. Мы выполняем полный цикл работ:
+                  I&nbsp;категории и строительно-монтажные работы I&nbsp;категории. Мы выполняем полный цикл работ:
                   от геодезических изысканий до сдачи объектов под ключ.
                 </p>
               </div>
@@ -142,8 +149,8 @@ export default async function AboutPage() {
                 {[
                   { value: '2010',                 label: 'Год основания' },
                   { value: String(years),          label: 'Лет на рынке' },
-                  { value: String(registryTotal),  label: 'Объектов и работ в реестре' },
-                  { value: '2',                    label: 'Страны: Казахстан и Россия' },
+                  { value: String(registryTotal),  label: 'Объекты и\u00A0работы в\u00A0реестре' },
+                  { value: '2',                    label: 'Страны: Казахстан и\u00A0Россия' },
                 ].map((s) => (
                   <div key={s.label} className={`glass-card ${styles.miniStat}`}>
                     <span className={`text-gradient-gold ${styles.miniStatValue}`}>{s.value}</span>
@@ -195,39 +202,31 @@ export default async function AboutPage() {
             </div>
             <p className={styles.groupNote}>
               Подразделения работают под единым управлением и общей политикой качества.
-              Лицензии: СМР № {LICENSES.smr.number} и проектирование № {LICENSES.pd.number} —
-              I категория, охрана окружающей среды № {LICENSES.eco.number}.{' '}
+              Лицензии: СМР №&nbsp;{LICENSES.smr.number} и проектирование №&nbsp;{LICENSES.pd.number} —
+              I&nbsp;категория, охрана окружающей среды №&nbsp;{LICENSES.eco.number}.{' '}
               <Link href="/licenses" className={styles.groupNoteLink}>Скан-копии документов →</Link>
             </p>
           </div>
         </section>
 
-        {/* ── Team ── */}
+        {/* ── Команда: сколько людей в отделах, ниже — кто руководит ── */}
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Команда</span>
             <h2 className={`heading-2 title-rule reveal ${styles.sectionTitle}`}>
               <span className="text-gradient-gold">Люди</span>, которые строят
             </h2>
-            <div className={`reveal-group ${styles.teamGrid}`}>
+            <ul className={`reveal-group ${teamStyles.staff}`}>
               {team.map((t) => (
-                <div key={t.name} className={`glass-card ${styles.teamCard}`}>
-                  <div className={styles.teamCount}>{t.count}+</div>
-                  <div className={styles.teamRole}>{t.role}</div>
-                  <div className={styles.teamName}>{t.name}</div>
-                </div>
+                <li key={t.role} className={teamStyles.dept}>
+                  <span className={`text-gradient-gold ${teamStyles.count}`}>{t.count}+</span>
+                  <span className={teamStyles.deptRole}>{t.role}</span>
+                  <span className={teamStyles.deptWho}>{t.name}</span>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
+            </ul>
 
-        {/* ── Leadership ── */}
-        <section className={styles.section}>
-          <div className="container">
-            <span className="section-label">Руководство</span>
-            <h2 className={`heading-2 title-rule reveal ${styles.sectionTitle}`}>
-              <span className="text-gradient-gold">Команда</span> руководителей
-            </h2>
+            <h3 className={`heading-3 ${teamStyles.subtitle}`}>Руководство</h3>
             <ul className={`reveal-group ${teamStyles.grid}`}>
               {leadership.map((p, i) => {
                 const [surname, ...given] = p.name.split(' ');
@@ -288,7 +287,7 @@ export default async function AboutPage() {
                 items: [
                   { name: 'Автосамосвал 10т',               count: '5 ед.'  },
                   { name: 'Автосамосвал 25т',               count: '6 ед.'  },
-                  { name: 'Седельный тягач с прицепом',     count: '1 ед.'  },
+                  { name: 'Седельный тягач с\u00A0прицепом',     count: '1 ед.'  },
                   { name: 'Тралл',                          count: '1 ед.'  },
                   { name: 'Тоннар',                         count: '1 ед.'  },
                   { name: 'Легковой транспорт',             count: '7 ед.'  },
@@ -300,7 +299,7 @@ export default async function AboutPage() {
                 Icon: Ruler,
                 items: [
                   { name: 'Нивелир',                        count: '3 ед.'  },
-                  { name: 'GPS-приёмник (база + ровер)',    count: '2 ед.'  },
+                  { name: 'GPS-приёмник (база\u00A0+\u00A0ровер)',    count: '2 ед.'  },
                   { name: 'Тахеометр',                      count: '3 ед.'  },
                   { name: 'Малая механизация (генераторы и инструмент)', count: '60 ед.' },
                 ],
@@ -329,23 +328,13 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* ── CTA ── */}
-        <section className={styles.ctaSection}>
-          <div className="container">
-            <div className={`reveal ${styles.ctaBox}`}>
-              <h2 className="heading-2">
-                Готовы к <span className="text-gradient-gold">сотрудничеству</span>?
-              </h2>
-              <p className={styles.ctaDesc}>
-                Расскажите о проекте — ответим в течение одного рабочего дня.
-              </p>
-              <div className={styles.ctaActions}>
-                <Link href="/contacts" className="btn btn-primary">Написать нам</Link>
-                <Link href="/licenses" className="btn btn-outline">Лицензии</Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PageCta
+          title={<>Готовы к <span className="text-gradient-gold">сотрудничеству</span>?</>}
+          primary={{ label: 'Написать нам', href: REQUEST_HREF }}
+          secondary={{ label: 'Лицензии', href: '/licenses' }}
+        >
+          Расскажите о проекте — ответим в течение одного рабочего дня.
+        </PageCta>
 
       </main>
 

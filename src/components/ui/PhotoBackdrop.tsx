@@ -17,6 +17,8 @@ interface PhotoBackdropProps {
   variant: 'hero' | 'section';
   /** object-position широкого кадра, если сюжет надо увести от текста */
   position?: string;
+  /** Широкий кадр целиком уходит вправо, когда человек на снимке попадает под заголовок. */
+  shift?: boolean;
 }
 
 const SIZES = '(max-width: 768px) 100vw, 110vw';
@@ -29,12 +31,13 @@ const SIZES = '(max-width: 768px) 100vw, 110vw';
  * Родителю нужны `position: relative; isolation: isolate; overflow: clip`
  * (именно clip: hidden создаёт контейнер прокрутки и останавливает параллакс).
  */
-export default function PhotoBackdrop({ src, mobile, variant, position }: PhotoBackdropProps) {
+export default function PhotoBackdrop({ src, mobile, variant, position, shift }: PhotoBackdropProps) {
   const hero = variant === 'hero';
   return (
     <div
       className={`${styles.frame} ${styles[variant]}`}
       style={position ? ({ '--photo-position': position } as CSSProperties) : undefined}
+      data-shift={shift || undefined}
       aria-hidden="true"
     >
       <div className={styles.photo}>

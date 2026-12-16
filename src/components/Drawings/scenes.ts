@@ -33,7 +33,7 @@ export const SCENES: Record<SceneId, SceneMeta> = {
   road: {
     id: 'road',
     title: 'Автодорога',
-    caption: 'План трассы в горизонталях и поперечный профиль',
+    caption: 'Поперечный профиль и план трассы в горизонталях',
     alt: 'Чертёж автомобильной дороги: рельеф, ось с пикетами, бровки, откосы и поперечный профиль дорожной одежды',
     data: {
       full: url(new URL('./scenes/road.full.json', import.meta.url)),

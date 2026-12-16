@@ -15,9 +15,9 @@
  * Used via `dynamic(() => import('./Hero3D'), { ssr: false })`.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 
 const GOLD  = '#D4A843';
@@ -114,10 +114,14 @@ function Scene({ paused }: { paused: boolean }) {
       <directionalLight position={[-4, 2.5, -3]} intensity={1.1} color={TEAL} />
       <ambientLight intensity={0.18} color="#3b4760" />
 
-      {/* Subtle environment for metallic reflections */}
-      <Suspense fallback={null}>
-        <Environment preset="city" />
-      </Suspense>
+      {/* Отражения в металле: свет построен из плоскостей. Готовые preset тянут
+          HDR с чужого сервера, а CSP такие загрузки запрещает. */}
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={3} color="#ffe2ad" position={[4, 4, 3]} scale={[4, 3, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.2} color="#7fd8ff" position={[-5, 2.5, -3]} scale={[5, 2, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[0, 6, 0]} scale={[8, 1.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.5} color="#d4a843" position={[0, 1, 6]} scale={[10, 0.6, 1]} target={[0, 0, 0]} />
+      </Environment>
 
       <Ballast />
       <Sleepers />

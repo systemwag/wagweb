@@ -3,6 +3,7 @@ import Link from 'next/link';
 import CardLink from '@/components/Overlay/CardLink';
 import { realDescription } from '@/lib/card-text';
 import { plural } from '@/lib/plural';
+import { tie } from '@/lib/typo';
 import type { Project } from '@/lib/types';
 import styles from './FeaturedWorks.module.css';
 
@@ -69,11 +70,11 @@ function Card({ project: p, lead = false }: { project: Project; lead?: boolean }
         />
       </div>
       <div className={styles.body}>
-        <h3 className={styles.title} data-card-title="">{p.title}</h3>
-        {text && <p className={styles.text}>{text}</p>}
+        <h3 className={styles.title} data-card-title="">{tie(p.title)}</h3>
+        {text && <p className={styles.text}>{tie(text)}</p>}
         <p className={styles.meta}>
-          <span>{p.location}</span>
-          <span>{[lead && /\d/.test(p.length ?? '') ? p.length : null, p.year].filter(Boolean).join(' · ')}</span>
+          <span>{tie(p.location)}</span>
+          <span>{[lead && /\d/.test(p.length ?? '') ? tie(p.length!) : null, p.year].filter(Boolean).join(' · ')}</span>
         </p>
       </div>
     </CardLink>

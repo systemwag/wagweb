@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Image from 'next/image';
 import Footer from '@/components/Footer/Footer';
+import PageCta from '@/components/ui/PageCta';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import CardLink from '@/components/Overlay/CardLink';
 import { getNewsItems } from '@/lib/news';
+import { REQUEST_HREF } from '@/components/Header/nav-links';
 import styles from './news.module.css';
 
 export const metadata: Metadata = {
@@ -85,22 +86,14 @@ export default function NewsPage() {
           </div>
         </section>
 
-        {/* ── CTA ── */}
-        <section className={styles.ctaSection}>
-          <div className="container">
-            <div className={styles.ctaBox}>
-              <h2 className="heading-2">Хотите обсудить объект?</h2>
-              <p className={styles.ctaDesc}>
-                Расскажите о задаче — ответим в течение одного рабочего дня
-                и подготовим коммерческое предложение.
-              </p>
-              <div className={styles.ctaActions}>
-                <Link href="/contacts" className="btn btn-primary">Связаться с нами</Link>
-                <Link href="/projects" className="btn btn-outline">Реализованные проекты</Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PageCta
+          title={<>Хотите <span className="text-gradient-gold">обсудить объект</span>?</>}
+          primary={{ label: 'Связаться с нами', href: REQUEST_HREF }}
+          secondary={{ label: 'Реализованные проекты', href: '/projects' }}
+        >
+          Расскажите о задаче — ответим в течение одного рабочего дня
+          и подготовим коммерческое предложение.
+        </PageCta>
       </main>
 
       <Footer />

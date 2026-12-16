@@ -21,7 +21,7 @@ const contacts = [
       </svg>
     ),
     label: 'Адрес',
-    value: 'Республика Казахстан, Актюбинская область, г. Актобе, ул. Казангапа дом 57В, офис 34',
+    value: 'Республика Казахстан, Актюбинская область, г.\u00A0Актобе, ул.\u00A0Казангапа дом\u00A057В, офис\u00A034',
     link: null,
   },
   {
@@ -78,7 +78,7 @@ export default function ContactsPage() {
         {/* ── Hero ── */}
         <section className={`${styles.hero} filmgrain`}>
           {/* Кадр сдвинут: человек на фото уходит вправо от заголовка */}
-          <PhotoBackdrop src="/images/bg/8-desktop.webp" mobile="/images/bg/8-mobile.webp" variant="hero" position="30% center" />
+          <PhotoBackdrop src="/images/bg/8-desktop.webp" mobile="/images/bg/8-mobile.webp" variant="hero" position="30% center" shift />
           <div className="hero-hairline" aria-hidden="true" />
           <div className="container hero-parallax">
             <span className="section-label hero-reveal-1">Контакты</span>
@@ -145,13 +145,13 @@ export default function ContactsPage() {
                     <dt>Генеральный директор</dt>
                     <dd>Аронов Аян Садиржанович</dd>
                     <dt>Директор по развитию</dt>
-                    <dd><a href="tel:+77758808043">Ақдәулет Айдос Мейірханұлы — +7(775)880-80-43</a></dd>
+                    <dd>Ақдәулет Айдос Мейірханұлы <a href="tel:+77758808043" className={styles.direct}>+7 (775) 880-80-43</a></dd>
                     <dt>Директор проектной группы</dt>
-                    <dd><a href="tel:+77756459051">Валеев Алексей Сергеевич — +7(775)645-90-51</a></dd>
+                    <dd>Валеев Алексей Сергеевич <a href="tel:+77756459051" className={styles.direct}>+7 (775) 645-90-51</a></dd>
                     <dt>Директор по производству</dt>
-                    <dd><a href="tel:+77471351492">Прусс Альберт Русланович — +7(747)135-14-92</a></dd>
+                    <dd>Прусс Альберт Русланович <a href="tel:+77471351492" className={styles.direct}>+7 (747) 135-14-92</a></dd>
                     <dt>ГИП (главный инженер проекта)</dt>
-                    <dd><a href="tel:+77015662454">Мартынюк Александр Анатольевич — +7(701)566-24-54</a></dd>
+                    <dd>Мартынюк Александр Анатольевич <a href="tel:+77015662454" className={styles.direct}>+7 (701) 566-24-54</a></dd>
                   </dl>
                   </Fold>
                 </div>

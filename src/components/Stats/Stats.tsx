@@ -42,7 +42,7 @@ function StatCell({ item }: { item: StatItem }) {
 export default function Stats({ registryTotal, years }: StatsProps) {
   const stats: StatItem[] = [
     { value: years,         suffix: '',  label: 'Лет на рынке',          sublabel: 'с 2010 года'                          },
-    { value: registryTotal, suffix: '',  label: 'Объектов и работ',      sublabel: 'в публичном реестре'                  },
+    { value: registryTotal, suffix: '',  label: 'Объекты и работы',      sublabel: 'в публичном реестре'                  },
     { value: 80,            suffix: '+', label: 'Специалистов',          sublabel: 'ГИПы, инженеры, прорабы'              },
     { value: 2,             suffix: '',  label: 'Страны присутствия',    sublabel: 'Казахстан и Россия'                   },
   ];

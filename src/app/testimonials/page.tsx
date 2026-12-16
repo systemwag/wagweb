@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
 import Clamp from '@/components/ui/Clamp';
+import PageCta from '@/components/ui/PageCta';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
+import { REQUEST_HREF } from '@/components/Header/nav-links';
 import { getTestimonials } from '@/lib/data';
 import styles from './testimonials.module.css';
 
@@ -83,22 +84,14 @@ export default async function TestimonialsPage() {
           </div>
         </section>
 
-        {/* ── CTA ── */}
-        <section className={styles.ctaSection}>
-          <div className="container">
-            <div className={`reveal ${styles.ctaBox}`}>
-              <h2 className="heading-2">Хотите стать следующим?</h2>
-              <p className={styles.ctaDesc}>
-                Расскажите о вашем объекте — ответим в течение одного рабочего дня
-                и подготовим коммерческое предложение.
-              </p>
-              <div className={styles.ctaActions}>
-                <Link href="/contacts" className="btn btn-primary">Обсудить проект</Link>
-                <Link href="/projects" className="btn btn-outline">Реализованные проекты</Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PageCta
+          title={<>Хотите стать <span className="text-gradient-gold">следующим</span>?</>}
+          primary={{ label: 'Обсудить проект', href: REQUEST_HREF }}
+          secondary={{ label: 'Реализованные проекты', href: '/projects' }}
+        >
+          Расскажите о вашем объекте — ответим в течение одного рабочего дня
+          и подготовим коммерческое предложение.
+        </PageCta>
       </main>
 
       <Footer />

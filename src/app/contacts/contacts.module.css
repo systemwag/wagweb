@@ -84,7 +84,7 @@
 
 .contactLabel {
   font-family: var(--font-heading);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -131,6 +131,9 @@ a.contactValue:hover { color: var(--gold); }
   color: var(--text-secondary);
   font-weight: 500;
 }
+
+/* Номер не рвётся: не помещается рядом с именем — уходит на свою строку */
+.direct { display: inline-block; white-space: nowrap; }
 
 /* ── Form col ─────────────────────────── */
 .formWrap {

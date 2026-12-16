@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Footer from '@/components/Footer/Footer';
+import PageCta from '@/components/ui/PageCta';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import LicenseCards from './LicenseCards';
 import AccreditationCards from './AccreditationCards';
@@ -21,12 +22,12 @@ export default function LicensesPage() {
           <div className="container hero-parallax">
             <span className="section-label hero-reveal-1">Документы</span>
             <h1 className={`heading-1 ${styles.title} hero-reveal-2`}>
-              Лицензии и<br />
-              <span className="text-gradient-gold">аккредитации</span>
+              Лицензии<br />
+              и&nbsp;<span className="text-gradient-gold">аккредитации</span>
             </h1>
             <p className={`${styles.subtitle} hero-reveal-3`}>
               Все работы выполняются на основании государственных лицензий
-              I категории и свидетельств об аккредитации уполномоченных
+              I&nbsp;категории и свидетельств об аккредитации уполномоченных
               органов Республики Казахстан.
             </p>
           </div>
@@ -52,6 +53,14 @@ export default function LicensesPage() {
             <AccreditationCards />
           </div>
         </section>
+
+        <PageCta
+          title={<>Готовите <span className="text-gradient-gold">тендер</span>?</>}
+          primary={{ label: 'Документы для тендера', href: '/zakazchikam' }}
+        >
+          Сканы лицензий и аккредитаций одним архивом и реквизиты компании&nbsp;—
+          на странице «Заказчикам».
+        </PageCta>
       </main>
       <Footer />
     </>

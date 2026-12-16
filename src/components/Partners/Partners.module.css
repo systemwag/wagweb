@@ -18,7 +18,7 @@
 }
 
 /* ── Header ───────────────────────────── */
-.header { margin-bottom: var(--space-2xl); }
+.header { margin-bottom: var(--space-xl); }
 .title  { margin-bottom: var(--space-md); }
 
 .subtitle {
@@ -29,61 +29,58 @@
   max-width: 520px;
 }
 
-/* ── Стена логотипов ──────────────────── */
+/* ── Стена логотипов ────────────────────
+   Один тон без подложек; цвет — при наведении, на белом поле знака.
+   Величину знаков выравнивает scripts/build-partner-logos.mjs. */
 .logoWall {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: var(--space-xl) var(--space-md);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin-bottom: var(--space-3xl);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: rgba(6, 9, 18, 0.5);
+  overflow: clip;
 }
 
 .logoCard {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
   min-width: 0;
+  padding: 18px 10px 16px;
+  /* Сетка тонкими линиями: ровная при любом числе строк */
+  box-shadow: 1px 0 0 var(--glass-border), 0 1px 0 var(--glass-border);
 }
 
-/* Circular white container */
 .logoBox {
-  width: 88px;
-  height: 88px;
-  flex-shrink: 0;
-  background: #ffffff;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
   position: relative;
-  overflow: hidden;
-  box-shadow:
-    0 2px 12px rgba(0,0,0,0.35),
-    inset 0 1px 0 rgba(255,255,255,0.9);
-  transition: box-shadow var(--dur-ui) var(--ease-out);
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--radius-md);
+  overflow: clip;
 }
 
-/* Soft vignette — fades logo edges into the white background */
-.logoBox::after {
-  content: '';
+.logoMono,
+.logoColor {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, transparent 52%, rgba(255,255,255,0.55) 72%, rgba(255,255,255,0.95) 90%);
-  pointer-events: none;
-  z-index: 1;
+  width: 100%;
+  height: 100%;
 }
 
-@media (hover: hover) {
-  .logoCard:hover .logoBox {
-    box-shadow: 0 2px 12px rgba(0,0,0,0.35), 0 0 0 3px var(--gold);
-  }
+.logoMono { opacity: 0.86; }
+.logoColor { display: none; }
+
+/* Логотип без подготовленной пары — как есть, на своей белой бумаге */
+.logoBox[data-plain] {
+  display: grid;
+  place-items: center;
+  padding: 8px 12px;
+  background: #fff;
 }
 
-/* The logo image itself.
- * width/height: auto — сохраняем intrinsic aspect ratio (требование Next/Image).
- * max-width/height: 100% — изображение не выходит за пределы карточки. */
 .logoImg {
   width: auto;
   height: auto;
@@ -92,11 +89,19 @@
   object-fit: contain;
 }
 
-/* Company name below */
+/* Здесь же, а не раньше: телефон цветные файлы не загружает */
+@media (hover: hover) {
+  .logoColor { display: block; opacity: 0; transition: opacity var(--dur-ui) var(--ease-out); }
+  .logoCard:hover .logoColor { opacity: 1; }
+}
+
 .logoName {
+  display: grid;
+  align-items: center;
+  min-height: 2.6em;
   font-family: var(--font-heading);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 500;
   line-height: 1.3;
   text-align: center;
   text-wrap: balance;
@@ -106,8 +111,8 @@
 
 /* ── Отзывы ───────────────────────────── */
 .testimonialsBlock {
-  margin-top: var(--space-2xl);
-  margin-bottom: var(--space-md);
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .testimonialsHeader {
@@ -169,8 +174,12 @@
 .testQuote {
   font-size: 1rem;
   line-height: 1.7;
+  text-wrap: pretty;
   color: var(--text-primary);
 }
+
+/* Карточки одной высоты: короткая цитата крупнее, и под ней нет пустоты */
+.testQuote[data-short] { font-size: 1.25rem; line-height: 1.6; }
 
 .testAttr {
   display: flex;
@@ -277,22 +286,16 @@
   .cta { flex-direction: column; align-items: flex-start; }
   .ctaActions { width: 100%; }
 
-
-  .logoWall {
-    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-    gap: var(--space-lg) var(--space-sm);
-    margin-bottom: var(--space-2xl);
-  }
-  .logoBox { width: 68px; height: 68px; padding: 9px; }
+  .logoWall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .logoCard { padding: 12px 6px 10px; gap: 2px; }
+  .logoName { font-size: 0.78rem; }
   .testSlide { padding: var(--space-lg); }
 
-  .section { padding: 64px 0; }
-  .header { margin-bottom: var(--space-xl); }
+  .header { margin-bottom: var(--space-lg); }
   .subtitle { font-size: 1rem; line-height: 1.65; }
-  .testimonialsBlock { margin-top: 0; }
   .testimonialsHeader :global(.section-label) { margin-bottom: 0; }
   .testimonialsLink { min-height: 44px; }
-  .testRow { align-items: flex-start; }
+  .testSlide { flex-basis: min(560px, 92%); gap: var(--space-md); }
   .testWrap { margin-top: var(--space-md); margin-bottom: var(--space-xl); }
   .cta { padding: var(--space-lg) 20px; gap: var(--space-lg); border-radius: var(--radius-lg); }
 }

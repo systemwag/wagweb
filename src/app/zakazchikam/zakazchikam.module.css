@@ -3,13 +3,9 @@
   padding-top: var(--header-height);
 }
 
-/* ── Hero ── */
-.hero {
-  position: relative;
-  padding: var(--space-3xl) 0 var(--space-2xl);
-}
-
+/* ── Hero: сетка с чертежом — ui/DrawingHero ── */
 .title {
+  --hero-title-max: 4.5rem; /* «для квалификации» целиком в своей колонке */
   margin-bottom: var(--space-md);
 }
 
@@ -30,7 +26,7 @@
 
 /* ── Content ── */
 .section {
-  padding-bottom: var(--space-3xl);
+  padding-bottom: var(--space-xl);
 }
 
 .grid {
@@ -158,33 +154,6 @@
   text-decoration: underline;
 }
 
-/* ── CTA ── */
-.cta {
-  margin-top: var(--space-2xl);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-lg);
-  padding: var(--space-xl);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg);
-}
-
-.ctaText {
-  font-size: 1rem;
-  color: var(--text-primary);
-  max-width: 480px;
-  line-height: 1.7;
-}
-
-.ctaActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-}
-
 /* ── Responsive ── */
 @media (max-width: 900px) {
   .grid     { grid-template-columns: 1fr; }
@@ -192,14 +161,13 @@
 }
 
 @media (max-width: 768px) {
-  .hero { padding: var(--space-xl) 0 var(--space-lg); }
   .subtitle { font-size: 1rem; line-height: 1.65; }
   .heroActions { margin-top: var(--space-lg); gap: 12px; }
-  .section { padding-bottom: 64px; }
+  .section { padding-block: var(--space-lg); }
 
   .grid, .proofRow { gap: var(--space-md); }
   .proofRow { margin-top: var(--space-md); }
-  .card, .proofCard, .cta { padding: 20px var(--space-md); }
+  .card, .proofCard { padding: 20px var(--space-md); }
   .cardTitle { margin-bottom: var(--space-md); }
 
   /* Реквизиты — подпись над значением: рядом длинное название рвалось по слогам */
@@ -210,7 +178,6 @@
   .docDetail { font-size: 0.86rem; line-height: 1.45; }
   .docsLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-sm); font-size: 0.95rem; }
   .proofDesc { line-height: 1.65; }
-  .cta { margin-top: var(--space-xl); }
 }
 
 @media (pointer: coarse) {

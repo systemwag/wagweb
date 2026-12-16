@@ -6,14 +6,17 @@
 }
 
 /* ── Header ───────────────────────────── */
-.sectionHeader { margin-bottom: 56px; }
+.sectionHeader { margin-bottom: var(--space-xl); }
 .sectionTitle { margin-top: var(--space-sm); }
 
 /* ── Direction cards ──────────────────── */
+/* Семь общих рядов: значок, название, описание, реестр, состав, отрасли,
+   кнопка. Одинаковые части трёх карточек стоят на одной высоте. */
 .directions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto 1fr auto auto;
+  column-gap: var(--space-lg);
 }
 
 /* ── Catalog CTA strip — gateway to /services ──────────── */
@@ -55,13 +58,18 @@
   }
 
   .catalogBtn {
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     padding: 12px 22px;
   }
 }
 
 .dirCard {
   position: relative;
+  display: grid;
+  grid-row: span 7;
+  grid-template-rows: subgrid;
+  justify-items: start;
+  align-items: start;
   padding: var(--space-xl) var(--space-xl) var(--space-xl);
   border-radius: var(--radius-xl);
   border: 1px solid var(--glass-border);
@@ -145,13 +153,13 @@
   padding: 7px 14px;
   border-radius: var(--radius-full);
   font-family: var(--font-heading);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
   width: fit-content;
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-lg);
   transition: var(--t-base);
 }
 
@@ -201,6 +209,7 @@
 
 /* ── Industry chips — visible "5 отраслей" tags on construction card ── */
 .industryChips {
+  grid-row: 6;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -209,7 +218,7 @@
 
 .industryChip {
   font-family: var(--font-heading);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 4px 11px;
@@ -237,35 +246,38 @@
 
 .dirLabel {
   font-family: var(--font-heading);
-  font-size: 0.72rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  margin-bottom: var(--space-sm);
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  margin-bottom: 12px;
 }
 
 .dirCard_gold .dirLabel { color: var(--gold); }
 .dirCard_teal .dirLabel { color: var(--teal); }
 
 .dirDesc {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: var(--text-secondary);
-  line-height: 1.7;
-  margin-bottom: var(--space-xl);
+  line-height: 1.65;
+  text-wrap: pretty;
+  margin-bottom: var(--space-lg);
 }
 
 .dirList {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-lg);
 }
 
 .dirListItem {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
   color: var(--text-secondary);
 }
 
@@ -274,6 +286,7 @@
   width: 6px; height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
+  translate: 0 -2px;
 }
 
 .dot_gold { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
@@ -281,23 +294,38 @@
 .dot_blue { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
 
 /* Список сворачивается только на телефоне; шире он просто открыт */
-.dirFoldTitle { display: none; }
+.dirFold { grid-row: 5; width: 100%; }
+
+.dirFoldTitle {
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dirBtn { grid-row: 7; }
 
 /* ── Responsive ───────────────────────── */
-@media (max-width: 1100px) {
-  .directions { grid-template-columns: 1fr 1fr; }
-  .dirCard:last-child { grid-column: 1 / -1; }
+/* Планшет: карточка во всю ширину делится пополам — слева о направлении,
+   справа состав работ */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .directions { display: grid; grid-template: none / minmax(0, 1fr); gap: var(--space-md); }
+  .dirCard {
+    grid-row: auto;
+    grid-template: repeat(4, auto) 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-xl);
+  }
+  .dirIcon, .dirLabel, .dirDesc, .proofBadge, .dirBtn { grid-column: 1; }
+  .dirBtn { grid-row: 5; align-self: end; }
+  .dirFold { grid-area: 1 / 2 / 5 / 3; }
+  .industryChips { grid-area: 5 / 2; align-self: end; margin-bottom: 0; }
 }
-
-@media (max-width: 900px) {
-  .directions { grid-template-columns: 1fr; }
-}
-
 
 @media screen and (max-width: 768px) {
-  .section { padding: 64px 0; }
   .sectionHeader { margin-bottom: var(--space-lg); }
-  .directions { gap: var(--space-md); }
+  .directions { display: flex; flex-direction: column; gap: var(--space-md); }
+  .dirCard { display: block; }
+  .dirLabel { font-size: 1.25rem; }
 
   .dirCard { padding: var(--space-lg) 20px; border-radius: var(--radius-lg); }
   .dirIcon { margin-bottom: 12px; }
@@ -309,12 +337,7 @@
     margin-bottom: var(--space-md);
     border-block: 1px solid var(--glass-border);
   }
-  .dirFoldTitle {
-    display: flex;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text-primary);
-  }
+  .dirFoldTitle { margin-bottom: 0; }
   .dirList { margin: 0; padding: 4px 0 var(--space-md); }
   .dirListItem { font-size: 0.92rem; }
 }

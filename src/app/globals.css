@@ -112,6 +112,15 @@
   --header-height: 80px;
 }
 
+/* Широкий монитор: колонка и все размеры в rem растут вместе, у шапки,
+   подвала и разделов край остаётся общим. Печати не касается. */
+@media screen and (min-width: 1800px) {
+  :root {
+    --max-width: 1440px;
+    font-size: 112.5%;
+  }
+}
+
 /* Переключатель шрифта на выбор владельца: <html data-font="pliant"> */
 :root[data-font='pliant'] {
   --font-body:    'Pliant', 'Onest', system-ui, sans-serif;

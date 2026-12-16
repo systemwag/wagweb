@@ -1,46 +1,103 @@
 import Link from 'next/link';
 import styles from './Footer.module.css';
 import { WAG_LOGO_PATH } from '@/lib/wag-logo';
-import { EMAIL, PHONE, PHONE_HREF } from '@/lib/company-facts';
+import { BIN, EMAIL, PHONE, PHONE_HREF } from '@/lib/company-facts';
 import Fold from '@/components/ui/Fold';
 
-const navColumns = [
-  {
-    title: 'Компания',
-    links: [
-      { label: 'О нас',                    href: '/about'      },
-      { label: 'Лицензии и аккредитации',  href: '/licenses'   },
-      { label: 'Заказчикам',               href: '/zakazchikam' },
-      { label: 'Отзывы клиентов',          href: '/testimonials' },
-      { label: 'Новости',                  href: '/news'       },
-      { label: 'Портфолио (PDF)',          href: '/portfolio.pdf' },
-      { label: 'Контакты',                 href: '/contacts'   },
+const TEXT = {
+  ru: {
+    columns: [
+      {
+        title: 'Компания',
+        links: [
+          { label: 'О нас',                    href: '/about'      },
+          { label: 'Лицензии и аккредитации',  href: '/licenses'   },
+          { label: 'Заказчикам',               href: '/zakazchikam' },
+          { label: 'Отзывы клиентов',          href: '/testimonials' },
+          { label: 'Новости',                  href: '/news'       },
+          { label: 'Портфолио (PDF)',          href: '/portfolio.pdf' },
+          { label: 'Контакты',                 href: '/contacts'   },
+        ],
+      },
+      {
+        title: 'Направления',
+        links: [
+          { label: 'Проектирование', href: '/design'      },
+          { label: 'Строительство',  href: '/projects'    },
+          { label: 'Обслуживание',   href: '/maintenance' },
+          { label: 'Все услуги',     href: '/services'    },
+        ],
+      },
+      {
+        title: 'Услуги',
+        links: [
+          { label: 'Изыскания и проектирование',    href: '/services#proektnaya'   },
+          { label: 'Строительно-монтажные работы',  href: '/services#stroitelnaya' },
+          { label: 'Инженерные сети',               href: '/services#vidy-rabot'   },
+          { label: 'Содержание и ремонт путей',     href: '/maintenance'           },
+          { label: 'Технадзор и обследование',      href: '/licenses#akkreditacii' },
+        ],
+      },
     ],
+    address: 'г.\u00A0Актобе, ул.\u00A0Казангапа дом\u00A057В, офис\u00A034',
+    hours: 'Пн–Пт: 09:00–18:00',
+    desc: 'Проектирование и строительство инженерной и транспортной инфраструктуры в Казахстане. Качество. Надёжность. Опыт.',
+    rights: 'Все права защищены.',
+    bin: 'БИН',
+    privacy: 'Политика конфиденциальности',
+    terms: 'Условия использования',
+    admin: 'Администрирование',
   },
-  {
-    title: 'Направления',
-    links: [
-      { label: 'Проектирование', href: '/design'      },
-      { label: 'Строительство',  href: '/projects'    },
-      { label: 'Обслуживание',   href: '/maintenance' },
-      { label: 'Все услуги',     href: '/services'    },
+  /* /kz. Разделы по ссылкам — русские, адрес и часы — как на самой странице. */
+  kk: {
+    columns: [
+      {
+        title: 'Компания',
+        links: [
+          { label: 'Біз туралы',                 href: '/about'         },
+          { label: 'Лицензиялар мен аккредиттеу', href: '/licenses'     },
+          { label: 'Тапсырыс берушіге',          href: '/zakazchikam'   },
+          { label: 'Пікірлер',                   href: '/testimonials'  },
+          { label: 'Жаңалықтар',                 href: '/news'          },
+          { label: 'Портфолио (PDF)',            href: '/portfolio.pdf' },
+          { label: 'Байланыс',                   href: '/contacts'      },
+        ],
+      },
+      {
+        title: 'Бағыттар',
+        links: [
+          { label: 'Жобалау',           href: '/design'      },
+          { label: 'Құрылыс',           href: '/projects'    },
+          { label: 'Қызмет көрсету',    href: '/maintenance' },
+          { label: 'Барлық қызметтер',  href: '/services'    },
+        ],
+      },
+      {
+        title: 'Қызметтер',
+        links: [
+          { label: 'Іздестіру және жобалау',        href: '/services#proektnaya'   },
+          { label: 'Құрылыс-монтаж жұмыстары',      href: '/services#stroitelnaya' },
+          { label: 'Инженерлік желілер',            href: '/services#vidy-rabot'   },
+          { label: 'Жолдарды ұстау және жөндеу',    href: '/maintenance'           },
+          { label: 'Техникалық қадағалау және тексеру', href: '/licenses#akkreditacii' },
+        ],
+      },
     ],
+    address: 'Ақтөбе\u00A0қ., Қазанғап көшесі, 57В\u00A0үй, 34\u00A0кеңсе',
+    hours: 'Дс–Жм: 09:00–18:00',
+    desc: 'Қазақстандағы инженерлік және көлік инфрақұрылымын жобалау және салу. Сапа. Сенімділік. Тәжірибе.',
+    rights: 'Барлық құқықтар қорғалған.',
+    bin: 'БСН',
+    privacy: 'Құпиялылық саясаты',
+    terms: 'Пайдалану шарттары',
+    admin: 'Әкімшілік',
   },
-  {
-    title: 'Услуги',
-    links: [
-      { label: 'Изыскания и проектирование',    href: '/services#proektnaya'   },
-      { label: 'Строительно-монтажные работы',  href: '/services#stroitelnaya' },
-      { label: 'Инженерные сети',               href: '/services#vidy-rabot'   },
-      { label: 'Содержание и ремонт путей',     href: '/maintenance'           },
-      { label: 'Технадзор и обследование',      href: '/licenses#akkreditacii' },
-    ],
-  },
-];
+};
 
-export default function Footer() {
+export default function Footer({ lang = 'ru' }: { lang?: 'ru' | 'kk' }) {
+  const t = TEXT[lang];
   return (
-    <footer className={styles.footer} id="contacts">
+    <footer className={styles.footer} id="contacts" lang={lang === 'ru' ? undefined : lang}>
       {/* Top bar */}
       <div className={styles.topBar}>
         <div className="container">
@@ -63,14 +120,14 @@ export default function Footer() {
                 <path d="M10 2C7.2 2 5 4.2 5 7c0 5 5 11 5 11s5-6 5-11c0-2.8-2.2-5-5-5z" stroke="currentColor" strokeWidth="1.2"/>
                 <circle cx="10" cy="7" r="1.5" stroke="currentColor" strokeWidth="1.2"/>
               </svg>
-              <span>г. Актобе, ул. Казангапа дом 57В, офис 34</span>
+              <span>{t.address}</span>
             </div>
             <div className={styles.contactItem}>
               <svg viewBox="0 0 20 20" fill="none" width="18" height="18">
                 <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.2"/>
                 <path d="M10 6v4l2.5 2.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
               </svg>
-              <span>Пн–Пт: 09:00–18:00</span>
+              <span>{t.hours}</span>
             </div>
           </div>
         </div>
@@ -101,13 +158,12 @@ export default function Footer() {
                 </div>
               </Link>
               <p className={styles.brandDesc}>
-                Проектирование и строительство инженерной и транспортной
-                инфраструктуры в Казахстане. Качество. Надёжность. Опыт.
+                {t.desc}
               </p>
             </div>
 
             {/* Nav columns */}
-            {navColumns.map((col) => (
+            {t.columns.map((col) => (
               <Fold key={col.title} className={styles.navCol} summaryClassName={styles.colTitle} title={<h2>{col.title}</h2>}>
                 <ul className={styles.colList}>
                   {col.links.map((link) => {
@@ -136,12 +192,12 @@ export default function Footer() {
       <div className={styles.bottomBar}>
         <div className="container">
           <div className={styles.bottomInner}>
-            <span>© 2010–{new Date().getFullYear()} West Arlan Group. Все права защищены.</span>
-            <span>БИН: 100340009758</span>
+            <span>© 2010–{new Date().getFullYear()} West Arlan Group. {t.rights}</span>
+            <span>{t.bin}: {BIN}</span>
             <div className={styles.bottomLinks}>
-              <Link href="/privacy">Политика конфиденциальности</Link>
-              <Link href="/terms">Условия использования</Link>
-              <Link href="/admin/login">Администрирование</Link>
+              <Link href="/privacy">{t.privacy}</Link>
+              <Link href="/terms">{t.terms}</Link>
+              <Link href="/admin/login">{t.admin}</Link>
             </div>
           </div>
         </div>

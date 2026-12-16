@@ -2,19 +2,14 @@
   padding-top: var(--header-height);
 }
 
-/* ── Hero — три слова во всю ширину на миллиметровке ── */
-.hero {
-  position: relative;
-  min-height: clamp(360px, 52vh, 560px);
-  padding: var(--space-xl) 0;
-  overflow: clip;
-  display: flex;
-  align-items: center;
-}
+/* ── Hero (сетка с чертежом — ui/DrawingHero) ── */
+.heroTitle { margin-bottom: var(--space-lg); }
 
-.heroContent {
-  position: relative;
-  z-index: 1;
+.heroDesc {
+  max-width: 560px;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
 }
 
 /* ── Shared section ───────────────────── */
@@ -62,18 +57,20 @@
   min-height: 130px;
 }
 
+/* Тот же набор, что у чисел на главной (Stats) */
 .miniStatValue {
   display: block;
-  font-family: var(--font-heading);
-  font-size: 2.6rem;
+  font-family: var(--font-display);
+  font-size: 2.8rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
 }
 
 .miniStatLabel {
   font-family: var(--font-heading);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -108,9 +105,9 @@
   border: 1px solid rgba(212, 168, 67, 0.4);
   color: var(--gold);
   font-family: var(--font-heading);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .groupName {
@@ -144,6 +141,7 @@
 .groupNoteLink {
   color: var(--gold);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .groupNoteLink:hover {
@@ -172,44 +170,6 @@
   font-size: 0.85rem;
   color: var(--text-secondary);
   line-height: 1.7;
-}
-
-/* ── Team ─────────────────────────────── */
-.teamGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-md);
-}
-
-.teamCard {
-  padding: var(--space-xl) var(--space-lg);
-  text-align: center;
-}
-
-.teamCount {
-  font-family: var(--font-heading);
-  font-size: 2.8rem;
-  font-weight: 800;
-  color: var(--gold-light);
-  letter-spacing: -0.04em;
-  margin-bottom: var(--space-xs);
-}
-
-.teamRole {
-  font-family: var(--font-heading);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-}
-
-.teamName {
-  font-family: var(--font-heading);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-secondary);
 }
 
 /* ── Equipment ────────────────────────── */
@@ -280,38 +240,8 @@
   flex-shrink: 0;
 }
 
-/* ── CTA ──────────────────────────────── */
-.ctaSection {
-  padding: var(--space-3xl) 0;
-  border-top: none;
-}
-
-.ctaBox {
-  background: linear-gradient(135deg, rgba(212,168,67,0.07) 0%, rgba(0,196,167,0.04) 100%);
-  border: 1px solid rgba(212,168,67,0.18);
-  border-radius: var(--radius-xl);
-  padding: var(--space-2xl) var(--space-xl);
-  text-align: center;
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.ctaDesc {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  margin: var(--space-md) 0 var(--space-xl);
-}
-
-.ctaActions {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-md);
-  flex-wrap: wrap;
-}
-
 /* ── Responsive ───────────────────────── */
 @media (max-width: 1024px) {
-  .teamGrid       { grid-template-columns: repeat(2, 1fr); }
   .equipmentGrid  { grid-template-columns: repeat(2, 1fr); }
   .valuesGrid     { grid-template-columns: repeat(2, 1fr); }
 }
@@ -320,21 +250,18 @@
   .missionGrid   { grid-template-columns: 1fr; }
   .valuesGrid    { grid-template-columns: 1fr; }
   .groupGrid     { grid-template-columns: 1fr; }
-
-  .hero { min-height: clamp(320px, 46vh, 480px); }
 }
 
 @media (max-width: 540px) {
-  .teamGrid       { grid-template-columns: repeat(2, 1fr); }
   .equipmentGrid  { grid-template-columns: 1fr; }
 }
 
 /* ── Телефон: карточки с одной-двумя строками становятся списками ── */
 @media (max-width: 768px) {
-  .hero { min-height: 0; padding: var(--space-xl) 0; }
   .section { padding: 36px 0; }
   .sectionTitle, .sectionTitleClose { margin-bottom: var(--space-lg); }
   .body { line-height: 1.65; }
+  .heroDesc { font-size: 1rem; line-height: 1.65; }
 
   .missionGrid { gap: var(--space-lg); }
   .miniStat { min-height: 104px; padding: 14px var(--space-md); }
@@ -373,11 +300,6 @@
   .groupCard { gap: 6px; }
   .groupRole, .groupNote { line-height: 1.6; }
 
-  .teamGrid { gap: var(--space-sm); }
-  .teamCard { padding: var(--space-md) 12px; }
-  .teamCount { font-size: 2.1rem; }
-  .teamRole { letter-spacing: 0.06em; }
-
   .equipmentCategory,
   .equipmentCategory:first-of-type { margin-top: 0; border-bottom: 1px solid rgba(212, 168, 67, 0.22); }
   .equipmentCategoryTitle { margin: 0; padding: 0; border: 0; font-size: 0.82rem; letter-spacing: 0.08em; }
@@ -391,8 +313,4 @@
   .equipmentCard::before, .equipmentCard::after { display: none; }
   .equipmentCard + .equipmentCard { border-top: 1px solid var(--glass-border); }
   .equipmentName, .equipmentCount { font-size: 0.92rem; }
-
-  .ctaSection { padding: 48px 0; }
-  .ctaBox { padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); }
-  .ctaDesc { margin-bottom: var(--space-lg); }
 }

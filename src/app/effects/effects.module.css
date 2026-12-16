@@ -91,7 +91,7 @@
 
 .sidebarTitle {
   font-family: var(--font-heading);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -154,7 +154,7 @@
 .effectBadge {
   display: inline-block;
   font-family: var(--font-tech);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--teal);
@@ -195,7 +195,7 @@
 
 .sectionHeading {
   font-family: var(--font-heading);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -352,7 +352,7 @@
 
 .pingLabel {
   font-family: var(--font-tech);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-primary);
   letter-spacing: 0.05em;
@@ -520,7 +520,7 @@
 
 .coordLabel {
   font-family: var(--font-tech);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   color: var(--gold);
   background: rgba(255, 255, 255, 0.9);
   padding: 1px 4px;
@@ -543,7 +543,7 @@
 
 .codeBlockTitle {
   font-family: var(--font-tech);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-secondary);
 }
 
@@ -678,7 +678,7 @@
   background: var(--text-primary);
   color: #ffffff;
   font-family: var(--font-tech);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   padding: 4px 8px;
   border-radius: 6px;
   pointer-events: none;

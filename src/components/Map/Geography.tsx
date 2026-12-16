@@ -22,14 +22,14 @@ export default async function Geography() {
             <h2 className={`heading-2 title-rule ${styles.title}`}>
               Реализуем проекты{' '}
               <span className="text-gradient-gold">по всему Казахстану</span>{' '}
-              и ближнему зарубежью
+              и&nbsp;ближнему зарубежью
             </h2>
           </div>
           <div className={styles.headerRight}>
             <p className={styles.desc}>
-              Объекты — в {regions} регионах: от нефтегаза Прикаспия и горнорудных
-              предприятий Актюбинской области до транспортных узлов на востоке
-              страны и площадок заказчиков в России.
+              Объекты&nbsp;— в&nbsp;{regions}&nbsp;регионах: от&nbsp;нефтегаза Прикаспия и&nbsp;горнорудных
+              предприятий Актюбинской области до&nbsp;транспортных узлов на&nbsp;востоке
+              страны и&nbsp;площадок заказчиков в&nbsp;России.
             </p>
           </div>
         </div>

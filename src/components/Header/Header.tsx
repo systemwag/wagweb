@@ -6,7 +6,7 @@ import Link from 'next/link';
 import MobileBar from '@/components/MobileBar/MobileBar';
 import { PHONE, PHONE_HREF } from '@/lib/company-facts';
 import { WAG_LOGO_PATH, WAG_LOGO_VIEWBOX } from '@/lib/wag-logo';
-import { isActiveLink, NAV_LINKS, REQUEST_HREF } from './nav-links';
+import { headerText, isActiveLink, isKk, NAV_LINKS, REQUEST_HREF } from './nav-links';
 import MobileMenu from './MobileMenu';
 import '@/components/ui/layer-transition.css';
 import styles from './Header.module.css';
@@ -16,6 +16,7 @@ const NO_BAR = ['/construction-3d', '/construction-3d-claude', '/effects'];
 
 export default function Header() {
   const pathname = usePathname();
+  const text = headerText(pathname);
   const [scrolled, setScrolled] = useState(false);
   /* Меню помнит адрес, на котором его открыли. Сменилась страница — оно
      закрывается тем же переходом, а не раньше: старая страница не мелькает. */
@@ -68,9 +69,7 @@ export default function Header() {
   return (
     <>
       {/* Имя `site-header` для переходов между страницами даёт app/transitions.css */}
-      <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
-        <div className={styles.progressBar} aria-hidden="true" />
-
+      <header lang={isKk(pathname) ? 'kk' : undefined} className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
         <div className={styles.inner}>
           <Link href="/" className={styles.logo} aria-label="West Arlan Group — на главную">
             <div ref={logoRef} className={styles.wagIconWrap}>
@@ -91,7 +90,7 @@ export default function Header() {
                   className={`${styles.navLink} ${active ? styles.active : ''}`}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <span className={styles.navLabel}>{link.label}</span>
+                  <span className={styles.navLabel}>{text.nav[link.href]}</span>
                   <span className={styles.navBar} aria-hidden="true" />
                 </Link>
               );
@@ -101,7 +100,7 @@ export default function Header() {
           <div className={styles.ctaGroup}>
             <a href={PHONE_HREF} className={styles.phone}>{PHONE}</a>
             <Link href={REQUEST_HREF} className={`btn btn-primary ${styles.ctaBtn}`}>
-              Связаться
+              {text.contact}
             </Link>
           </div>
 

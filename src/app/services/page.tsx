@@ -3,13 +3,17 @@ import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
+import { REQUEST_HREF } from '@/components/Header/nav-links';
 import ServicesHeroAnim from '@/components/ServicesHeroAnim/ServicesHeroAnim';
+import PageCta from '@/components/ui/PageCta';
 import { getServices, getMaintenanceProjects } from '@/lib/data';
 import { LICENSES } from '@/lib/company-facts';
 import { SITE_URL } from '@/lib/site';
 import { jsonLdHtml } from '@/lib/json-ld';
+import { tie } from '@/lib/typo';
 import DrawingFigure from '@/components/Drawings/DrawingFigure';
-import WideOnly from '@/components/ui/WideOnly';
+import type { SceneId } from '@/components/Drawings/scenes';
+import WorksPane from './WorksPane';
 import styles from './services.module.css';
 import layout from './drawings.module.css';
 import {
@@ -65,6 +69,93 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   '🗺️': <MapIcon                  width={24} height={24} />,
   '📋': <ClipboardDocumentListIcon width={24} height={24} />,
 };
+
+/* Виды работ по лицензии: формулировки и порядок прежние. Чертёж справа —
+   того же рода, что и работы пункта. */
+const WORKS: { title: string; icon: React.ReactNode; scene: SceneId; items: string[] }[] = [
+  {
+    title: 'Устройство инженерных сетей и систем, включая капремонт и реконструкцию',
+    icon: <FireIcon width={20} height={20} />,
+    scene: 'networks',
+    items: [
+      'Сети холодного и горячего водоснабжения, теплоснабжения, централизованной канализации бытовых, производственных и ливневых стоков, внутренние системы водопровода, отопления и канализации',
+      'Сети электроснабжения и устройство наружного электроосвещения, внутренние системы электроосвещения и электроотопления',
+      'Сети электроснабжения железнодорожных путей сообщения, сети электроснабжения и электроосвещения предприятий воздушного транспорта',
+      'Сети газоснабжения высокого и среднего давления, бытового и производственного газоснабжения низкого давления, внутренние системы газоснабжения',
+    ],
+  },
+  {
+    title: 'Строительство автомобильных и железных дорог, включая капремонт и реконструкцию',
+    icon: <TruckIcon width={20} height={20} />,
+    scene: 'road',
+    items: [
+      'Основания и покрытия, защитные сооружения и обустройство автомобильных дорог III, IV и V технической категории, а также проезжей части улиц населённых пунктов, не являющихся магистральными',
+      'Основания и покрытия взлётно-посадочных полос аэродромов и вертолётных площадок',
+      'Основания и верхние строения железнодорожных путей',
+      'Основания и покрытия, защитные сооружения и обустройство автомобильных дорог I и II технической категории, а также внутригородских магистральных дорог скоростного и регулируемого движения',
+    ],
+  },
+  {
+    title: 'Монтаж технологического оборудования, пусконаладочные работы',
+    icon: <CogIcon width={20} height={20} />,
+    scene: 'plant',
+    items: [
+      'Объекты театрально-зрелищного, образовательного, спортивного назначения',
+      'Связь, противоаварийная защита, системы контроля и сигнализации, блокировки на транспорте, объектах электроэнергетики и водоснабжения, приборы учёта и контроля производственного назначения',
+      'Гидротехнические и мелиоративные сооружения',
+      'Производство строительных материалов, изделий и конструкций',
+    ],
+  },
+  {
+    title: 'Специальные работы в грунтах',
+    icon: <CircleStackIcon width={20} height={20} />,
+    scene: 'bridge',
+    items: ['Буровые работы в грунте', 'Устройство оснований'],
+  },
+  {
+    title: 'Возведение несущих и/или ограждающих конструкций зданий и сооружений, включая капремонт и реконструкцию',
+    icon: <HomeIcon width={20} height={20} />,
+    scene: 'bridge',
+    items: [
+      'Монтаж строительных конструкций подъёмных сооружений (лифтов, эскалаторов, шахтных копров и подъёмников, канатных дорог)',
+      'Дымовые трубы, силосные сооружения, градирни, надшахтные копры',
+      'Кровельные работы',
+      'Устройство монолитных, а также монтаж сборных бетонных и железобетонных конструкций, кладка штучных элементов стен и перегородок',
+      'Монтаж строительных конструкций башенного и мачтового типа, дымовых труб',
+      'Монтаж металлических конструкций',
+      'Гидротехнические и селезащитные сооружения, плотины, дамбы',
+      'Монтаж несущих конструкций мостов и мостовых переходов',
+    ],
+  },
+  {
+    title: 'Специальные строительные и монтажные работы по прокладке линейных сооружений, включая капремонт и реконструкцию',
+    icon: <SignalIcon width={20} height={20} />,
+    scene: 'powerline',
+    items: [
+      'Магистральные линии электропередач с напряжением до 35 кВ и до 110 кВ и выше',
+      'Общереспубликанские и международные линии связи и телекоммуникаций',
+      'Стальные резервуары (ёмкости), включая работающие под давлением либо предназначенные для хранения взрывопожароопасных или иных опасных жидких или газообразных веществ',
+      'Промысловые и магистральные сети нефтепроводов, газопроводов, а также магистральные сети нефтепродуктопроводов',
+    ],
+  },
+];
+
+/* Аккредитованные услуги кроме технадзора: у него своя карточка с двумя
+   свидетельствами. Номера — public/licenses/accr-*.jpg. */
+const ACCREDITED = [
+  {
+    icon: '🔬',
+    title: 'Обследование зданий и сооружений',
+    description:
+      'Экспертные работы по техническому обследованию надёжности и устойчивости зданий и сооружений, I–II уровни ответственности. Аккредитация №\u00a0KZ83VWC00283699.',
+  },
+  {
+    icon: '📋',
+    title: 'Управление проектами',
+    description:
+      'Управление проектами в области архитектуры, градостроительства и строительства. Свидетельство №\u00a0KZ29VWC00283701.',
+  },
+];
 
 /* Размер брошюры берём с диска, а не из константы: файл пересобирается
    `npm run build:pdf`, и захардкоженное число устаревает молча (до 26.07.2026
@@ -131,9 +222,9 @@ export default async function ServicesPage() {
             </h1>
             <p className={`${styles.heroDesc} hero-reveal-3`}>
               Проектирование, строительство, обслуживание и инженерный контроль.
-              Полный цикл от геодезических изысканий до сдачи объектов
-              «под&nbsp;ключ» — для инженерной, транспортной и промышленной
-              инфраструктуры Казахстана и России.
+              Полный цикл от&nbsp;геодезических изысканий до&nbsp;сдачи объектов
+              «под&nbsp;ключ»&nbsp;— для&nbsp;инженерной, транспортной и&nbsp;промышленной
+              инфраструктуры Казахстана и&nbsp;России.
             </p>
 
             {/* CTAs */}
@@ -170,8 +261,8 @@ export default async function ServicesPage() {
                 <p className={styles.principleDesc}>
                   Группа закрывает весь цикл собственными силами: инженерные изыскания,
                   проектная и рабочая документация, прохождение РГП «Госэкспертиза»,
-                  строительно-монтажные работы и сдача объекта в эксплуатацию —
-                  без субподрядных цепочек и размытой ответственности.
+                  строительно-монтажные работы и&nbsp;сдача объекта в&nbsp;эксплуатацию&nbsp;—
+                  без&nbsp;субподрядных цепочек и&nbsp;размытой ответственности.
                 </p>
               </div>
               <ol className={styles.principleSteps}>
@@ -197,7 +288,7 @@ export default async function ServicesPage() {
           <div className="container">
             <div className={layout.split}>
               <div className={`reveal ${styles.directionHeader}`}>
-                <span className={styles.directionNumBg} aria-hidden="true">01</span>
+                <div className={styles.directionBadge} data-color="gold"><b>01</b>Проектирование</div>
                 <h2 className="heading-2 title-rule">
                   <span className="text-gradient-gold">Проектная</span> деятельность
                 </h2>
@@ -220,8 +311,8 @@ export default async function ServicesPage() {
               {design.map((s) => (
                 <div key={s.id} className={`glass-card ${styles.serviceCard}`}>
                   <ServiceIcon icon={s.icon} color="gold" />
-                  <h3 className={styles.serviceTitle}>{s.title}</h3>
-                  <p className={styles.serviceDesc}>{s.description}</p>
+                  <h3 className={styles.serviceTitle}>{tie(s.title)}</h3>
+                  <p className={styles.serviceDesc}>{tie(s.description)}</p>
                 </div>
               ))}
             </div>
@@ -233,7 +324,7 @@ export default async function ServicesPage() {
           <div className="container">
             <div className={layout.split}>
               <div className={`reveal ${styles.directionHeader}`}>
-                <span className={styles.directionNumBg} aria-hidden="true">02</span>
+                <div className={styles.directionBadge} data-color="teal"><b>02</b>Строительство</div>
                 <h2 className="heading-2 title-rule">
                   <span className="text-gradient-gold">Строительная</span> деятельность
                 </h2>
@@ -255,8 +346,8 @@ export default async function ServicesPage() {
               {construction.map((s) => (
                 <div key={s.id} className={`glass-card ${styles.serviceCard}`}>
                   <ServiceIcon icon={s.icon} color="teal" />
-                  <h3 className={styles.serviceTitle}>{s.title}</h3>
-                  <p className={styles.serviceDesc}>{s.description}</p>
+                  <h3 className={styles.serviceTitle}>{tie(s.title)}</h3>
+                  <p className={styles.serviceDesc}>{tie(s.description)}</p>
                 </div>
               ))}
             </div>
@@ -268,15 +359,15 @@ export default async function ServicesPage() {
           <div className="container">
             <div className={layout.split}>
               <div className={`reveal ${styles.directionHeader}`}>
-                <div className={styles.directionBadge} data-color="gold">Обслуживание</div>
+                <div className={styles.directionBadge} data-color="blue"><b>03</b>Обслуживание</div>
                 <h2 className="heading-2 title-rule">
                   Текущее содержание <span className="text-gradient-gold">и ремонт</span>
                 </h2>
                 <p className={styles.directionDesc}>
                   Текущее содержание, ремонт и демонтаж подъездных путей и инфраструктуры
                   предприятий: {maintenanceCount} объектов в реестре обслуживания.
-                  Регулярные осмотры, устранение дефектов и ответственность
-                  за безопасную эксплуатацию — то, за что нас благодарят заказчики
+                  Регулярные осмотры, устранение дефектов и&nbsp;ответственность
+                  за&nbsp;безопасную эксплуатацию&nbsp;— то, за&nbsp;что нас благодарят заказчики
                   в письмах годами.
                 </p>
                 <Link href="/maintenance" className={`btn btn-outline ${styles.directionBtn}`}>
@@ -295,225 +386,51 @@ export default async function ServicesPage() {
         <section className={styles.directionSection} data-accent="blue" id="vidy-rabot">
           <div className="container">
             <div className={`reveal ${styles.directionHeader}`}>
-              <span className={styles.directionNumBg} aria-hidden="true">03</span>
+              <div className={styles.directionBadge} data-color="blue"><b>04</b>Виды работ</div>
               <h2 className="heading-2 title-rule">
                 Виды выполняемых <span className="text-gradient-gold">работ</span>
               </h2>
               <p className={styles.directionDesc}>
-                Полный спектр строительно-монтажных, специальных и проектно-сметных работ
-                в соответствии с лицензионными требованиями Республики Казахстан.
+                Полный спектр строительно-монтажных, специальных и&nbsp;проектно-сметных работ
+                в&nbsp;соответствии с лицензионными требованиями Республики Казахстан.
               </p>
             </div>
 
-            {/* Порядок видов работ прежний; чертёж стоит рядом со своим видом.
-                На телефоне этих трёх чертежей нет: список читается подряд. */}
-            <div className={layout.split}>
-            <div className={`reveal-group ${styles.accordionList}`}>
-
-              {/* Проектно-сметные работы — single card */}
-              <div className={`glass-card ${styles.workTypeCard}`}>
-                <div className={styles.workTypeIconWrap}>
-                  <ClipboardDocumentListIcon width={20} height={20} />
-                </div>
-                <span className={styles.workTypeTitle}>Проектно-сметные работы</span>
-              </div>
-
-              {/* Инженерные сети */}
-              <details className={`glass-card ${styles.accordionItem}`}>
-                <summary className={styles.accordionSummary}>
-                  <div className={styles.accordionIconWrap}>
-                    <FireIcon width={20} height={20} />
-                  </div>
-                  <span className={styles.accordionSummaryText}>
-                    Устройство инженерных сетей и систем, включая капремонт и реконструкцию
+            <div className="reveal">
+              <WorksPane first="road">
+                {/* Состава работ у этого пункта нет: он описан в первом разделе страницы */}
+                <a href="#proektnaya" className={styles.workRow}>
+                  <span className={styles.workHead}>
+                    <span className={styles.workIcon}><ClipboardDocumentListIcon width={20} height={20} /></span>
+                    <span className={styles.workTitle}>
+                      Проектно-сметные работы
+                      <span className={styles.workNote}>Состав — в&nbsp;разделе «Проектная деятельность»</span>
+                    </span>
+                    <svg className={styles.workMark} viewBox="0 0 16 16" fill="none" width="18" height="18" aria-hidden="true">
+                      <path d="M8 13V3M4 7l4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
                   </span>
-                  <svg className={styles.accordionIconPlus} viewBox="0 0 16 16" fill="none" width="18" height="18">
-                    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                  </svg>
-                </summary>
-                <div className={styles.accordionBody}>
-                  <ul className={styles.accordionSubList}>
-                    {[
-                      'Сети холодного и горячего водоснабжения, теплоснабжения, централизованной канализации бытовых, производственных и ливневых стоков, внутренние системы водопровода, отопления и канализации',
-                      'Сети электроснабжения и устройство наружного электроосвещения, внутренние системы электроосвещения и электроотопления',
-                      'Сети электроснабжения железнодорожных путей сообщения, сети электроснабжения и электроосвещения предприятий воздушного транспорта',
-                      'Сети газоснабжения высокого и среднего давления, бытового и производственного газоснабжения низкого давления, внутренние системы газоснабжения',
-                    ].map((item, i) => (
-                      <li key={i} className={styles.accordionSubItem}>
-                        <span className={styles.accordionSubNum}>{i + 1}</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-
-              {/* Автомобильные и железные дороги */}
-              <details className={`glass-card ${styles.accordionItem}`}>
-                <summary className={styles.accordionSummary}>
-                  <div className={styles.accordionIconWrap}>
-                    <TruckIcon width={20} height={20} />
-                  </div>
-                  <span className={styles.accordionSummaryText}>
-                    Строительство автомобильных и железных дорог, включая капремонт и реконструкцию
-                  </span>
-                  <svg className={styles.accordionIconPlus} viewBox="0 0 16 16" fill="none" width="18" height="18">
-                    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                  </svg>
-                </summary>
-                <div className={styles.accordionBody}>
-                  <ul className={styles.accordionSubList}>
-                    {[
-                      'Основания и покрытия, защитные сооружения и обустройство автомобильных дорог III, IV и V технической категории, а также проезжей части улиц населённых пунктов, не являющихся магистральными',
-                      'Основания и покрытия взлётно-посадочных полос аэродромов и вертолётных площадок',
-                      'Основания и верхние строения железнодорожных путей',
-                      'Основания и покрытия, защитные сооружения и обустройство автомобильных дорог I и II технической категории, а также внутригородских магистральных дорог скоростного и регулируемого движения',
-                    ].map((item, i) => (
-                      <li key={i} className={styles.accordionSubItem}>
-                        <span className={styles.accordionSubNum}>{i + 1}</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-
-            </div>
-              <WideOnly><DrawingFigure scene="road" variant="mobile" className={layout.wide} /></WideOnly>
-            </div>
-
-            <div className={layout.split}>
-            <div className={`reveal-group ${styles.accordionList}`}>
-              {/* Монтаж оборудования */}
-              <details className={`glass-card ${styles.accordionItem}`}>
-                <summary className={styles.accordionSummary}>
-                  <div className={styles.accordionIconWrap}>
-                    <CogIcon width={20} height={20} />
-                  </div>
-                  <span className={styles.accordionSummaryText}>
-                    Монтаж технологического оборудования, пусконаладочные работы
-                  </span>
-                  <svg className={styles.accordionIconPlus} viewBox="0 0 16 16" fill="none" width="18" height="18">
-                    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                  </svg>
-                </summary>
-                <div className={styles.accordionBody}>
-                  <ul className={styles.accordionSubList}>
-                    {[
-                      'Объекты театрально-зрелищного, образовательного, спортивного назначения',
-                      'Связь, противоаварийная защита, системы контроля и сигнализации, блокировки на транспорте, объектах электроэнергетики и водоснабжения, приборы учёта и контроля производственного назначения',
-                      'Гидротехнические и мелиоративные сооружения',
-                      'Производство строительных материалов, изделий и конструкций',
-                    ].map((item, i) => (
-                      <li key={i} className={styles.accordionSubItem}>
-                        <span className={styles.accordionSubNum}>{i + 1}</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-
-              {/* Специальные работы в грунтах */}
-              <details className={`glass-card ${styles.accordionItem}`}>
-                <summary className={styles.accordionSummary}>
-                  <div className={styles.accordionIconWrap}>
-                    <CircleStackIcon width={20} height={20} />
-                  </div>
-                  <span className={styles.accordionSummaryText}>
-                    Специальные работы в грунтах
-                  </span>
-                  <svg className={styles.accordionIconPlus} viewBox="0 0 16 16" fill="none" width="18" height="18">
-                    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                  </svg>
-                </summary>
-                <div className={styles.accordionBody}>
-                  <ul className={styles.accordionSubList}>
-                    {[
-                      'Буровые работы в грунте',
-                      'Устройство оснований',
-                    ].map((item, i) => (
-                      <li key={i} className={styles.accordionSubItem}>
-                        <span className={styles.accordionSubNum}>{i + 1}</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-
-              {/* Несущие конструкции */}
-              <details className={`glass-card ${styles.accordionItem}`}>
-                <summary className={styles.accordionSummary}>
-                  <div className={styles.accordionIconWrap}>
-                    <HomeIcon width={20} height={20} />
-                  </div>
-                  <span className={styles.accordionSummaryText}>
-                    Возведение несущих и/или ограждающих конструкций зданий и сооружений, включая капремонт и реконструкцию
-                  </span>
-                  <svg className={styles.accordionIconPlus} viewBox="0 0 16 16" fill="none" width="18" height="18">
-                    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                  </svg>
-                </summary>
-                <div className={styles.accordionBody}>
-                  <ul className={styles.accordionSubList}>
-                    {[
-                      'Монтаж строительных конструкций подъёмных сооружений (лифтов, эскалаторов, шахтных копров и подъёмников, канатных дорог)',
-                      'Дымовые трубы, силосные сооружения, градирни, надшахтные копры',
-                      'Кровельные работы',
-                      'Устройство монолитных, а также монтаж сборных бетонных и железобетонных конструкций, кладка штучных элементов стен и перегородок',
-                      'Монтаж строительных конструкций башенного и мачтового типа, дымовых труб',
-                      'Монтаж металлических конструкций',
-                      'Гидротехнические и селезащитные сооружения, плотины, дамбы',
-                      'Монтаж несущих конструкций мостов и мостовых переходов',
-                    ].map((item, i) => (
-                      <li key={i} className={styles.accordionSubItem}>
-                        <span className={styles.accordionSubNum}>{i + 1}</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-
-            </div>
-              <WideOnly><DrawingFigure scene="bridge" variant="mobile" className={layout.wide} /></WideOnly>
-            </div>
-
-            <div className={layout.stack}>
-            <div className={`reveal-group ${styles.accordionList}`}>
-              {/* Линейные сооружения */}
-              <details className={`glass-card ${styles.accordionItem}`}>
-                <summary className={styles.accordionSummary}>
-                  <div className={styles.accordionIconWrap}>
-                    <SignalIcon width={20} height={20} />
-                  </div>
-                  <span className={styles.accordionSummaryText}>
-                    Специальные строительные и монтажные работы по прокладке линейных сооружений, включая капремонт и реконструкцию
-                  </span>
-                  <svg className={styles.accordionIconPlus} viewBox="0 0 16 16" fill="none" width="18" height="18">
-                    <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                  </svg>
-                </summary>
-                <div className={styles.accordionBody}>
-                  <ul className={styles.accordionSubList}>
-                    {[
-                      'Магистральные линии электропередач с напряжением до 35 кВ и до 110 кВ и выше',
-                      'Общереспубликанские и международные линии связи и телекоммуникаций',
-                      'Стальные резервуары (ёмкости), включая работающие под давлением либо предназначенные для хранения взрывопожароопасных или иных опасных жидких или газообразных веществ',
-                      'Промысловые и магистральные сети нефтепроводов, газопроводов, а также магистральные сети нефтепродуктопроводов',
-                    ].map((item, i) => (
-                      <li key={i} className={styles.accordionSubItem}>
-                        <span className={styles.accordionSubNum}>{i + 1}</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-
-            </div>
-              <WideOnly><DrawingFigure scene="powerline" className={layout.wide} /></WideOnly>
+                </a>
+                {WORKS.map((w) => (
+                  <details key={w.title} className={styles.workRow} data-scene={w.scene}>
+                    <summary className={styles.workHead}>
+                      <span className={styles.workIcon}>{w.icon}</span>
+                      <span className={styles.workTitle}>{tie(w.title)}</span>
+                      <svg className={styles.workMark} viewBox="0 0 16 16" fill="none" width="18" height="18" aria-hidden="true">
+                        <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                    </summary>
+                    <ol className={styles.workBody}>
+                      {w.items.map((item, i) => (
+                        <li key={i} className={styles.workItem}>
+                          <span className={styles.workNum} aria-hidden="true">{i + 1}</span>
+                          <span>{tie(item)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                ))}
+              </WorksPane>
             </div>
           </div>
         </section>
@@ -522,11 +439,11 @@ export default async function ServicesPage() {
         <section className={styles.directionSection} data-accent="gold" id="dopolnitelnye">
           <div className="container">
             <div className={`reveal ${styles.directionHeader}`}>
-              <div className={styles.directionBadge} data-color="gold">Дополнительно</div>
+              <div className={styles.directionBadge} data-color="gold"><b>05</b>Дополнительно</div>
               <h2 className="heading-2 title-rule">Контроль, надзор и поставки</h2>
               <p className={styles.directionDesc}>
                 Аккредитованные инжиниринговые услуги — технический надзор,
-                обследование зданий и управление проектами (свидетельства
+                обследование зданий и&nbsp;управление проектами (свидетельства
                 уполномоченных органов действуют до 26.06.2028), а также
                 строительный контроль и поставка специализированных материалов
                 и техники.
@@ -539,69 +456,48 @@ export default async function ServicesPage() {
               </Link>
             </div>
             <div className={`reveal-group ${styles.servicesGrid}`}>
-              {[
-                {
-                  id: 'accr-supervision',
-                  icon: '✅',
-                  title: 'Технический надзор',
-                  description:
-                    'Инжиниринговые услуги по техническому надзору на технически и технологически сложных объектах I уровня ответственности — для сторонних заказчиков. Аккредитация № KZ56VWC00283700.',
-                },
-                {
-                  id: 'accr-survey',
-                  icon: '🔬',
-                  title: 'Обследование зданий и сооружений',
-                  description:
-                    'Экспертные работы по техническому обследованию надёжности и устойчивости зданий и сооружений, I–II уровни ответственности. Аккредитация № KZ83VWC00283699.',
-                },
-                {
-                  id: 'accr-pm',
-                  icon: '📋',
-                  title: 'Управление проектами',
-                  description:
-                    'Управление проектами в области архитектуры, градостроительства и строительства. Свидетельство № KZ29VWC00283701.',
-                },
-                {
-                  id: 'accr-supervision-gcp',
-                  icon: '✅',
-                  title: 'Технический надзор — Global Construction Project',
-                  description:
-                    'Инжиниринговые услуги по техническому надзору на технически и технологически сложных объектах I уровня ответственности. Держатель — ТОО «Global Construction Project», компания группы. Аккредитация № KZ02VWC00283702.',
-                },
-              ].map((s) => (
-                <div key={s.id} className={`glass-card ${styles.serviceCard}`}>
+              {/* Одна услуга — одна карточка: аккредитаций по надзору в группе две */}
+              <div className={`glass-card ${styles.serviceCard} ${styles.serviceWide}`}>
+                <ServiceIcon icon="✅" color="gold" />
+                <h3 className={styles.serviceTitle}>Технический надзор</h3>
+                <p className={styles.serviceDesc}>
+                  Инжиниринговые услуги по техническому надзору на технически и технологически
+                  сложных объектах I&nbsp;уровня ответственности.
+                </p>
+                <ul className={styles.accrList}>
+                  <li><span>ТОО «West Arlan Group», для&nbsp;сторонних заказчиков</span><b>№&nbsp;KZ56VWC00283700</b></li>
+                  <li>
+                    <span>ТОО «Global Construction Project», компания группы</span>
+                    <b>№&nbsp;KZ02VWC00283702</b>
+                  </li>
+                </ul>
+              </div>
+              {ACCREDITED.map((s) => (
+                <div key={s.title} className={`glass-card ${styles.serviceCard}`}>
                   <ServiceIcon icon={s.icon} color="gold" />
-                  <h3 className={styles.serviceTitle}>{s.title}</h3>
-                  <p className={styles.serviceDesc}>{s.description}</p>
+                  <h3 className={styles.serviceTitle}>{tie(s.title)}</h3>
+                  <p className={styles.serviceDesc}>{tie(s.description)}</p>
                 </div>
               ))}
               {control.map((s) => (
                 <div key={s.id} className={`glass-card ${styles.serviceCard}`}>
                   <ServiceIcon icon={s.icon} color="gold" />
-                  <h3 className={styles.serviceTitle}>{s.title}</h3>
-                  <p className={styles.serviceDesc}>{s.description}</p>
+                  <h3 className={styles.serviceTitle}>{tie(s.title)}</h3>
+                  <p className={styles.serviceDesc}>{tie(s.description)}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ── CTA ── */}
-        <section className={styles.ctaSection}>
-          <div className="container">
-            <div className={`reveal ${styles.ctaBox}`}>
-              <h2 className="heading-2">Нужна консультация?</h2>
-              <p className={styles.ctaDesc}>
-                Расскажите о своём проекте — мы подберём оптимальный комплекс услуг
-                и подготовим коммерческое предложение.
-              </p>
-              <div className={styles.ctaActions}>
-                <Link href="/contacts" className="btn btn-primary">Оставить заявку</Link>
-                <Link href="/projects" className="btn btn-outline">Наши проекты</Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PageCta
+          title={<>Нужна <span className="text-gradient-gold">консультация</span>?</>}
+          primary={{ label: 'Оставить заявку', href: REQUEST_HREF }}
+          secondary={{ label: 'Наши проекты', href: '/projects' }}
+        >
+          Расскажите о своём проекте — мы подберём оптимальный комплекс услуг
+          и&nbsp;подготовим коммерческое предложение.
+        </PageCta>
 
       </main>
 

@@ -4,15 +4,6 @@ import { plural } from '@/lib/plural';
 import HeroStage from './HeroStage';
 import styles from './Hero.module.css';
 
-/* Размеры — исходные пиксели файлов: место под логотип занято до загрузки. */
-const trustLogos = [
-  { file: '9.png',                          name: 'Қазақстан Темір Жолы',    w: 320, h: 67  },
-  { file: '1.png',                          name: 'Русская Медная Компания', w: 320, h: 161 },
-  { file: 'metprom-logo-rus-Photoroom.png', name: 'Метпром',                 w: 268, h: 176 },
-  { file: 'QB_-01_1__.png',                 name: 'Qazaq Bitum',             w: 176, h: 176 },
-  { file: '4.png',                          name: 'Shubarkol Premium',       w: 320, h: 112 },
-];
-
 interface HeroProps {
   /** Объектов и работ в реестре (СМР + обслуживание + проектирование), из data.ts */
   registryTotal: number;
@@ -42,7 +33,7 @@ export default function Hero({ registryTotal, years }: HeroProps) {
         </h1>
 
         <div className={styles.lead}>
-          <p>Полный цикл — от изысканий до сдачи объекта под&nbsp;ключ.</p>
+          <p>Полный цикл&nbsp;— от&nbsp;изысканий до&nbsp;сдачи объекта под&nbsp;ключ.</p>
           <p>
             Инфраструктура любого типа: трубопроводы, ЛЭП, автодороги,
             промышленные объекты, железные дороги.
@@ -62,34 +53,12 @@ export default function Hero({ registryTotal, years }: HeroProps) {
               <span>с 9:00 до 18:00</span>
             </a>
             <a href="/portfolio.pdf" download="WAG-portfolio.pdf" className={styles.quiet}>Скачать PDF</a>
-            <Link href="/zakazchikam" className={styles.quiet}>Документы для тендера</Link>
+            <Link href="/zakazchikam" className={styles.quiet}>Документы для&nbsp;тендера</Link>
           </div>
         </div>
       </div>
 
       <HeroStage />
-
-      <div className={styles.trust}>
-        <div className={styles.trustInner}>
-          <p className={styles.trustLabel}>Нам доверяют</p>
-          <ul className={styles.trustLogos}>
-            {trustLogos.map((c) => (
-              <li key={c.file}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/partners/${encodeURIComponent(c.file)}`}
-                  alt={c.name}
-                  title={c.name}
-                  width={c.w}
-                  height={c.h}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
     </section>
   );
 }

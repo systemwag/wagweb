@@ -3,11 +3,8 @@
   padding-top: var(--header-height);
 }
 
-.hero {
-  padding: var(--space-3xl) 0 var(--space-2xl);
-}
-
 .title {
+  --hero-title-max: 4.6rem; /* «инфрақұрылымын» целиком в своей колонке */
   margin-bottom: var(--space-md);
 }
 
@@ -65,16 +62,22 @@
 }
 
 .contactCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--space-sm) var(--space-2xl);
   padding: var(--space-xl);
-  max-width: 640px;
 }
+
+/* Заголовок и пояснение слева, реквизиты справа на всю высоту карточки */
+.contactList { grid-area: 1 / 2 / span 3 / 3; }
+.contactCard > .note { margin-top: 0; }
 
 .contactTitle {
   font-family: var(--font-heading);
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: var(--space-lg);
+  margin: 0;
 }
 
 .contactList {
@@ -128,13 +131,17 @@
   text-decoration: underline;
 }
 
+@media (max-width: 1100px) {
+  .main :global(.section-label) { letter-spacing: 0.04em; padding-inline: 12px; }
+}
+
 @media (max-width: 900px) {
   .dirGrid { grid-template-columns: 1fr; }
+  .contactCard { grid-template-columns: minmax(0, 1fr); }
+  .contactList { grid-area: auto; }
 }
 
 @media (max-width: 768px) {
-  .hero { padding: var(--space-xl) 0 var(--space-lg); }
-  .hero :global(.section-label) { letter-spacing: 0.06em; font-size: 0.7rem; padding-inline: 12px; }
   .subtitle { font-size: 1rem; line-height: 1.65; }
   .heroActions { margin-top: var(--space-lg); gap: 12px; }
   .section { padding-bottom: 64px; }

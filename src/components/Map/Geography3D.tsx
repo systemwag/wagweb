@@ -11,9 +11,9 @@
  * plane in scene space.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import type { Project } from '@/lib/types';
 
@@ -117,9 +117,11 @@ function Scene({ projects, paused }: { projects: Project[]; paused: boolean }) {
       <directionalLight position={[3, 5, 2]} intensity={1.4} color="#D4A843" castShadow />
       <directionalLight position={[-3, 3, -2]} intensity={0.7} color="#4F84FF" />
       <ambientLight intensity={0.25} />
-      <Suspense fallback={null}>
-        <Environment preset="night" />
-      </Suspense>
+      {/* Отражения на столбиках без загрузки HDR: см. Hero3D */}
+      <Environment resolution={128} frames={1}>
+        <Lightformer form="rect" intensity={1.2} color="#ffe2ad" position={[4, 4, 2]} scale={[4, 3, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.8} color="#4f84ff" position={[-4, 3, -3]} scale={[5, 2, 1]} target={[0, 0, 0]} />
+      </Environment>
       <Ground />
       <GridOverlay />
       {projects.map((p) => {

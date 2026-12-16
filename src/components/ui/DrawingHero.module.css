@@ -1,0 +1,60 @@
+.hero {
+  position: relative;
+  padding: var(--space-2xl) 0;
+  overflow: clip;
+}
+
+.grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.text { min-width: 0; }
+
+/* Края листа уходят в фон: рамки у чертежа нет */
+.drawing {
+  mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 90%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+
+/* Длинное слово заголовка не должно заходить на чертёж */
+@media (min-width: 769px) {
+  .text :global(.heading-1) { font-size: min(5.6vw, var(--hero-title-max, 5.5rem)); }
+}
+
+@media (max-width: 768px) {
+  .hero { padding: var(--space-xl) 0 0; }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  /* Полоса по высоте экрана телефона: содержание страницы остаётся рядом */
+  .frame {
+    position: relative;
+    height: clamp(200px, 58vw, 300px);
+    overflow: clip;
+  }
+
+  /* --focus: какая часть листа попадает в полосу (0 — верх, 100% — низ) */
+  .drawing {
+    position: absolute;
+    top: var(--focus, 50%);
+    left: 0;
+    translate: 0 calc(-1 * var(--focus, 50%));
+    mask-image: none;
+  }
+
+  .frame[data-scene='plant'] { --focus: 12%; } /* башня печи целиком */
+
+  .frame {
+    mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  }
+}

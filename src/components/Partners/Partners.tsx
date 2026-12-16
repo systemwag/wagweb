@@ -3,7 +3,18 @@ import Link from 'next/link';
 import type { Partner } from '@/lib/types';
 import { REQUEST_HREF } from '@/components/Header/nav-links';
 import TestimonialRow from './TestimonialRow';
+import { WALL_LOGOS, WALL_SIZE } from './wall-logos.generated';
 import styles from './Partners.module.css';
+
+/** Подготовленная пара для логотипа или undefined: тогда показывается исходный файл. */
+function wallLogo(url: string): string | undefined {
+  if (!url.startsWith('/partners/')) return undefined;
+  try {
+    return WALL_LOGOS[decodeURIComponent(url.slice('/partners/'.length))];
+  } catch {
+    return undefined;
+  }
+}
 
 export default function Partners({ partners }: { partners: Partner[] }) {
   return (
@@ -25,21 +36,28 @@ export default function Partners({ partners }: { partners: Partner[] }) {
       {/* ── Все партнёры сразу: ничего не едет, логотип можно найти глазами ── */}
       <div className="container">
         <ul className={`reveal ${styles.logoWall}`}>
-          {partners.map((p) => (
-            <li key={p.id} className={styles.logoCard}>
-              <div className={styles.logoBox}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={p.logo_url}
-                  alt=""
-                  className={styles.logoImg}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <span className={styles.logoName}>{p.name}</span>
-            </li>
-          ))}
+          {partners.map((p) => {
+            const wall = wallLogo(p.logo_url);
+            return (
+              <li key={p.id} className={styles.logoCard}>
+                {/* Картинки уже нужного размера (scripts/build-partner-logos.mjs);
+                    имя стоит подписью, поэтому alt пустой. */}
+                {/* eslint-disable @next/next/no-img-element */}
+                <div className={styles.logoBox} data-plain={!wall || undefined}>
+                  {wall ? (
+                    <>
+                      <img src={`/partners/wall/${wall}-mono.webp`} alt="" className={styles.logoMono} {...WALL_SIZE} loading="lazy" decoding="async" />
+                      <img src={`/partners/wall/${wall}-color.webp`} alt="" className={styles.logoColor} {...WALL_SIZE} loading="lazy" decoding="async" />
+                    </>
+                  ) : (
+                    <img src={p.logo_url} alt="" className={styles.logoImg} loading="lazy" decoding="async" />
+                  )}
+                </div>
+                {/* eslint-enable @next/next/no-img-element */}
+                <span className={styles.logoName}>{p.name}</span>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
@@ -59,7 +77,7 @@ export default function Partners({ partners }: { partners: Partner[] }) {
           <TestimonialRow>
             {TESTIMONIAL_SNIPPETS.map((t) => (
               <li key={t.name} className={styles.testSlide}>
-                <blockquote className={styles.testQuote}>«{t.quote}»</blockquote>
+                <blockquote className={styles.testQuote} data-short={t.quote.length < 130 || undefined}>«{t.quote}»</blockquote>
                 <div className={styles.testAttr}>
                   <span className={styles.testName}>{t.name}</span>
                   <span className={styles.testCompany}>{t.company}</span>

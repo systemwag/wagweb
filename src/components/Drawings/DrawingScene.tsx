@@ -24,6 +24,8 @@ export interface DrawingSceneProps {
   playing?: boolean;
   /** Множитель скорости черчения. */
   speed?: number;
+  /** Начертить за столько секунд вместо собственной длительности сцены. */
+  seconds?: number;
   /** Светящаяся точка на конце линий. */
   pen?: boolean;
   /** Украшение рядом с текстом: скрыть от программ чтения с экрана. */
@@ -44,7 +46,7 @@ export interface DrawingSceneProps {
  * целиком. Вне экрана и на скрытой вкладке стоит на паузе.
  */
 export default function DrawingScene({
-  scene, variant = 'auto', progress, playing = true, speed = 1, pen = true,
+  scene, variant = 'auto', progress, playing = true, speed = 1, seconds, pen = true,
   decorative = false, label, className, onDone, onProgress, ref,
 }: DrawingSceneProps) {
   const mobile = useMedia(MOBILE);
@@ -144,7 +146,7 @@ export default function DrawingScene({
     let raf = 0;
     let prev = 0;
     const me = {};
-    const total = plotter.data.duration * 1000 / speed;
+    const total = (seconds ?? plotter.data.duration) * 1000 / speed;
     const frame = (now: number) => {
       if (!takeTurn(me)) {
         prev = 0;
@@ -165,7 +167,7 @@ export default function DrawingScene({
     };
     raf = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(raf); endTurn(me); };
-  }, [plotter, controlled, reduced, playing, visible, speed, pen, run]);
+  }, [plotter, controlled, reduced, playing, visible, speed, seconds, pen, run]);
 
   useImperativeHandle(ref, () => ({
     seek(p) {

@@ -18,9 +18,9 @@ export default function About() {
 
         <div className={`reveal-group ${styles.manifesto}`}>
           <p className={styles.manifestoLead}>
-            С 2010 года West Arlan Group реализует инфраструктурные проекты
-            любой сложности по всему Казахстану. Полный цикл — от инженерных
-            изысканий до сдачи объекта под ключ.
+            С&nbsp;2010&nbsp;года West Arlan Group реализует инфраструктурные проекты
+            любой сложности по&nbsp;всему Казахстану. Полный цикл&nbsp;— от&nbsp;инженерных
+            изысканий до&nbsp;сдачи объекта под&nbsp;ключ.
           </p>
 
           <p className={styles.manifestoBody}>

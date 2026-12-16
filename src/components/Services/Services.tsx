@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getProjects, getMaintenanceProjects, getDesignProjects } from '@/lib/data';
 import { plural } from '@/lib/plural';
+import { tie } from '@/lib/typo';
 import Fold from '@/components/ui/Fold';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import styles from './Services.module.css';
@@ -25,7 +26,7 @@ const directions: Direction[] = [
     color: 'gold',
     icon: <DesignIcon />,
     description:
-      'Полный цикл изысканий и разработки проектной документации для объектов любой сложности.',
+      'Полный цикл изысканий и\u00a0разработки проектной документации для\u00a0объектов любой сложности.',
     services: [
       'Инженерно-геодезические изыскания',
       'Инженерно-геологические изыскания',
@@ -42,7 +43,7 @@ const directions: Direction[] = [
     color: 'teal',
     icon: <ConstructionIcon />,
     description:
-      'Выполняем строительство «под ключ» в 5 отраслях инфраструктуры — от подготовки территории до сдачи объекта в эксплуатацию.',
+      'Выполняем строительство «под\u00a0ключ» в\u00a05\u00a0отраслях инфраструктуры\u00a0— от\u00a0подготовки территории до\u00a0сдачи объекта в\u00a0эксплуатацию.',
     industries: ['Дороги', 'Трубопроводы', 'ЛЭП', 'Промышленность', 'Сети'],
     services: [
       'Автомобильные и железные дороги',
@@ -60,10 +61,10 @@ const directions: Direction[] = [
     color: 'blue',
     icon: <MaintenanceIcon />,
     description:
-      'Текущее содержание, ремонт и демонтаж инфраструктуры предприятий — с ответственностью за безопасную эксплуатацию.',
+      'Текущее содержание, ремонт и\u00a0демонтаж инфраструктуры предприятий\u00a0— с\u00a0ответственностью за\u00a0безопасную эксплуатацию.',
     services: [
       'Текущее содержание подъездных путей',
-      'Капитальный ремонт и перебортовка',
+      'Капитальный ремонт и переборка путей',
       'Ремонт стрелочных переводов',
       'Демонтаж путей и сооружений',
       'Регулярные осмотры и устранение дефектов',
@@ -108,7 +109,7 @@ export default async function Services() {
                 {dir.icon}
               </div>
 
-              <div className={styles.dirLabel}>{dir.label}</div>
+              <h3 className={styles.dirLabel}>{dir.label}</h3>
               <p className={styles.dirDesc}>{dir.description}</p>
 
               <Link
@@ -121,6 +122,17 @@ export default async function Services() {
                 </svg>
               </Link>
 
+              <Fold title="Что входит" className={styles.dirFold} summaryClassName={styles.dirFoldTitle}>
+                <ul className={styles.dirList}>
+                  {dir.services.map((s) => (
+                    <li key={s} className={styles.dirListItem}>
+                      <span className={`${styles.dirListDot} ${styles[`dot_${dir.color}`]}`} />
+                      <span>{tie(s)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Fold>
+
               {dir.industries && (
                 <div className={styles.industryChips}>
                   {dir.industries.map((c) => (
@@ -131,20 +143,9 @@ export default async function Services() {
                 </div>
               )}
 
-              <Fold title="Что входит" className={styles.dirFold} summaryClassName={styles.dirFoldTitle}>
-                <ul className={styles.dirList}>
-                  {dir.services.map((s) => (
-                    <li key={s} className={styles.dirListItem}>
-                      <span className={`${styles.dirListDot} ${styles[`dot_${dir.color}`]}`} />
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-              </Fold>
-
               <Link
                 href={dir.href}
-                className="btn btn-outline"
+                className={`btn btn-outline ${styles.dirBtn}`}
               >
                 Подробнее
                 <svg viewBox="0 0 16 16" fill="none" width="14" height="14">

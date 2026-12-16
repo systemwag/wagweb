@@ -12,11 +12,12 @@ import { MOBILE, REDUCED, useMedia } from '@/components/Drawings/useMedia';
 import './hero-transitions.css';
 import styles from './Hero.module.css';
 
+/** За сколько секунд чертится каждый лист: линии видно, но ждать не приходится. */
+const DRAW = 3.5;
 /** Сколько готовый чертёж стоит перед сменой, мс. */
-const HOLD = 4200;
+const HOLD = 5500;
 /** Должно совпадать с transition у .sheet[data-leaving]. */
-const FADE = 480;
-const SPEED = 1.15;
+const FADE = 300;
 
 const category = (name: string) => `/projects?category=${encodeURIComponent(name)}`;
 
@@ -137,7 +138,7 @@ export default function HeroStage() {
             {ready && (
               <DrawingScene
                 scene={id}
-                speed={SPEED}
+                seconds={DRAW}
                 playing={running}
                 decorative
                 className={styles.ink}

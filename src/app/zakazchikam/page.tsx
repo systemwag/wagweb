@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
-import { BIN, LEGAL_NAME_FULL, ADDRESS, PHONE, PHONE_HREF, EMAIL, LICENSES, ACCREDITATIONS_VALID_UNTIL } from '@/lib/company-facts';
+import { BIN, LEGAL_NAME_FULL, ADDRESS, PHONE, EMAIL, LICENSES, ACCREDITATIONS_VALID_UNTIL } from '@/lib/company-facts';
+import DrawingHero from '@/components/ui/DrawingHero';
+import PageCta from '@/components/ui/PageCta';
+import { REQUEST_HREF } from '@/components/Header/nav-links';
 import styles from './zakazchikam.module.css';
 
 export const metadata: Metadata = {
@@ -25,31 +28,31 @@ const requisites = [
 const documents = [
   {
     name: 'Лицензия на СМР — I категория',
-    detail: `№ ${LICENSES.smr.number} от ${LICENSES.smr.issued} · первичная выдача ${LICENSES.smr.firstIssued} · бессрочная`,
+    detail: `№\u00A0${LICENSES.smr.number} от ${LICENSES.smr.issued} · первичная выдача ${LICENSES.smr.firstIssued} · бессрочная`,
   },
   {
     name: 'Лицензия на проектную деятельность — I категория',
-    detail: `№ ${LICENSES.pd.number} от ${LICENSES.pd.issued} · первичная выдача ${LICENSES.pd.firstIssued} · бессрочная`,
+    detail: `№\u00A0${LICENSES.pd.number} от ${LICENSES.pd.issued} · первичная выдача ${LICENSES.pd.firstIssued} · бессрочная`,
   },
   {
     name: 'Лицензия — охрана окружающей среды',
-    detail: `№ ${LICENSES.eco.number} · Минэкологии РК`,
+    detail: `№\u00A0${LICENSES.eco.number} · Минэкологии РК`,
   },
   {
     name: 'Аккредитация — технический надзор, I уровень',
-    detail: `№ KZ56VWC00283700 · до ${ACCREDITATIONS_VALID_UNTIL}`,
+    detail: `№\u00A0KZ56VWC00283700 · до ${ACCREDITATIONS_VALID_UNTIL}`,
   },
   {
     name: 'Аккредитация — обследование зданий, I–II уровни',
-    detail: `№ KZ83VWC00283699 · до ${ACCREDITATIONS_VALID_UNTIL}`,
+    detail: `№\u00A0KZ83VWC00283699 · до ${ACCREDITATIONS_VALID_UNTIL}`,
   },
   {
     name: 'Аккредитация — управление проектами',
-    detail: `№ KZ29VWC00283701 · до ${ACCREDITATIONS_VALID_UNTIL}`,
+    detail: `№\u00A0KZ29VWC00283701 · до ${ACCREDITATIONS_VALID_UNTIL}`,
   },
   {
     name: 'Аккредитация компании группы — технический надзор, I уровень',
-    detail: `ТОО «Global Construction Project» · № KZ02VWC00283702 · до ${ACCREDITATIONS_VALID_UNTIL}`,
+    detail: `ТОО «Global Construction Project» · №\u00A0KZ02VWC00283702 · до ${ACCREDITATIONS_VALID_UNTIL}`,
   },
 ];
 
@@ -58,28 +61,26 @@ export default function ZakazchikamPage() {
     <>
       <main className={styles.main}>
 
-        <section className={`${styles.hero} blueprint-bg`}>
-          <div className="container">
-            <span className="section-label hero-reveal-1">Заказчикам</span>
-            <h1 className={`heading-1 ${styles.title} hero-reveal-2`}>
-              Документы для<br />
-              <span className="text-gradient-gold">квалификации</span>
-            </h1>
-            <p className={`${styles.subtitle} hero-reveal-3`}>
-              Всё, что нужно тендерному специалисту: реквизиты, лицензии,
-              аккредитации и подтверждение опыта — на одной странице.
-              Сканы лицензий и аккредитаций — одним архивом.
-            </p>
-            <div className={`${styles.heroActions} hero-reveal-4`}>
-              <a href="/docs/wag-documents.zip" download className="btn btn-primary">
-                Скачать пакет документов (ZIP)
-              </a>
-              <a href="/portfolio.pdf" download="WAG-portfolio.pdf" className="btn btn-outline">
-                Профиль компании (PDF)
-              </a>
-            </div>
+        <DrawingHero scene="road">
+          <span className="section-label hero-reveal-1">Заказчикам</span>
+          <h1 className={`heading-1 ${styles.title} hero-reveal-2`}>
+            Документы<br />
+            для&nbsp;<span className="text-gradient-gold">квалификации</span>
+          </h1>
+          <p className={`${styles.subtitle} hero-reveal-3`}>
+            Всё, что нужно тендерному специалисту: реквизиты, лицензии,
+            аккредитации и подтверждение опыта — на одной странице.
+            Сканы лицензий и аккредитаций — одним архивом.
+          </p>
+          <div className={`${styles.heroActions} hero-reveal-4`}>
+            <a href="/docs/wag-documents.zip" download className="btn btn-primary">
+              Скачать пакет документов (ZIP)
+            </a>
+            <a href="/portfolio.pdf" download="WAG-portfolio.pdf" className="btn btn-outline">
+              Профиль компании (PDF)
+            </a>
           </div>
-        </section>
+        </DrawingHero>
 
         <section className={styles.section}>
           <div className="container">
@@ -131,25 +132,21 @@ export default function ZakazchikamPage() {
                 <p className={styles.proofDesc}>
                   В штате — специалист по безопасности и охране труда;
                   работы выполняются в соответствии с требованиями
-                  СН РК и СП РК. Раздел ООС в составе ПСД выполняется
-                  по собственной экологической лицензии № {LICENSES.eco.number}.
+                  СН&nbsp;РК и СП&nbsp;РК. Раздел ООС в составе ПСД выполняется
+                  по собственной экологической лицензии №&nbsp;{LICENSES.eco.number}.
                 </p>
-              </div>
-            </div>
-
-            <div className={`reveal ${styles.cta}`}>
-              <p className={styles.ctaText}>
-                Нужны заверенные копии или справки по конкретному тендеру?
-                Ответим в течение одного рабочего дня.
-              </p>
-              <div className={styles.ctaActions}>
-                <Link href="/contacts" className="btn btn-primary">Запросить документы</Link>
-                <a href={PHONE_HREF} className="btn btn-outline">{PHONE}</a>
               </div>
             </div>
 
           </div>
         </section>
+
+        <PageCta
+          title={<>Нужны <span className="text-gradient-gold">заверенные копии</span> или справки?</>}
+          primary={{ label: 'Запросить документы', href: REQUEST_HREF }}
+        >
+          Напишите, для какого тендера, — ответим в течение одного рабочего дня.
+        </PageCta>
 
       </main>
       <Footer />
