@@ -18,6 +18,9 @@ const mapCoord = z.number().min(-2000).max(3000).nullable().optional();
 const geoLat = z.number().min(35).max(60).nullable().optional();
 const geoLon = z.number().min(40).max(95).nullable().optional();
 
+/** Part of the page address: a space or a Cyrillic letter would save fine and then answer 404. */
+const slug = z.string().max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'только латинские строчные буквы, цифры и дефис');
+
 export const ProjectSchema = z.object({
   title: z.string().min(1).max(500),
   description: z.string().max(10000).optional(),
@@ -26,7 +29,7 @@ export const ProjectSchema = z.object({
   year: z.number().int().min(1950).max(2100).optional(),
   image_url: nullableStr,
   images: imageList,
-  slug: z.string().min(1).max(200),
+  slug,
   tags: tagList,
   length: nullableStr,
   status: z.enum(['completed', 'in-progress', 'planned']).optional(),
@@ -48,7 +51,7 @@ export const DesignProjectSchema = z.object({
   location: nullableStr,
   year: z.number().int().min(1950).max(2100).nullable().optional(),
   status: z.enum(['completed', 'in-progress']).optional(),
-  slug: z.string().min(1).max(200),
+  slug,
   description: z.string().max(10000).nullable().optional(),
   // design_projects.images — NOT NULL (в отличие от projects/maintenance).
   images: z.array(z.string().max(2000)).max(100).optional(),
@@ -59,7 +62,7 @@ export const DesignProjectSchema = z.object({
 export const DesignProjectUpdateSchema = DesignProjectSchema.partial();
 
 export const MaintenanceProjectSchema = z.object({
-  slug: z.string().min(1).max(200),
+  slug,
   title: z.string().min(1).max(500),
   description: z.string().max(10000).optional(),
   client: nullableStr,
@@ -121,7 +124,7 @@ export const ContactSubmissionSchema = z.object({
   message: z.string().trim().min(1, 'Введите сообщение').max(5000),
   // Honeypot — accepted by the schema so bots get a normal-looking response;
   // the route silently drops submissions where it is non-empty.
-  website: z.string().max(500).optional(),
+  comment_2: z.string().max(500).optional(),
 });
 
 /** Parse helper: returns parsed data or a ready 400-style error string. */

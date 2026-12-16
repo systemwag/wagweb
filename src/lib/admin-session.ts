@@ -6,14 +6,20 @@
  * Web Crypto (`globalThis.crypto`) is available.
  *
  * Token format: `<expiryMs>.<hmacSha256Hex(expiryMs, secret)>`
- * Secret: SESSION_SECRET env var, falling back to ADMIN_PASSWORD. With no
- * secret configured, token creation/verification fails closed.
+ * Secret: SESSION_SECRET, or the Supabase service key joined with the admin
+ * password. Never the password alone: tokens signed with it would let anyone
+ * test guesses against any page, past the limit on /admin/login. With no secret
+ * configured, token creation/verification fails closed.
  */
 export const COOKIE_NAME = 'wag_admin_session';
 export const SESSION_MAX_AGE = 60 * 60 * 24; // 24 hours, in seconds
 
 function getSecret(): string {
-  return process.env.SESSION_SECRET?.trim() || process.env.ADMIN_PASSWORD?.trim() || '';
+  const own = process.env.SESSION_SECRET?.trim();
+  if (own) return own;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const password = process.env.ADMIN_PASSWORD?.trim();
+  return serviceKey && password ? `${serviceKey}:${password}` : '';
 }
 
 async function hmacHex(payload: string, secret: string): Promise<string> {

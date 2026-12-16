@@ -13,7 +13,7 @@ describe('ContactSubmissionSchema', () => {
     email: 'ivan@company.kz',
     phone: '+7 777 123 45 67',
     message: 'Нужна смета по подъездному пути.',
-    website: '',
+    comment_2: '',
   };
 
   it('accepts a valid submission', () => {
@@ -29,9 +29,9 @@ describe('ContactSubmissionSchema', () => {
   });
 
   it('accepts a filled honeypot at the schema level (route drops it silently)', () => {
-    const r = ContactSubmissionSchema.safeParse({ ...valid, website: 'spam.com' });
+    const r = ContactSubmissionSchema.safeParse({ ...valid, comment_2: 'spam.com' });
     expect(r.success).toBe(true);
-    if (r.success) expect(r.data.website).toBe('spam.com');
+    if (r.success) expect(r.data.comment_2).toBe('spam.com');
   });
 });
 
@@ -47,6 +47,12 @@ describe('ProjectSchema', () => {
     expect(result).not.toHaveProperty('id');
     expect(result).not.toHaveProperty('created_at');
     expect(result).not.toHaveProperty('is_admin');
+  });
+
+  it('accepts only an address that will open', () => {
+    const ok = (slug: string) => ProjectSchema.safeParse({ title: 'x', slug }).success;
+    expect(['put', 'amk-63km', 'design-101'].every(ok)).toBe(true);
+    expect(['путь', 'a b', 'A', 'a--b', '-a', 'a/b', ''].some(ok)).toBe(false);
   });
 
   it('requires title and slug', () => {

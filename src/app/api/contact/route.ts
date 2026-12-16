@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
 import { ContactSubmissionSchema, parseOr400 } from '@/lib/admin-schemas';
 import { rateLimit, countHit, clientIp } from '@/lib/rate-limit';
-import { notifyNewLead, notifyLeadFlood } from '@/lib/notify';
+import { notifyNewLead, notifyLeadFlood, notifyServerError } from '@/lib/notify';
 
 const HOUR = 60 * 60 * 1000;
 /** Above this many leads per hour from everyone, they stop going to Telegram one by one. */
@@ -32,7 +32,10 @@ export async function POST(req: Request) {
     }
 
     // Honeypot filled → pretend success, store nothing.
-    if (parsed.data.website) return NextResponse.json({ ok: true });
+    if (parsed.data.comment_2) {
+      console.warn('[contact] honeypot filled, submission dropped');
+      return NextResponse.json({ ok: true });
+    }
 
     if (!rateLimit(`contact:${ip}`, 5, HOUR)) return tooMany();
 
@@ -52,15 +55,20 @@ export async function POST(req: Request) {
     // when the insert fails (DB outage, missing table or service key). The
     // visitor sees an error only when neither channel got the lead.
     let stored = false;
+    let refused: unknown = null;
     try {
       const row = flood
         ? { ...lead, message: `[Много заявок за час, проверить на спам]\n${lead.message}` }
         : lead;
       const { error } = await createServiceClient().from('contacts').insert([row]);
-      if (error) console.error('[contact] insert failed:', error.code, error.message);
+      if (error) refused = error;
       else stored = true;
     } catch (e) {
-      console.error('[contact] insert failed:', e);
+      refused = e;
+    }
+    if (!stored) {
+      console.error('[contact] insert failed:', refused);
+      await notifyServerError('заявка не записана в базу', refused);
     }
 
     let notified = false;
@@ -68,7 +76,7 @@ export async function POST(req: Request) {
       if (flood && stored) {
         if ((total - FLOOD_THRESHOLD - 1) % FLOOD_REMINDER === 0) await notifyLeadFlood(total);
       } else {
-        notified = await notifyNewLead(lead);
+        notified = await notifyNewLead(lead, stored);
       }
     } catch (e) {
       console.error('[contact] notification failed:', e);

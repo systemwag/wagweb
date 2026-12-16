@@ -63,6 +63,14 @@ const nextConfig: NextConfig = {
   // Exclude temp directories from file watcher and build output tracing
   outputFileTracingExcludes: {
     '*': ['_pdf_pages/**', '_design_pages/**', '*.py', 'Портфолио*'],
+    // These pages read pictures from public/, so the whole folder goes into
+    // their functions. The finished PDFs are half of its weight.
+    '/portfolio/print/**': ['public/**/*.pdf', 'public/docs/**'],
+  },
+  // The picture is redrawn when the registry changes, i.e. on the server, where
+  // public/ is absent unless named here.
+  outputFileTracingIncludes: {
+    '/opengraph-image': ['./public/fonts/noto/NotoSans-Bold.ttf', './public/fonts/noto/NotoSans-Regular.ttf'],
   },
   images: {
     remotePatterns: [

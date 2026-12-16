@@ -7,7 +7,8 @@ vi.mock('@/lib/supabase-server', () => ({
 }));
 const notifyNewLead = vi.fn();
 const notifyLeadFlood = vi.fn();
-vi.mock('@/lib/notify', () => ({ notifyNewLead, notifyLeadFlood }));
+const notifyServerError = vi.fn();
+vi.mock('@/lib/notify', () => ({ notifyNewLead, notifyLeadFlood, notifyServerError }));
 
 const LEAD = { name: 'Имя', email: 'a@b.kz', phone: '', message: 'Нужна смета' };
 
@@ -28,6 +29,8 @@ beforeEach(() => {
   insert.mockReset().mockResolvedValue({ error: null });
   notifyNewLead.mockReset().mockResolvedValue(true);
   notifyLeadFlood.mockReset().mockResolvedValue(true);
+  notifyServerError.mockReset().mockResolvedValue(undefined);
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => {
@@ -40,6 +43,17 @@ describe('POST /api/contact', () => {
     expect((await POST(request('1.1.1.1'))).status).toBe(200);
     expect(insert.mock.calls[0][0][0]).toMatchObject({ email: 'a@b.kz', message: 'Нужна смета' });
     expect(notifyNewLead).toHaveBeenCalledTimes(1);
+    expect(notifyNewLead.mock.calls[0][1]).toBe(true);
+    expect(notifyServerError).not.toHaveBeenCalled();
+  });
+
+  it('says so in Telegram when the lead is not in the database', async () => {
+    const POST = await loadPost();
+    const error = { code: 'X', message: 'down' };
+    insert.mockResolvedValue({ error });
+    expect((await POST(request('5.5.5.5'))).status).toBe(200);
+    expect(notifyNewLead.mock.calls[0][1]).toBe(false);
+    expect(notifyServerError).toHaveBeenCalledWith('заявка не записана в базу', error);
   });
 
   it('never refuses a lead because of other visitors', async () => {
@@ -85,7 +99,7 @@ describe('POST /api/contact', () => {
 
   it('drops honeypot submissions silently', async () => {
     const POST = await loadPost();
-    expect((await POST(request('4.4.4.4', { ...LEAD, website: 'spam' }))).status).toBe(200);
+    expect((await POST(request('4.4.4.4', { ...LEAD, comment_2: 'spam' }))).status).toBe(200);
     expect(insert).not.toHaveBeenCalled();
     expect(notifyNewLead).not.toHaveBeenCalled();
   });

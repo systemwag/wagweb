@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     const token = await createSessionToken();
     if (!token) {
       return NextResponse.json(
-        { ok: false, error: 'Сервер не настроен: секрет сессии не задан' },
+        { ok: false, error: 'Сервер не настроен: на хостинге не задан SESSION_SECRET' },
         { status: 500 },
       );
     }

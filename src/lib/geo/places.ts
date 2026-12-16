@@ -79,7 +79,7 @@ export const HUBS: Hub[] = [
   { id: 'birshogyr',   label: 'Биршогыр',        anchor: 'birshogyr',    rank: 2 },
   { id: 'irgiz',       label: 'Иргиз',           anchor: 'irgiz',        rank: 2 },
   { id: 'aitekebi',    label: 'Айтеке би',       anchor: 'aitekebi',     rank: 2 },
-  { id: 'taskala',     label: 'Тасқала',         anchor: 'taskala',      rank: 2 },
+  { id: 'taskala',     label: 'Таскала',         anchor: 'taskala',      rank: 2 },
   { id: 'beyneu',      label: 'Бейнеу',          anchor: 'beyneu',       rank: 1 },
   { id: 'astana',      label: 'Астана',          anchor: 'astana',       rank: 1 },
   { id: 'shymkent',    label: 'Шымкент',         anchor: 'shymkent',     rank: 1 },
@@ -113,7 +113,7 @@ export const PLACES: Place[] = [
   /* Западный Казахстан */
   { id: 'uralsk',  label: 'Уральск',              lat: 51.2333, lon: 51.3667, region: 'ZKO', hub: 'uralsk',  precision: 'exact' },
   { id: 'kardon',  label: 'с. Кардон · ст. Кардон', lat: 51.1800, lon: 51.5000, region: 'ZKO', hub: 'uralsk', precision: 'approx' },
-  { id: 'taskala', label: 'Тасқалинский район',    lat: 51.1000, lon: 50.3000, region: 'ZKO', hub: 'taskala', precision: 'district' },
+  { id: 'taskala', label: 'Таскалинский район',    lat: 51.1000, lon: 50.3000, region: 'ZKO', hub: 'taskala', precision: 'district' },
 
   /* Прикаспий */
   { id: 'atyrau', label: 'Атырау',                        lat: 47.0945, lon: 51.9238, region: 'ATY', hub: 'atyrau', precision: 'exact' },

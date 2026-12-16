@@ -36,15 +36,19 @@ async function sendTelegram(text: string): Promise<boolean> {
   }
 }
 
-/** Returns true only when Telegram accepted the whole lead. */
+/**
+ * Returns true only when Telegram accepted the whole lead. `stored` false means
+ * the message is its only copy, and the reader is told so.
+ */
 export async function notifyNewLead(lead: {
   name: string;
   email: string;
   phone?: string | null;
   message: string;
-}): Promise<boolean> {
+}, stored = true): Promise<boolean> {
   const text = [
     'Новая заявка с сайта westarlangroup.kz',
+    stored ? null : '⚠️ В админку она не записалась: сбой базы. Сохраните это сообщение.',
     '',
     `👤 ${lead.name}`,
     `✉️ ${lead.email}`,

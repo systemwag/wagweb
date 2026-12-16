@@ -80,7 +80,7 @@ export default function ContactForm() {
           phone: valueOf(data, 'phone'),
           // Тип работ уходит в начале сообщения — без изменения схемы API/БД.
           message: workType ? `[${workType}] ${message}` : message,
-          website: valueOf(data, 'website'),
+          comment_2: valueOf(data, 'comment_2'),
         }),
       });
       const json = await res.json().catch(() => null);
@@ -195,8 +195,19 @@ export default function ContactForm() {
 
       {/* Honeypot: invisible to humans, bots tend to fill it. */}
       <div className={styles.honeypot} aria-hidden="true">
-        <label htmlFor="website">Не заполняйте это поле</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        {/* Имя, которое не узнают менеджеры паролей: «website» они заполняли сами,
+            и заявка живого человека пропадала */}
+        <label htmlFor="comment_2">Не заполняйте это поле</label>
+        <input
+          id="comment_2"
+          name="comment_2"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          data-1p-ignore=""
+          data-lpignore="true"
+          data-bwignore=""
+        />
       </div>
 
       {/* Обе области стоят в разметке заранее: иначе скринридер не прочтёт появившийся текст */}

@@ -46,9 +46,23 @@ describe('admin session token', () => {
 
   it('fails closed without a configured secret', async () => {
     delete process.env.SESSION_SECRET;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     delete process.env.ADMIN_PASSWORD;
     expect(await createSessionToken()).toBeNull();
     expect(await verifySessionToken('123.abc')).toBe(false);
+  });
+
+  it('never signs with the password alone', async () => {
+    delete process.env.SESSION_SECRET;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.ADMIN_PASSWORD = 'password';
+    expect(await createSessionToken()).toBeNull();
+
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-key';
+    const token = await createSessionToken();
+    expect(await verifySessionToken(token)).toBe(true);
+    process.env.ADMIN_PASSWORD = 'changed';
+    expect(await verifySessionToken(token)).toBe(false);
   });
 
   it('rejects the legacy static cookie value', async () => {

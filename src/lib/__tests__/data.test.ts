@@ -104,9 +104,18 @@ describe('with the database down', () => {
     await expect(getDesignProjectById(100500)).rejects.toBe(OUTAGE.error);
   });
 
-  it('fails a production build, unless ALLOW_SEED=1', async () => {
+  it('counts an empty registry as a failure, but not an empty list of letters', async () => {
+    const { getProjects, getTestimonials } = await loadData();
+    await getProjects();
+    response = { data: [], error: null };
+    expect(await getProjects()).toEqual(ROWS);
+    expect(notifyServerError).toHaveBeenCalledWith('база: projects', expect.any(Error));
+    expect(await getTestimonials()).toEqual([]);
+  });
+
+  it('never shows the seed on the live site or in its build, unless ALLOW_SEED=1', async () => {
     response = OUTAGE;
-    vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+    vi.stubEnv('NODE_ENV', 'production');
     const { getProjects } = await loadData();
     await expect(getProjects()).rejects.toBe(OUTAGE.error);
     vi.stubEnv('ALLOW_SEED', '1');
@@ -117,7 +126,7 @@ describe('with the database down', () => {
 describe('without Supabase', () => {
   it('serves the seed, a build included', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
-    vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+    vi.stubEnv('NODE_ENV', 'production');
     const { getProjects, getProjectBySlug, getServices } = await loadData();
     const rows = await getProjects();
     expect(rows.length).toBeGreaterThan(0);

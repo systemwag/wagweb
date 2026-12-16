@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { urlToPath } from './form-utils';
+import { fitForUpload } from './shrink-photo';
 import styles from './ProjectForm.module.css';
 
 /**
@@ -45,16 +46,16 @@ export default function ImageUploader({
 
     const newUrls: string[] = [];
     for (const file of fileArr) {
-      const fd = new FormData();
-      fd.append('file', file);
-      if (projectId) fd.append('projectId', String(projectId));
       try {
+        const fd = new FormData();
+        fd.append('file', await fitForUpload(file));
+        if (projectId) fd.append('projectId', String(projectId));
         const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error);
+        const json = await res.json().catch(() => null);
+        if (!json?.ok) throw new Error(json?.error ?? `сервер не принял файл (${res.status})`);
         newUrls.push(json.url);
       } catch (err) {
-        onError?.(`Ошибка загрузки ${file.name}: ${err}`);
+        onError?.(`${file.name} не загружен: ${err instanceof Error ? err.message : err}`);
       }
     }
 
@@ -132,7 +133,7 @@ export default function ImageUploader({
           ) : (
             <span>Перетащите фото сюда или нажмите для выбора</span>
           )}
-          <span className={styles.dropZoneHint}>JPEG, PNG, WebP, AVIF. Макс. 10 МБ</span>
+          <span className={styles.dropZoneHint}>JPEG, PNG, WebP, AVIF. Большие фото уменьшаются сами</span>
         </div>
       </div>
 

@@ -2,9 +2,12 @@ import { createClient } from '@supabase/supabase-js';
 
 /** A hanging database must fail like a broken one, not hold the page until the platform kills it. */
 const REQUEST_TIMEOUT = 10_000;
+/** A photo is megabytes sent to another continent, not a short query. */
+const UPLOAD_TIMEOUT = 60_000;
 
 const fetchWithTimeout: typeof fetch = (input, init) => {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT);
+  const url = input instanceof Request ? input.url : String(input);
+  const timeout = AbortSignal.timeout(url.includes('/storage/v1/') ? UPLOAD_TIMEOUT : REQUEST_TIMEOUT);
   return fetch(input, {
     ...init,
     signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
@@ -54,5 +57,6 @@ export function createServiceClient() {
 
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: fetchWithTimeout },
   });
 }

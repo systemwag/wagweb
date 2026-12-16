@@ -3,7 +3,8 @@ import { createServiceClient } from '@/lib/supabase-server';
 import { requireAdmin, errorMessage } from '@/lib/admin-auth';
 
 const BUCKET = 'project-images';
-const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
+// Vercel refuses request bodies over 4.5 MB; the form shrinks larger photos itself.
+const MAX_SIZE = 4 * 1024 * 1024;
 // Map of allowed MIME types → canonical extension. Deriving the extension
 // from the (trusted, server-validated) MIME instead of the client filename
 // avoids extension spoofing.
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
 
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
-        { ok: false, error: 'Файл слишком большой (макс. 10 МБ)' },
+        { ok: false, error: 'Файл слишком большой (макс. 4 МБ)' },
         { status: 400 },
       );
     }
@@ -84,8 +85,9 @@ export async function POST(req: Request) {
       });
 
     if (uploadError) {
+      console.error('[upload] storage refused the file:', uploadError.message);
       return NextResponse.json(
-        { ok: false, error: `Ошибка загрузки: ${uploadError.message}` },
+        { ok: false, error: 'Хранилище не приняло файл. Попробуйте ещё раз.' },
         { status: 500 },
       );
     }
@@ -117,8 +119,9 @@ export async function DELETE(req: Request) {
     const { error } = await supabase.storage.from(BUCKET).remove([path]);
 
     if (error) {
+      console.error('[upload] storage did not delete the file:', error.message);
       return NextResponse.json(
-        { ok: false, error: `Ошибка удаления: ${error.message}` },
+        { ok: false, error: 'Файл не удалился. Попробуйте ещё раз.' },
         { status: 500 },
       );
     }

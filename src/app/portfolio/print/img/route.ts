@@ -330,7 +330,8 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const src = params.get('src') ?? '';
   const tone = params.get('tone') ?? '';
-  if (!TONES.has(tone) || !ALLOWED_PREFIXES.some((p) => src.startsWith(p))) {
+  // Extra parameters would make a new CDN entry, i.e. another second of work.
+  if (params.size !== 2 || !TONES.has(tone) || !ALLOWED_PREFIXES.some((p) => src.startsWith(p))) {
     return new Response('bad request', { status: 400 });
   }
   // After resolving `..`, the file must still sit inside an allowed folder.
@@ -352,6 +353,6 @@ export async function GET(request: NextRequest) {
     return new Response('not found', { status: 404 });
   }
   return new Response(new Uint8Array(body), {
-    headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' },
+    headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600, s-maxage=2592000' },
   });
 }
