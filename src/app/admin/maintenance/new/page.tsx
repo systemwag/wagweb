@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { requireAdminPage } from '@/lib/admin-auth';
 import MaintenanceForm from '@/components/Admin/MaintenanceForm';
 import styles from '@/components/Admin/admin.module.css';
 
 export const metadata = { title: 'Новый проект | WAG Admin' };
 
-export default function NewMaintenancePage() {
+export default async function NewMaintenancePage() {
+  await requireAdminPage();
   return (
     <>
       <div className={styles.pageHeader}>

@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef } from 'react';
 import Image from 'next/image';
-import ScanLightbox from '@/components/ui/ScanLightbox';
+import { useLightbox } from '@/components/Overlay/Lightbox';
 import { ACCREDITATIONS_VALID_UNTIL } from '@/lib/company-facts';
 import styles from './licenses.module.css';
 
@@ -31,7 +31,8 @@ const accreditations = [
     number: 'KZ29VWC00283701',
     scope:
       'Управление проектами в области архитектуры, градостроительства и строительства',
-    level: 'Внесено в реестр услугодателя',
+    /* Уровня в этом свидетельстве нет: «АККРЕДИТОВАН и внесен в реестр услугодателя». */
+    level: null,
     holder: 'ТОО «West Arlan Group»',
     authority: 'ГАСК Актюбинской области',
     file: '/licenses/accr-project-mgmt.jpg',
@@ -48,34 +49,38 @@ const accreditations = [
 ];
 
 export default function AccreditationCards() {
-  const [open, setOpen] = useState<string | null>(null);
+  const scans = useRef<(HTMLDivElement | null)[]>([]);
+  const lightbox = useLightbox(
+    accreditations.map((a) => ({ src: a.file, alt: `Свидетельство об аккредитации № ${a.number}`, document: true })),
+    (i) => scans.current[i],
+  );
 
   return (
     <>
       <div className={styles.accrGrid}>
-        {accreditations.map((a) => (
+        {accreditations.map((a, i) => (
           <button
             key={a.number}
             type="button"
             className={`glass-card ${styles.accrCard}`}
-            onClick={() => setOpen(a.file)}
+            onClick={() => lightbox.open(i)}
             aria-label={`Открыть свидетельство об аккредитации № ${a.number}`}
           >
-            <div className={styles.certImageWrap}>
+            <div ref={(el) => { scans.current[i] = el; }} className={styles.certImageWrap}>
               <Image
                 src={a.file}
                 alt={`Свидетельство об аккредитации № ${a.number}`}
                 width={400}
                 height={540}
-                unoptimized
+                sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 300px"
               />
             </div>
             <span className={styles.accrNumber}>№ {a.number}</span>
             <p className={styles.accrScope}>{a.scope}</p>
             <dl className={styles.licMeta}>
               <div className={styles.licMetaRow}>
-                <dt>Уровень</dt>
-                <dd>{a.level}</dd>
+                <dt>{a.level ? 'Уровень' : 'Реестр'}</dt>
+                <dd>{a.level ?? 'Внесено в реестр услугодателя'}</dd>
               </div>
               <div className={styles.licMetaRow}>
                 <dt>Держатель</dt>
@@ -90,15 +95,7 @@ export default function AccreditationCards() {
         ))}
       </div>
 
-      {open && (
-        <ScanLightbox
-          src={open}
-          alt={`Свидетельство об аккредитации № ${
-            accreditations.find((a) => a.file === open)?.number ?? ''
-          }`}
-          onClose={() => setOpen(null)}
-        />
-      )}
+      {lightbox.node}
     </>
   );
 }

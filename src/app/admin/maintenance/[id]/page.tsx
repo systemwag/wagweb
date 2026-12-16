@@ -1,16 +1,18 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getMaintenanceProjectBySlug, getMaintenanceProjects } from '@/lib/data';
+import { requireAdminPage } from '@/lib/admin-auth';
+import { getAdminMaintenance } from '@/lib/admin-data';
 import MaintenanceForm from '@/components/Admin/MaintenanceForm';
 import styles from '@/components/Admin/admin.module.css';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EditMaintenancePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
 
-  const all = await getMaintenanceProjects();
-  const project = all.find(p => String(p.id) === id) ?? await getMaintenanceProjectBySlug(id);
+  const all = await getAdminMaintenance();
+  const project = all.find(p => String(p.id) === id || p.slug === id);
 
   if (!project) notFound();
 

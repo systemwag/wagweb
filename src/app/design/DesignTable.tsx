@@ -1,29 +1,16 @@
 'use client';
 
-import { useState, useMemo, Fragment } from 'react';
+import { useState, useMemo, useRef, ViewTransition } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import CardLink from '@/components/Overlay/CardLink';
+import { useUrlFilter } from '@/components/Overlay/useUrlFilter';
+import { plural } from '@/lib/plural';
 import type { DesignProject, DesignCategory } from '@/lib/types';
+import { CATEGORY_LABEL } from './design-view';
 import styles from './design.module.css';
 
-const CATEGORY_LABEL: Record<DesignCategory, string> = {
-  'full-cycle':    'Полный цикл',
-  'design':        'Рабочий проект',
-  'documentation': 'Документация',
-  'feasibility':   'Тех. возможность',
-};
-
 const ALL_CATS: DesignCategory[] = ['full-cycle', 'design', 'documentation', 'feasibility'];
-
-/* 1 работа · 2–4 работы · 5+ работ, с оговоркой на 11–14. */
-function pluralWorks(n: number) {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 14) return 'работ';
-  const mod10 = n % 10;
-  if (mod10 === 1) return 'работа';
-  if (mod10 >= 2 && mod10 <= 4) return 'работы';
-  return 'работ';
-}
 
 const TABS = [
   { key: 'all',           label: 'Все работы' },
@@ -47,10 +34,29 @@ function SortIndicator({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortK
   );
 }
 
+function SortHead({ col, label, sortKey, sortDir, onSort }: {
+  col: SortKey; label: string; sortKey: SortKey; sortDir: SortDir; onSort: (col: SortKey) => void;
+}) {
+  const on = sortKey === col;
+  return (
+    <button
+      type="button"
+      className={`${styles.thButton} ${on ? styles.thActive : ''} ${col === 'category' ? styles.thCat : ''}`}
+      aria-label={`Сортировать: ${label}${on ? (sortDir === 'asc' ? ', по возрастанию' : ', по убыванию') : ''}`}
+      onClick={() => onSort(col)}
+    >
+      {label} <SortIndicator col={col} sortKey={sortKey} sortDir={sortDir} />
+    </button>
+  );
+}
+
 export default function DesignTable({ projects }: { projects: DesignProject[] }) {
-  const [activeTab, setActiveTab] = useState('all');
+  const controls = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const filter = useUrlFilter({ path: '/design', param: 'category', values: ALL_CATS, bar: controls, list: results });
+  const activeTab = filter.value ?? 'all';
+  const setActiveTab = (tab: string) => filter.pick(tab === 'all' ? null : tab);
   const [search, setSearch]       = useState('');
-  const [expanded, setExpanded]   = useState<Set<number>>(new Set());
   const [sortKey, setSortKey]     = useState<SortKey>('number');
   const [sortDir, setSortDir]     = useState<SortDir>('asc');
 
@@ -81,18 +87,12 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
     });
   }, [projects, activeTab, search, sortKey, sortDir]);
 
-  const toggleExpand = (id: number) => {
-    setExpanded(prev => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  };
-
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
     else { setSortKey(key); setSortDir('asc'); }
   };
+
+  const sort = { sortKey, sortDir, onSort: handleSort };
 
   const resetFilters = () => { setSearch(''); setActiveTab('all'); };
   const isFiltered = !!(search || activeTab !== 'all');
@@ -107,6 +107,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
 
   return (
     <div className={styles.tableBlock}>
+      {filter.watcher}
 
       {/* ── Category stats ─────────────────────────────── */}
       <div className={styles.statsStrip}>
@@ -114,6 +115,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
           <button
             key={cat}
             className={`${styles.statCard} ${styles[`statCard_${cat}`]} ${activeTab === cat ? styles.statCardActive : ''}`}
+            aria-pressed={activeTab === cat}
             onClick={() => setActiveTab(activeTab === cat ? 'all' : cat)}
           >
             <div className={styles.statHeader}>
@@ -132,12 +134,13 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
       </div>
 
       {/* ── Controls ────────────────────────────────────── */}
-      <div className={styles.controls}>
+      <div ref={controls} className={styles.controls}>
         <div className={styles.tabs}>
           {TABS.map(t => (
             <button
               key={t.key}
               className={`${styles.tab} ${activeTab === t.key ? styles.tabActive : ''}`}
+              aria-pressed={activeTab === t.key}
               onClick={() => setActiveTab(t.key)}
             >
               {t.label}
@@ -155,6 +158,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
           </svg>
           <input
             className={styles.search}
+            aria-label="Поиск по реестру"
             placeholder="Заказчик или вид работ..."
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -165,26 +169,32 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
         </div>
       </div>
 
+      <div ref={results} className={styles.results}>
       {/* ── Карточки работ с чертежами ──────────────────── */}
       {withDrawings.length > 0 && (
         <div className={styles.showcase}>
           <div className={styles.showcaseHead}>
             <h2 className={styles.showcaseTitle}>С чертежами</h2>
             <span className={styles.showcaseCount}>
-              {withDrawings.length} {pluralWorks(withDrawings.length)}
+              {withDrawings.length} {plural(withDrawings.length, 'работа', 'работы', 'работ')}
             </span>
           </div>
           <div className={styles.showcaseGrid}>
-            {withDrawings.map((p, index) => (
-              /* Без data-tilt — см. /projects: наклон мешает попадать по карточке. */
-              <Link
+            {withDrawings.map((p) => (
+              <ViewTransition
                 key={p.id}
+                enter={{ filter: 'card-in', default: 'none' }}
+                exit={{ filter: 'card-out', default: 'none' }}
+                update={{ filter: 'card-move', default: 'none' }}
+                default="none"
+              >
+              <div>
+              <CardLink
                 href={`/design/${p.id}`}
                 className={`${styles.dCard} ${styles[`dCard_${p.category}`]}`}
-                style={{ animationDelay: `${index * 0.05}s` } as React.CSSProperties}
               >
                 {/* Лист вписывается целиком: планы и профили кадрировать нельзя. */}
-                <div className={styles.dCardImage}>
+                <div className={styles.dCardImage} data-card-photo="">
                   <Image
                     src={p.images[0]}
                     alt={`${p.client} — чертёж проекта`}
@@ -201,7 +211,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
                         <rect x="2" y="2.5" width="12" height="11" rx="1.2" stroke="currentColor" strokeWidth="1.2"/>
                         <path d="M2 6h12M6 6v7.5" stroke="currentColor" strokeWidth="1.2"/>
                       </svg>
-                      {p.images.length} листов
+                      {p.images.length} {plural(p.images.length, 'лист', 'листа', 'листов')}
                     </span>
                   )}
                 </div>
@@ -214,7 +224,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
                     {p.year && <span className={styles.dCardYear}>{p.year}</span>}
                   </div>
 
-                  <h3 className={styles.dCardTitle}>{p.client}</h3>
+                  <h3 className={styles.dCardTitle} data-card-title="">{p.client}</h3>
                   {p.description && <p className={styles.dCardDesc}>{p.description}</p>}
 
                   {p.location && (
@@ -234,7 +244,9 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
                     </svg>
                   </span>
                 </div>
-              </Link>
+              </CardLink>
+              </div>
+              </ViewTransition>
             ))}
           </div>
         </div>
@@ -248,6 +260,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
           <button className={styles.emptyReset} onClick={resetFilters}>Сбросить фильтры</button>
         </div>
       ) : rest.length === 0 ? null : (
+        <ViewTransition update={{ filter: 'table-swap', default: 'none' }} default="none">
         <div className={styles.tableWrap}>
           {withDrawings.length > 0 && (
             <div className={styles.showcaseHead}>
@@ -255,105 +268,64 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
               <span className={styles.restCount}>{rest.length}</span>
             </div>
           )}
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th
-                  className={`${styles.th} ${styles.thNum} ${styles.thSortable} ${sortKey === 'number' ? styles.thActive : ''}`}
-                  onClick={() => handleSort('number')}
-                >
-                  № <SortIndicator col="number" sortKey={sortKey} sortDir={sortDir} />
-                </th>
-                <th
-                  className={`${styles.th} ${styles.thSortable} ${sortKey === 'client' ? styles.thActive : ''}`}
-                  onClick={() => handleSort('client')}
-                >
-                  Заказчик <SortIndicator col="client" sortKey={sortKey} sortDir={sortDir} />
-                </th>
-                <th
-                  className={`${styles.th} ${styles.thCat} ${styles.thSortable} ${sortKey === 'category' ? styles.thActive : ''}`}
-                  onClick={() => handleSort('category')}
-                >
-                  Категория <SortIndicator col="category" sortKey={sortKey} sortDir={sortDir} />
-                </th>
-                <th className={`${styles.th} ${styles.thWorks}`}>Состав работ</th>
-                <th className={`${styles.th} ${styles.thChevron}`}></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rest.map(p => {
-                const isOpen = expanded.has(p.id);
-                return (
-                  <Fragment key={p.id}>
-                    <tr
-                      className={`${styles.row} ${styles[`row_${p.category}`]} ${isOpen ? styles.rowOpen : ''}`}
-                      onClick={() => toggleExpand(p.id)}
-                    >
-                      <td className={styles.tdNum}>
-                        <span className={`${styles.numBadge} ${styles[`numBadge_${p.category}`]}`}>
-                          {String(p.number ?? '—').padStart(2, '0')}
-                        </span>
-                      </td>
-                      <td className={styles.tdClient}>
-                        <span className={styles.clientName}>{p.client}</span>
-                        {p.year && <span className={styles.yearPill}>{p.year}</span>}
-                      </td>
-                      <td className={styles.tdCat}>
-                        <span className={`${styles.badge} ${styles[`badge_${p.category}`]}`}>
-                          <span className={`${styles.badgeDot} ${styles[`badgeDot_${p.category}`]}`} />
-                          {CATEGORY_LABEL[p.category]}
-                        </span>
-                      </td>
-                      <td className={styles.tdWorks}>
-                        <span className={styles.workPrimary}>{p.works[0]}</span>
-                        {p.works.length > 1 && !isOpen && (
-                          <span className={`${styles.moreTag} ${styles[`moreTag_${p.category}`]}`}>
-                            +{p.works.length - 1}
-                          </span>
-                        )}
-                      </td>
-                      <td className={styles.tdChevron}>
-                        <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}>
-                          <svg viewBox="0 0 10 6" fill="none" width="10" height="6">
-                            <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                          </svg>
-                        </span>
-                      </td>
-                    </tr>
+          <div className={styles.tableHead}>
+            <SortHead col="number" label="№" {...sort} />
+            <SortHead col="client" label="Заказчик" {...sort} />
+            <SortHead col="category" label="Категория" {...sort} />
+            <span className={styles.thWorks}>Состав работ</span>
+          </div>
 
-                    {isOpen && (
-                      <tr className={styles.expandRow}>
-                        <td colSpan={5} className={`${styles.expandCell} ${styles[`expandCell_${p.category}`]}`}>
-                          <div className={styles.expandContent}>
-                            <div className={styles.worksList}>
-                              {p.works.map((w, i) => (
-                                <div key={i} className={styles.worksItem}>
-                                  <span className={`${styles.worksIndex} ${styles[`worksIndex_${p.category}`]}`}>
-                                    {String(i + 1).padStart(2, '0')}
-                                  </span>
-                                  <span className={styles.worksText}>{w}</span>
-                                </div>
-                              ))}
-                            </div>
-                            <Link
-                              href={`/design/${p.id}`}
-                              className={`${styles.cardLink} ${styles[`cardLink_${p.category}`]}`}
-                              onClick={e => e.stopPropagation()}
-                            >
-                              Открыть карточку
-                              <svg viewBox="0 0 16 16" fill="none" width="12" height="12">
-                                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                              </svg>
-                            </Link>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
+          {/* Строка реестра — <details>: состав работ есть в странице сразу, поэтому
+              он печатается, находится поиском и раскрывается без скриптов. */}
+          {rest.map((p) => (
+            <details key={p.id} className={`${styles.record} ${styles[`record_${p.category}`]}`}>
+              <summary className={styles.row}>
+                <span className={styles.numBadge}>{String(p.number ?? '—').padStart(2, '0')}</span>
+                <span>
+                  <span className={styles.clientName}>{p.client}</span>
+                  {p.year && <span className={styles.yearPill}>{p.year}</span>}
+                </span>
+                <span className={styles.tdCat}>
+                  <span className={`${styles.badge} ${styles[`badge_${p.category}`]}`}>
+                    <span className={`${styles.badgeDot} ${styles[`badgeDot_${p.category}`]}`} />
+                    {CATEGORY_LABEL[p.category]}
+                  </span>
+                </span>
+                <span className={styles.tdWorks}>
+                  {p.works[0]}
+                  {p.works.length > 1 && (
+                    <span className={`${styles.moreTag} ${styles[`moreTag_${p.category}`]}`}>+{p.works.length - 1}</span>
+                  )}
+                </span>
+                <span className={styles.chevron} aria-hidden="true">
+                  <svg viewBox="0 0 10 6" fill="none" width="10" height="6">
+                    <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </span>
+              </summary>
+
+              <div className={styles.expandContent}>
+                <ol className={styles.worksList}>
+                  {p.works.map((w, i) => (
+                    <li key={i} className={styles.worksItem}>
+                      <span className={styles.worksIndex} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                      <span className={styles.worksText}>{w}</span>
+                    </li>
+                  ))}
+                </ol>
+                <Link
+                  href={`/design/${p.id}`}
+                  className={`${styles.cardLink} ${styles[`cardLink_${p.category}`]}`}
+                  scroll={false}
+                >
+                  Открыть карточку
+                  <svg viewBox="0 0 16 16" fill="none" width="12" height="12" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Link>
+              </div>
+            </details>
+          ))}
 
           <div className={styles.tableFooter}>
             {isFiltered ? (
@@ -367,7 +339,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
               </span>
             ) : (
               <span>
-                {projects.length} проектных записей в реестре
+                {projects.length} {plural(projects.length, 'проектная запись', 'проектные записи', 'проектных записей')} в реестре
                 {withDrawings.length > 0 && (
                   <>, {withDrawings.length} из них с чертежами</>
                 )}
@@ -375,7 +347,9 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
             )}
           </div>
         </div>
+        </ViewTransition>
       )}
+      </div>
     </div>
   );
 }

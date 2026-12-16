@@ -1,0 +1,92 @@
+/* Фото во весь экран (Lightbox). Выше шапки (1000) и окна карточки (1500) */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 24px 16px;
+  background: rgba(2, 3, 8, 0.95);
+}
+
+.layer:focus { outline: none; }
+
+/* Рамка точно по снимку: из неё фото и летит, без пустых полей */
+.box {
+  --w: calc(100vw - 48px);
+  --h: calc(100dvh - 148px);
+  position: relative;
+  width: min(var(--w), calc(var(--h) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: center / cover no-repeat;
+}
+
+.box[data-document] { background-color: #f4f1ea; }
+
+.img { object-fit: contain; }
+
+.bar {
+  width: 100%;
+  max-width: 1200px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.caption { flex: 1; min-width: 0; }
+
+.original {
+  padding: 12px 0;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.original:hover { color: var(--gold-light); }
+
+.steps { display: flex; align-items: center; }
+
+.steps button,
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  transition: color var(--t-base), background-color var(--t-base);
+}
+
+.steps button:hover,
+.close:hover { color: var(--gold); background: var(--gold-dim); }
+
+.count {
+  min-width: 56px;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 767px) {
+  .layer { padding: 64px 12px max(12px, env(safe-area-inset-bottom)); }
+  .box { --w: calc(100vw - 24px); --h: calc(100dvh - 210px); }
+  .bar { flex-wrap: wrap; justify-content: space-between; }
+  .caption { flex-basis: 100%; }
+}

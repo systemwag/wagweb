@@ -1,0 +1,35 @@
+.main {
+  padding-top: var(--header-height);
+  min-height: 80vh;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 28px 0 40px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.crumbs a {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: color var(--t-base);
+}
+
+.crumbs a:hover { color: var(--gold); }
+
+.here {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.back { padding: 64px 0 96px; }
+
+@media (max-width: 768px) {
+  .crumbs { padding: 20px 0 28px; }
+  .back { padding: 40px 0 64px; }
+}

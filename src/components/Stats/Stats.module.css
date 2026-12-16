@@ -1,8 +1,8 @@
 .section {
-  padding: var(--space-3xl) 0;
+  padding: 72px 0 40px;
   position: relative;
   z-index: 10;
-  overflow: hidden;
+  overflow: clip;
   background: var(--bg-primary);
 }
 
@@ -34,13 +34,12 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-2xl);
-  padding: var(--space-xl) 0 var(--space-2xl);
+  gap: var(--space-xl);
+  padding-bottom: 56px;
 }
 
 .cell {
   text-align: left;
-  animation: fadeInUp 0.7s var(--ease-out) both;
   position: relative;
   padding-left: var(--space-md);
   border-left: 1px solid rgba(255, 255, 255, 0.06);
@@ -55,7 +54,10 @@
 }
 
 .value {
-  font-family: 'Outfit', var(--font-heading);
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
   font-size: clamp(3.2rem, 6.5vw, 5.6rem);
   font-weight: 800;
   line-height: 0.95;
@@ -67,7 +69,7 @@
 }
 
 .suffix {
-  font-family: 'Outfit', var(--font-heading);
+  font-family: var(--font-display);
   font-size: clamp(1.8rem, 3.6vw, 3rem);
   font-weight: 700;
   line-height: 1;
@@ -76,6 +78,46 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* ── Счёт ────────────────────────────
+   Накладка ::before считает от 0 до --target и исчезает, под ней стоит
+   настоящее число. Запускается прокруткой один раз; где триггеров нет
+   (Safari, Firefox), число просто стоит — промежуточных значений не бывает. */
+@property --stat-count {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+
+.value::before {
+  content: counter(stat) / '';
+  counter-reset: stat var(--stat-count);
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (timeline-trigger: --t view()) {
+    .value {
+      timeline-trigger: --stat view() cover 24px cover 100%;
+      trigger-scope: --stat;
+    }
+    .value::before { animation: statCount 900ms var(--ease-out) backwards; }
+    .number        { animation: statHide 900ms linear backwards; }
+    .value::before,
+    .number        { animation-trigger: --stat play-once; }
+  }
+}
+
+@keyframes statCount {
+  from { --stat-count: 0; visibility: visible; }
+  to   { --stat-count: var(--target); visibility: visible; }
+}
+
+@keyframes statHide {
+  from, to { opacity: 0; } /* не visibility: число остаётся для скринридера */
 }
 
 /* ── Labels ──────────────────────────── */
@@ -103,9 +145,8 @@
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding-top: var(--space-2xl);
+  padding-top: var(--space-xl);
   border-top: 1px solid rgba(255, 255, 255, 0.06);
-  animation: fadeInUp 0.8s var(--ease-out) 0.6s both;
 }
 
 .regaliaWrap {
@@ -144,9 +185,12 @@
 }
 
 @media (max-width: 600px) {
+  .section { padding: 48px 0 24px; }
+  .label { letter-spacing: 0.06em; }
+
   .grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-md);
   }
 
   .cell {

@@ -1,0 +1,76 @@
+.frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: var(--photo-position, center);
+}
+
+@media (max-width: 640px) {
+  .photo picture img { object-position: center; }
+}
+
+/* Затемнение поверх снимка: края уходят в фон страницы, текст читается */
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom,
+    #04060C 0%, #04060C 5%,
+    rgba(4, 6, 12, 0.6) 35%, rgba(4, 6, 12, 0.6) 65%,
+    #04060C 95%, #04060C 100%);
+}
+
+/* Под секцией с текстом на всю ширину — плотнее */
+.section::after {
+  background: linear-gradient(to bottom,
+    #04060C 0%, #04060C 5%,
+    rgba(4, 6, 12, 0.76) 30%, rgba(4, 6, 12, 0.76) 70%,
+    #04060C 95%, #04060C 100%);
+}
+
+/* На первом экране — ещё и подложка слева, под заголовком */
+.hero::after {
+  background:
+    linear-gradient(to bottom,
+      #04060C 0%, #04060C 5%,
+      rgba(4, 6, 12, 0.6) 35%, rgba(4, 6, 12, 0.6) 65%,
+      #04060C 95%, #04060C 100%),
+    linear-gradient(90deg,
+      rgba(4, 6, 12, 0.9) 0%, rgba(4, 6, 12, 0.6) 38%,
+      rgba(4, 6, 12, 0.15) 68%, transparent 85%);
+}
+
+/* Запас по высоте под параллакс */
+.section .photo { inset: -12% 0; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Один медленный наезд-«посадка» при входе, дальше кадр стоит */
+  .hero .photo { animation: settle var(--dur-draw) var(--ease-out) both; }
+
+  @supports (animation-timeline: view()) {
+    .section .photo {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes settle {
+  from { transform: scale(1.05); }
+}
+
+@keyframes drift {
+  from { transform: translateY(-9%); }
+  to   { transform: translateY(9%); }
+}

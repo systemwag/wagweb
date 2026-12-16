@@ -1,0 +1,9 @@
+/* Слои телефона (меню, список объектов карты) гаснут своей картинкой поверх
+   всего остального, в том числе поверх смены страницы.
+   Не CSS-модуль: имена переходов общие для всего документа. */
+::view-transition-group(.layer-out) { z-index: 150; }
+::view-transition-old(.layer-out) {
+  animation: var(--dur-ui) ease-out both layer-out;
+  mix-blend-mode: normal;
+}
+@keyframes layer-out { to { opacity: 0; } }

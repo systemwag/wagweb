@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import styles from './Footer.module.css';
 import { WAG_LOGO_PATH } from '@/lib/wag-logo';
+import { EMAIL, PHONE_HREF } from '@/lib/company-facts';
+import Fold from '@/components/ui/Fold';
 
 const navColumns = [
   {
@@ -48,13 +50,13 @@ export default function Footer() {
                 <path d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5z" stroke="currentColor" strokeWidth="1.2"/>
                 <path d="M3 8l7 5 7-5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
               </svg>
-              <a href="mailto:west_arlan-group@mail.ru">west_arlan-group@mail.ru</a>
+              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             </div>
             <div className={styles.contactItem}>
               <svg viewBox="0 0 20 20" fill="none" width="18" height="18">
                 <path d="M4 4h3l1.5 4-2 1.5C7.5 12 9 13.5 11.5 14.5L13 12.5l4 1.5v3C10 18.5 2 11.5 4 4z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
               </svg>
-              <a href="tel:+77132538288">8(7132) 538-288</a>
+              <a href={PHONE_HREF}>8(7132) 538-288</a>
             </div>
             <div className={styles.contactItem}>
               <svg viewBox="0 0 20 20" fill="none" width="18" height="18">
@@ -106,8 +108,7 @@ export default function Footer() {
 
             {/* Nav columns */}
             {navColumns.map((col) => (
-              <div key={col.title} className={styles.navCol}>
-                <h4 className={styles.colTitle}>{col.title}</h4>
+              <Fold key={col.title} className={styles.navCol} summaryClassName={styles.colTitle} title={<h2>{col.title}</h2>}>
                 <ul className={styles.colList}>
                   {col.links.map((link) => {
                     // Внутренние маршруты → <Link> (client-nav + prefetch);
@@ -124,7 +125,7 @@ export default function Footer() {
                     );
                   })}
                 </ul>
-              </div>
+              </Fold>
             ))}
 
           </div>

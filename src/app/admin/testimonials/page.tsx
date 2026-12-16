@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-auth';
 import { createServiceClient } from '@/lib/supabase-server';
 import { isSupabaseConfigured } from '@/lib/data';
 import type { Testimonial } from '@/lib/types';
@@ -31,6 +32,7 @@ async function getTestimonialRows(): Promise<{ rows: Testimonial[]; error: strin
 }
 
 export default async function AdminTestimonialsPage() {
+  await requireAdminPage();
   const { rows, error } = await getTestimonialRows();
   const published = rows.filter((t) => t.published).length;
 

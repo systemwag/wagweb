@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-auth';
 import { createServiceClient } from '@/lib/supabase-server';
 import { isSupabaseConfigured } from '@/lib/data';
 import type { Partner } from '@/lib/types';
@@ -31,6 +32,7 @@ async function getPartnerRows(): Promise<{ rows: Partner[]; error: string | null
 }
 
 export default async function AdminPartnersPage() {
+  await requireAdminPage();
   const { rows, error } = await getPartnerRows();
   const published = rows.filter((p) => p.published).length;
 

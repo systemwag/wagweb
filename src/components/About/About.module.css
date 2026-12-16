@@ -1,46 +1,8 @@
 .section {
   padding: var(--space-3xl) 0;
   position: relative;
-  overflow: hidden;
-}
-
-.section::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(to top,
-      #04060C 0%,
-      #04060C 5%,
-      rgba(4,6,12,0.6) 35%,
-      rgba(4,6,12,0.6) 65%,
-      #04060C 95%,
-      #04060C 100%),
-    url('/images/7.webp');
-  background-size: cover;
-  background-position: center;
-  width: 120%;
-  left: -10%;
-  animation: bgPan calc(var(--cycle) * 6) ease-in-out infinite calc(var(--cycle) * -1.5);
-}
-
-@keyframes bgPan {
-  0%   { transform: translateX(0); }
-  50%  { transform: translateX(-8%); }
-  100% { transform: translateX(0); }
-}
-
-@supports (animation-timeline: view()) {
-  .section::after {
-    animation: bgParallaxAbout linear;
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
-  }
-  @keyframes bgParallaxAbout {
-    from { transform: translate(0, -10%); }
-    to   { transform: translate(-3%, 10%); }
-  }
+  isolation: isolate;
+  overflow: clip;
 }
 
 /* ── 2-col grid: header | manifesto, both vertically centered ── */
@@ -58,8 +20,10 @@
   align-items: flex-start;
 }
 
+/* Чуть меньше heading-2: «Строим Казахстан —» должно помещаться в строку */
 .title {
   margin: 0;
+  font-size: clamp(1.85rem, 3.4vw, 3rem);
 }
 
 /* ── Manifesto column ─────────────────────────────────── */
@@ -80,7 +44,7 @@
 
 .manifestoBody {
   font-size: 1rem;
-  color: var(--text-secondary);
+  color: rgba(240, 242, 248, 0.82);
   line-height: 1.75;
   margin: 0;
 }
@@ -100,30 +64,14 @@
   margin-top: var(--space-sm);
   width: fit-content;
   text-decoration: none;
-  transition: color var(--t-base), gap var(--t-base);
+  transition: color var(--t-base);
 }
 
-.aboutLink:hover {
-  color: var(--gold);
-  gap: 14px;
-}
+.aboutLink svg { transition: translate var(--dur-ui) var(--ease-out); }
 
-.aboutLink svg {
-  animation: arrowNudge 2s ease-in-out infinite;
-}
-
-.aboutLink:hover svg {
-  animation-play-state: paused;
-}
-
-@keyframes arrowNudge {
-  /* Rest 70% of the cycle, then 3 quick right-twitches with decay */
-  0%, 70%, 100% { transform: translateX(0); }
-  76% { transform: translateX(5px); }
-  80% { transform: translateX(2px); }
-  84% { transform: translateX(4px); }
-  88% { transform: translateX(1px); }
-  94% { transform: translateX(0); }
+@media (hover: hover) {
+  .aboutLink:hover { color: var(--gold); }
+  .aboutLink:hover svg { translate: 4px 0; }
 }
 
 /* ── Responsive ───────────────────────────────────────── */

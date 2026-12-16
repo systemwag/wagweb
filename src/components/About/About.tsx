@@ -1,20 +1,22 @@
 import Link from 'next/link';
+import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import styles from './About.module.css';
 
 export default function About() {
   return (
     <section className={styles.section} id="about">
+      <PhotoBackdrop src="/images/bg/7-desktop.webp" mobile="/images/bg/7-mobile.webp" variant="section" />
       <div className={`container ${styles.grid}`}>
 
-        <div className={styles.header}>
+        <div className={`reveal ${styles.header}`}>
           <span className="section-label">О компании</span>
-          <h2 className={`heading-2 ${styles.title}`}>
-            Строим Казахстан —<br />
+          <h2 className={`heading-2 title-rule ${styles.title}`}>
+            Строим Казахстан&nbsp;—<br />
             <span className="text-gradient-gold">с опытом и гордостью</span>
           </h2>
         </div>
 
-        <div className={styles.manifesto}>
+        <div className={`reveal-group ${styles.manifesto}`}>
           <p className={styles.manifestoLead}>
             С 2010 года West Arlan Group реализует инфраструктурные проекты
             любой сложности по всему Казахстану. Полный цикл — от инженерных

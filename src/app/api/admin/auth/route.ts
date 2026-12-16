@@ -3,9 +3,27 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { errorMessage } from '@/lib/admin-auth';
 import { COOKIE_NAME, SESSION_MAX_AGE, createSessionToken } from '@/lib/admin-session';
-import { rateLimit, clientIp } from '@/lib/rate-limit';
+import { rateLimit, countHit, hitCount, clientIp } from '@/lib/rate-limit';
+import { notifyLoginAttack } from '@/lib/notify';
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+const WINDOW = 15 * 60 * 1000;
+const ATTEMPTS_PER_IP = 5;
+/** Wrong passwords from all addresses together, after which every login slows down. */
+const SLOWDOWN_AFTER = 30;
+const MAX_DELAY = 8000;
+
+/**
+ * Pause before checking a password while someone is guessing from many
+ * addresses: 1 s past the threshold, doubling every 10 failures, up to 8 s. The
+ * owner with the right password still gets in, which a shared refusal would
+ * prevent.
+ */
+function guessingDelay(failures: number): number {
+  if (failures < SLOWDOWN_AFTER) return 0;
+  return Math.min(1000 * 2 ** Math.floor((failures - SLOWDOWN_AFTER) / 10), MAX_DELAY);
+}
 
 /** Timing-safe password check: compare SHA-256 digests so lengths always match. */
 function passwordMatches(candidate: string, actual: string): boolean {
@@ -24,10 +42,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Brute-force speed bump: 5 attempts per 15 minutes per IP, plus 30 across
-    // all IPs — a forged X-Forwarded-For gets a fresh per-IP bucket each time.
-    const window = 15 * 60 * 1000;
-    if (!rateLimit(`auth:${clientIp(req)}`, 5, window) || !rateLimit('auth:*', 30, window)) {
+    if (!rateLimit(`auth:${clientIp(req)}`, ATTEMPTS_PER_IP, WINDOW)) {
       return NextResponse.json(
         { ok: false, error: 'Слишком много попыток. Попробуйте через 15 минут.' },
         { status: 429 },
@@ -36,7 +51,12 @@ export async function POST(req: Request) {
 
     const { password } = await req.json().catch(() => ({}));
 
+    const delay = guessingDelay(hitCount('auth-failed:*'));
+    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+
     if (typeof password !== 'string' || !passwordMatches(password, ADMIN_PASSWORD)) {
+      const failures = countHit('auth-failed:*', WINDOW);
+      if (failures === SLOWDOWN_AFTER) await notifyLoginAttack(failures);
       return NextResponse.json({ ok: false, error: 'Неверный пароль' }, { status: 401 });
     }
 

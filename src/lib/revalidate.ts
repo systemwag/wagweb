@@ -1,4 +1,5 @@
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { CACHE_TAGS, type CacheTag } from './cache-tags';
 
 /**
  * Pages that render the work registry (projects + maintenance + design):
@@ -13,7 +14,28 @@ import { revalidatePath } from 'next/cache';
 const REGISTRY_PAGES = ['/', '/about', '/services', '/projects', '/maintenance', '/design', '/map-lab'];
 const REGISTRY_DETAIL_ROUTES = ['/projects/[id]', '/maintenance/[slug]', '/design/[id]'];
 
+/**
+ * `expire: 0` — the next read waits for fresh rows, so whoever just saved an
+ * edit sees it at once. (`updateTag` does the same but works only in Server
+ * Actions; these writes go through route handlers.)
+ */
+function expireTags(...tags: CacheTag[]): void {
+  for (const tag of tags) revalidateTag(tag, { expire: 0 });
+}
+
 export function revalidateRegistry(): void {
+  expireTags(CACHE_TAGS.projects, CACHE_TAGS.maintenance, CACHE_TAGS.design);
   for (const path of REGISTRY_PAGES) revalidatePath(path);
   for (const route of REGISTRY_DETAIL_ROUTES) revalidatePath(route, 'page');
+}
+
+export function revalidateTestimonials(): void {
+  expireTags(CACHE_TAGS.testimonials);
+  revalidatePath('/testimonials');
+  revalidatePath('/');
+}
+
+export function revalidatePartners(): void {
+  expireTags(CACHE_TAGS.partners);
+  revalidatePath('/');
 }

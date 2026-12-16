@@ -16,10 +16,10 @@ export default async function Geography() {
   return (
     <section className={styles.section} id="geography">
       <div className="container">
-        <div className={styles.header}>
+        <div className={`reveal-group ${styles.header}`}>
           <div className={styles.headerLeft}>
             <span className="section-label">География работ</span>
-            <h2 className={`heading-2 ${styles.title}`}>
+            <h2 className={`heading-2 title-rule ${styles.title}`}>
               Реализуем проекты{' '}
               <span className="text-gradient-gold">по всему Казахстану</span>{' '}
               и ближнему зарубежью

@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { getDesignProjects } from '@/lib/data';
+import { requireAdminPage } from '@/lib/admin-auth';
+import { getAdminDesign } from '@/lib/admin-data';
 import DesignProjectsTable from '@/components/Admin/DesignProjectsTable';
 import styles from '@/components/Admin/admin.module.css';
 
@@ -7,7 +8,8 @@ export const metadata = { title: 'Проектная деятельность | 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDesignPage() {
-  const projects = await getDesignProjects();
+  await requireAdminPage();
+  const projects = await getAdminDesign();
 
   return (
     <>

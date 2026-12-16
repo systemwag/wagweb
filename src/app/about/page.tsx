@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import Link                from 'next/link';
 import { Construction, TrainTrack, Truck, Ruler } from 'lucide-react';
 import Footer              from '@/components/Footer/Footer';
-import HeroCycler          from '@/components/HeroCycler/HeroCycler';
-import InteractiveCanvasBg from '@/components/Hero/InteractiveCanvasBg';
+import AboutHero           from '@/components/AboutHero/AboutHero';
 import { getProjects, getMaintenanceProjects, getDesignProjects } from '@/lib/data';
 import { yearsOnMarket, BIN, LICENSES } from '@/lib/company-facts';
 import styles              from './about.module.css';
+import teamStyles          from './Team.module.css';
 
 export const metadata: Metadata = {
   title: 'О компании',
@@ -84,15 +84,15 @@ const team = [
 ];
 
 const leadership = [
-  { name: 'Аронов Аян Садиржанович',         role: 'Генеральный директор',                    photo: '/team/aronov.jpg' },
-  { name: 'Ақдәулет Айдос Мейірханұлы',      role: 'Директор по развитию',                    photo: '' },
-  { name: 'Валеев Алексей Сергеевич',        role: 'Директор проектной группы',               photo: '/team/valeev.jpg' },
-  { name: 'Прусс Альберт Русланович',        role: 'Директор по производству',                photo: '/team/pruss.jpg' },
-  { name: 'Штурмилов Валентин Петрович',     role: 'Главный инженер проекта (ГИП)',           photo: '/team/shturmilov.jpg' },
-  { name: 'Аргумбаев Болат Клбергенович',    role: 'Главный технолог по линейным сооружениям', photo: '/team/argumbaev.jpg' },
-  { name: 'Абакумов Владимир',               role: 'Главный инженер СЦБ',                     photo: '/team/abakumov.jpg' },
-  { name: 'Николаева Ольга Юрьевна',         role: 'Руководитель сметного отдела',            photo: '/team/nikolaeva.jpg' },
-  { name: 'Айекешов Айбек Карлович',         role: 'Специалист по БиОТ',                      photo: '/team/ayekeshov.jpg' },
+  { name: 'Аронов Аян Садиржанович',         role: 'Генеральный директор' },
+  { name: 'Ақдәулет Айдос Мейірханұлы',      role: 'Директор по развитию' },
+  { name: 'Валеев Алексей Сергеевич',        role: 'Директор проектной группы' },
+  { name: 'Прусс Альберт Русланович',        role: 'Директор по производству' },
+  { name: 'Штурмилов Валентин Петрович',     role: 'Главный инженер проекта (ГИП)' },
+  { name: 'Аргумбаев Болат Клбергенович',    role: 'Главный технолог по линейным сооружениям' },
+  { name: 'Абакумов Владимир',               role: 'Главный инженер СЦБ' },
+  { name: 'Николаева Ольга Юрьевна',         role: 'Руководитель сметного отдела' },
+  { name: 'Айекешов Айбек Карлович',         role: 'Специалист по БиОТ' },
 ];
 
 export default async function AboutPage() {
@@ -109,11 +109,10 @@ export default async function AboutPage() {
 
       <main className={styles.main}>
 
-        {/* ── Page Hero — cycling animation + magnetic particle backdrop ── */}
-        <section className={styles.hero}>
-          <InteractiveCanvasBg particleCount={100} />
+        {/* ── Page Hero — три слова, прочерченные один раз ── */}
+        <section className={`${styles.hero} blueprint-bg`}>
           <div className={`container ${styles.heroContent}`}>
-            <HeroCycler />
+            <AboutHero />
           </div>
         </section>
 
@@ -121,9 +120,9 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <div className={styles.missionGrid}>
-              <div className={styles.missionText}>
+              <div className={`reveal ${styles.missionText}`}>
                 <span className="section-label">Наша миссия</span>
-                <h2 className="heading-2">
+                <h2 className="heading-2 title-rule">
                   Создавать надёжную инфраструктуру для{' '}
                   <span className="text-gradient-gold">будущего&nbsp;Казахстана</span>
                 </h2>
@@ -138,7 +137,7 @@ export default async function AboutPage() {
                   от геодезических изысканий до сдачи объектов под ключ.
                 </p>
               </div>
-              <div className={styles.missionStats}>
+              <div className={`reveal-group ${styles.missionStats}`}>
                 {[
                   { value: '2010',                 label: 'Год основания' },
                   { value: String(years),          label: 'Лет на рынке' },
@@ -159,10 +158,10 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Ценности</span>
-            <h2 className="heading-2" style={{ marginBottom: 'var(--space-2xl)' }}>
+            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-2xl)' }}>
               <span className="text-gradient-gold">Ценности</span> нашей компании
             </h2>
-            <div className={styles.valuesGrid}>
+            <div className={`reveal-group ${styles.valuesGrid}`}>
               {values.map((v, i) => (
                 <article key={v.title} className={`glass-card ${styles.valueCard}`}>
                   <div className={styles.valueIndex}>{i + 1}</div>
@@ -180,10 +179,10 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Структура группы</span>
-            <h2 className="heading-2" style={{ marginBottom: 'var(--space-2xl)' }}>
+            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-2xl)' }}>
               <span className="text-gradient-gold">Компании</span> группы
             </h2>
-            <div className={styles.groupGrid}>
+            <div className={`reveal-group ${styles.groupGrid}`}>
               {groupCompanies.map((c) => (
                 <div key={c.name} className={`glass-card ${styles.groupCard}`}>
                   <div className={styles.groupBadge}>{c.badge}</div>
@@ -206,10 +205,10 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Команда</span>
-            <h2 className="heading-2" style={{ marginBottom: 'var(--space-2xl)' }}>
+            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-2xl)' }}>
               <span className="text-gradient-gold">Люди</span>, которые строят
             </h2>
-            <div className={styles.teamGrid}>
+            <div className={`reveal-group ${styles.teamGrid}`}>
               {team.map((t) => (
                 <div key={t.name} className={`glass-card ${styles.teamCard}`}>
                   <div className={styles.teamCount}>{t.count}+</div>
@@ -225,26 +224,23 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Руководство</span>
-            <h2 className="heading-2" style={{ marginBottom: 'var(--space-2xl)' }}>
+            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-2xl)' }}>
               <span className="text-gradient-gold">Команда</span> руководителей
             </h2>
-            <div className={styles.leadershipGrid}>
-              {leadership.map((p) => (
-                <div key={p.name} className={`glass-card ${styles.leadCard}`}>
-                  <div className={styles.leadPhotoWrap}>
-                    {p.photo ? (
-                      <img src={p.photo} alt={p.name} className={styles.leadPhoto} loading="lazy" decoding="async" />
-                    ) : (
-                      <span className={styles.leadInitials} aria-hidden="true">
-                        {p.name.split(' ').slice(0, 2).map((w) => w[0]).join('')}
-                      </span>
-                    )}
-                  </div>
-                  <div className={styles.leadRole}>{p.role}</div>
-                  <div className={styles.leadName}>{p.name}</div>
-                </div>
-              ))}
-            </div>
+            <ul className={`reveal-group ${teamStyles.grid}`}>
+              {leadership.map((p, i) => {
+                const [surname, ...given] = p.name.split(' ');
+                return (
+                  <li key={p.name} className={i === 0 ? `${teamStyles.card} ${teamStyles.lead}` : teamStyles.card}>
+                    <span className={teamStyles.role}>{p.role}</span>
+                    <span className={teamStyles.name}>
+                      <span className={teamStyles.surname}>{surname}</span>{' '}
+                      <span className={teamStyles.given}>{given.join(' ')}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </section>
 
@@ -252,7 +248,7 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Техническое оснащение</span>
-            <h2 className="heading-2" style={{ marginBottom: 'var(--space-lg)' }}>
+            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-lg)' }}>
               <span className="text-gradient-gold">Парк техники</span> и оборудования
             </h2>
             <p className={styles.body}>
@@ -309,7 +305,7 @@ export default async function AboutPage() {
                 ],
               },
             ].map(({ title, Icon, items }) => (
-              <div key={title} className={styles.equipmentCategory}>
+              <div key={title} className={`reveal ${styles.equipmentCategory}`}>
                 <h3 className={styles.equipmentCategoryTitle}>
                   <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
                   {title}
@@ -330,7 +326,7 @@ export default async function AboutPage() {
         {/* ── CTA ── */}
         <section className={styles.ctaSection}>
           <div className="container">
-            <div className={styles.ctaBox}>
+            <div className={`reveal ${styles.ctaBox}`}>
               <h2 className="heading-2">
                 Готовы к <span className="text-gradient-gold">сотрудничеству</span>?
               </h2>
@@ -338,7 +334,7 @@ export default async function AboutPage() {
                 Расскажите о проекте — ответим в течение одного рабочего дня.
               </p>
               <div className={styles.ctaActions}>
-                <a href="/contacts" className="btn btn-primary">Написать нам</a>
+                <Link href="/contacts" className="btn btn-primary">Написать нам</Link>
                 <Link href="/licenses" className="btn btn-outline">Лицензии</Link>
               </div>
             </div>

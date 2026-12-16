@@ -5,9 +5,12 @@ import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
 import ServicesHeroAnim from '@/components/ServicesHeroAnim/ServicesHeroAnim';
 import { getServices, getMaintenanceProjects } from '@/lib/data';
+import { LICENSES } from '@/lib/company-facts';
 import { SITE_URL } from '@/lib/site';
 import { jsonLdHtml } from '@/lib/json-ld';
+import DrawingFigure from '@/components/Drawings/DrawingFigure';
 import styles from './services.module.css';
+import layout from './drawings.module.css';
 import {
   MagnifyingGlassCircleIcon,
   BuildingOffice2Icon,
@@ -122,10 +125,10 @@ export default async function ServicesPage() {
         {/* ── Page Hero ── */}
         <section className={styles.hero}>
           <div className="container">
-            <h1 className={`heading-1 ${styles.heroTitle}`}>
+            <h1 className={`heading-1 ${styles.heroTitle} hero-reveal-2`}>
               Услуги <span className="text-gradient-gold">полного цикла</span>
             </h1>
-            <p className={styles.heroDesc}>
+            <p className={`${styles.heroDesc} hero-reveal-3`}>
               Проектирование, строительство, обслуживание и инженерный контроль.
               Полный цикл от геодезических изысканий до сдачи объектов
               «под&nbsp;ключ» — для инженерной, транспортной и промышленной
@@ -133,7 +136,7 @@ export default async function ServicesPage() {
             </p>
 
             {/* CTAs */}
-            <div className={styles.heroCtas}>
+            <div className={`${styles.heroCtas} hero-reveal-4`}>
               <a
                 href="/portfolio.pdf"
                 download="WAG-portfolio.pdf"
@@ -158,14 +161,14 @@ export default async function ServicesPage() {
         {/* ── Principle: полный цикл внутри группы ── */}
         <section className={styles.principleSection}>
           <div className="container">
-            <div className={`glass-card ${styles.principleBox}`}>
+            <div className={`glass-card reveal ${styles.principleBox}`}>
               <div className={styles.principleText}>
                 <h2 className={`heading-3 ${styles.principleTitle}`}>
                   Один договор — <span className="text-gradient-gold">один ответственный</span>
                 </h2>
                 <p className={styles.principleDesc}>
                   Группа закрывает весь цикл собственными силами: инженерные изыскания,
-                  проектная и рабочая документация, прохождение РГП «ГосЭкспертиза»,
+                  проектная и рабочая документация, прохождение РГП «Госэкспертиза»,
                   строительно-монтажные работы и сдача объекта в эксплуатацию —
                   без субподрядных цепочек и размытой ответственности.
                 </p>
@@ -174,7 +177,7 @@ export default async function ServicesPage() {
                 {[
                   { roman: 'I',   label: 'Изыскания',     meta: 'геодезия · геология · гидрология' },
                   { roman: 'II',  label: 'ПСД и РД',      meta: 'проектно-сметная и рабочая' },
-                  { roman: 'III', label: 'ГосЭкспертиза', meta: 'согласование РГП' },
+                  { roman: 'III', label: 'Госэкспертиза', meta: 'согласование РГП' },
                   { roman: 'IV',  label: 'СМР и сдача',   meta: 'строительство · ввод в эксплуатацию' },
                 ].map((s) => (
                   <li key={s.roman} className={styles.principleStep}>
@@ -191,24 +194,28 @@ export default async function ServicesPage() {
         {/* ── Direction 01: Design ── */}
         <section className={styles.directionSection} data-accent="gold" id="proektnaya">
           <div className="container">
-            <div className={styles.directionHeader}>
-              <span className={styles.directionNumBg} aria-hidden="true">01</span>
-              <h2 className="heading-2">
-                <span className="text-gradient-gold">Проектная</span> деятельность
-              </h2>
-              <p className={styles.directionDesc}>
-                Полный комплекс проектных работ в области инженерной и транспортной
-                инфраструктуры: лицензия I категории с 2010 года. Комплект ПСД
-                и рабочей документации с сопровождением прохождения РГП «ГосЭкспертиза».
-              </p>
-              <Link href="/design" className={`btn btn-outline ${styles.directionBtn}`}>
-                Подробнее о проектировании
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </Link>
+            <div className={layout.split}>
+              <div className={`reveal ${styles.directionHeader}`}>
+                <span className={styles.directionNumBg} aria-hidden="true">01</span>
+                <h2 className="heading-2 title-rule">
+                  <span className="text-gradient-gold">Проектная</span> деятельность
+                </h2>
+                <p className={styles.directionDesc}>
+                  Полный комплекс проектных работ в области инженерной и транспортной
+                  инфраструктуры. Комплект ПСД и рабочей документации с сопровождением
+                  прохождения РГП «Госэкспертиза». Лицензия I категории
+                  № {LICENSES.pd.number} ({LICENSES.pd.issued}), первичная выдача {LICENSES.pd.firstIssued}.
+                </p>
+                <Link href="/design" className={`btn btn-outline ${styles.directionBtn}`}>
+                  Подробнее о проектировании
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Link>
+              </div>
+              <DrawingFigure scene="networks" variant="mobile" />
             </div>
-            <div className={styles.servicesGrid}>
+            <div className={`reveal-group ${styles.servicesGrid}`}>
               {design.map((s) => (
                 <div key={s.id} className={`glass-card ${styles.serviceCard}`}>
                   <ServiceIcon icon={s.icon} color="gold" />
@@ -223,24 +230,27 @@ export default async function ServicesPage() {
         {/* ── Direction 02: Construction ── */}
         <section className={styles.directionSection} data-accent="teal" id="stroitelnaya">
           <div className="container">
-            <div className={styles.directionHeader}>
-              <span className={styles.directionNumBg} aria-hidden="true">02</span>
-              <h2 className="heading-2">
-                <span className="text-gradient-gold">Строительная</span> деятельность
-              </h2>
-              <p className={styles.directionDesc}>
-                Осуществление полного цикла строительных работ в сфере транспортной и
-                инженерной инфраструктуры: подъездные и станционные железнодорожные пути,
-                автомобильные дороги, инженерные сети и промышленные объекты.
-              </p>
-              <Link href="/projects" className={`btn btn-outline ${styles.directionBtn}`}>
-                Наши объекты
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </Link>
+            <div className={layout.split}>
+              <div className={`reveal ${styles.directionHeader}`}>
+                <span className={styles.directionNumBg} aria-hidden="true">02</span>
+                <h2 className="heading-2 title-rule">
+                  <span className="text-gradient-gold">Строительная</span> деятельность
+                </h2>
+                <p className={styles.directionDesc}>
+                  Осуществление полного цикла строительных работ в сфере транспортной и
+                  инженерной инфраструктуры: автомобильные дороги, инженерные сети, промышленные
+                  объекты, подъездные и станционные железнодорожные пути.
+                </p>
+                <Link href="/projects" className={`btn btn-outline ${styles.directionBtn}`}>
+                  Наши объекты
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Link>
+              </div>
+              <DrawingFigure scene="plant" variant="mobile" />
             </div>
-            <div className={styles.servicesGrid}>
+            <div className={`reveal-group ${styles.servicesGrid}`}>
               {construction.map((s) => (
                 <div key={s.id} className={`glass-card ${styles.serviceCard}`}>
                   <ServiceIcon icon={s.icon} color="teal" />
@@ -255,24 +265,27 @@ export default async function ServicesPage() {
         {/* ── Maintenance teaser — реестр обслуживания живёт на /maintenance ── */}
         <section className={styles.directionSection} data-accent="blue" id="obsluzhivanie">
           <div className="container">
-            <div className={styles.directionHeader}>
-              <div className={styles.directionBadge} data-color="gold">Обслуживание</div>
-              <h2 className="heading-2">
-                Текущее содержание <span className="text-gradient-gold">и ремонт</span>
-              </h2>
-              <p className={styles.directionDesc}>
-                Текущее содержание, ремонт и демонтаж подъездных путей и инфраструктуры
-                предприятий: {maintenanceCount} объектов в реестре обслуживания.
-                Регулярные осмотры, устранение дефектов и ответственность
-                за безопасную эксплуатацию — то, за что нас благодарят заказчики
-                в письмах годами.
-              </p>
-              <Link href="/maintenance" className={`btn btn-outline ${styles.directionBtn}`}>
-                Реестр обслуживания
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </Link>
+            <div className={layout.split}>
+              <div className={`reveal ${styles.directionHeader}`}>
+                <div className={styles.directionBadge} data-color="gold">Обслуживание</div>
+                <h2 className="heading-2 title-rule">
+                  Текущее содержание <span className="text-gradient-gold">и ремонт</span>
+                </h2>
+                <p className={styles.directionDesc}>
+                  Текущее содержание, ремонт и демонтаж подъездных путей и инфраструктуры
+                  предприятий: {maintenanceCount} объектов в реестре обслуживания.
+                  Регулярные осмотры, устранение дефектов и ответственность
+                  за безопасную эксплуатацию — то, за что нас благодарят заказчики
+                  в письмах годами.
+                </p>
+                <Link href="/maintenance" className={`btn btn-outline ${styles.directionBtn}`}>
+                  Реестр обслуживания
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Link>
+              </div>
+              <DrawingFigure scene="railway" variant="mobile" />
             </div>
           </div>
         </section>
@@ -280,9 +293,9 @@ export default async function ServicesPage() {
         {/* ── Direction 03: Works ── */}
         <section className={styles.directionSection} data-accent="blue" id="vidy-rabot">
           <div className="container">
-            <div className={styles.directionHeader}>
+            <div className={`reveal ${styles.directionHeader}`}>
               <span className={styles.directionNumBg} aria-hidden="true">03</span>
-              <h2 className="heading-2">
+              <h2 className="heading-2 title-rule">
                 Виды выполняемых <span className="text-gradient-gold">работ</span>
               </h2>
               <p className={styles.directionDesc}>
@@ -291,7 +304,9 @@ export default async function ServicesPage() {
               </p>
             </div>
 
-            <div className={styles.accordionList}>
+            {/* Порядок видов работ прежний; чертёж стоит рядом со своим видом. */}
+            <div className={layout.split}>
+            <div className={`reveal-group ${styles.accordionList}`}>
 
               {/* Проектно-сметные работы — single card */}
               <div className={`glass-card ${styles.workTypeCard}`}>
@@ -361,6 +376,12 @@ export default async function ServicesPage() {
                 </div>
               </details>
 
+            </div>
+              <DrawingFigure scene="road" variant="mobile" />
+            </div>
+
+            <div className={layout.split}>
+            <div className={`reveal-group ${styles.accordionList}`}>
               {/* Монтаж оборудования */}
               <details className={`glass-card ${styles.accordionItem}`}>
                 <summary className={styles.accordionSummary}>
@@ -453,6 +474,12 @@ export default async function ServicesPage() {
                 </div>
               </details>
 
+            </div>
+              <DrawingFigure scene="bridge" variant="mobile" />
+            </div>
+
+            <div className={layout.stack}>
+            <div className={`reveal-group ${styles.accordionList}`}>
               {/* Линейные сооружения */}
               <details className={`glass-card ${styles.accordionItem}`}>
                 <summary className={styles.accordionSummary}>
@@ -484,15 +511,17 @@ export default async function ServicesPage() {
               </details>
 
             </div>
+              <DrawingFigure scene="powerline" />
+            </div>
           </div>
         </section>
 
         {/* ── Additional services: контроль, аккредитованный надзор, поставки ── */}
         <section className={styles.directionSection} data-accent="gold" id="dopolnitelnye">
           <div className="container">
-            <div className={styles.directionHeader}>
+            <div className={`reveal ${styles.directionHeader}`}>
               <div className={styles.directionBadge} data-color="gold">Дополнительно</div>
-              <h2 className="heading-2">Контроль, надзор и поставки</h2>
+              <h2 className="heading-2 title-rule">Контроль, надзор и поставки</h2>
               <p className={styles.directionDesc}>
                 Аккредитованные инжиниринговые услуги — технический надзор,
                 обследование зданий и управление проектами (свидетельства
@@ -507,7 +536,7 @@ export default async function ServicesPage() {
                 </svg>
               </Link>
             </div>
-            <div className={styles.servicesGrid}>
+            <div className={`reveal-group ${styles.servicesGrid}`}>
               {[
                 {
                   id: 'accr-supervision',
@@ -558,14 +587,14 @@ export default async function ServicesPage() {
         {/* ── CTA ── */}
         <section className={styles.ctaSection}>
           <div className="container">
-            <div className={styles.ctaBox}>
+            <div className={`reveal ${styles.ctaBox}`}>
               <h2 className="heading-2">Нужна консультация?</h2>
               <p className={styles.ctaDesc}>
                 Расскажите о своём проекте — мы подберём оптимальный комплекс услуг
                 и подготовим коммерческое предложение.
               </p>
               <div className={styles.ctaActions}>
-                <a href="/contacts" className="btn btn-primary">Оставить заявку</a>
+                <Link href="/contacts" className="btn btn-primary">Оставить заявку</Link>
                 <Link href="/projects" className="btn btn-outline">Наши проекты</Link>
               </div>
             </div>

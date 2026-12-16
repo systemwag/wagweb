@@ -1,0 +1,47 @@
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  list-style: none;
+  cursor: default;
+}
+.summary::-webkit-details-marker { display: none; }
+.mark { display: none; }
+
+@media screen and (max-width: 768px) {
+  .summary {
+    min-height: 48px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mark {
+    display: block;
+    flex-shrink: 0;
+    color: var(--gold);
+    transition: rotate var(--dur-ui) var(--ease-out);
+  }
+  .fold[open] > .summary > .mark { rotate: 180deg; }
+
+  /* До запуска скрипта телефон уже показывает блок свёрнутым — страница
+     не подпрыгивает. Без скриптов условие не выполняется, и всё раскрыто. */
+  @media (scripting: enabled) {
+    .fold[data-wait] > .body { display: none; }
+    .fold[data-wait] > .summary > .mark { rotate: 0deg; }
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .fold[data-live] { interpolate-size: allow-keywords; }
+    .fold[data-live]::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--dur-panel) var(--ease-out),
+        content-visibility var(--dur-panel) allow-discrete;
+    }
+    .fold[data-live][open]::details-content { block-size: auto; }
+  }
+}

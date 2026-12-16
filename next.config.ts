@@ -22,6 +22,43 @@ const csp = [
   "frame-ancestors 'self'",
 ].join('; ');
 
+// The image optimizer accepts any URL matching remotePatterns and bills us for
+// it, so only our own Supabase project is allowed. The seed data refers to the
+// same project, hence the fallback for a build without .env (CI).
+function supabaseHost(): string {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? '').hostname;
+  } catch {
+    return 'crmfrphqgxglumezbgae.supabase.co';
+  }
+}
+
+// Vercel serves public/ with max-age=0, i.e. every file is rechecked on every
+// visit. File names carry no hash, so a replaced file reaches returning visitors
+// only after max-age: give it a new name to show it at once. In dev there is no
+// browser cache, otherwise an edited picture would look unchanged.
+const DAY = 86_400;
+const PUBLIC_CACHE: { source: string; maxAge: number; staleFor: number }[] = [
+  { source: '/images/:path*', maxAge: 30 * DAY, staleFor: 30 * DAY },
+  { source: '/fonts/:path*', maxAge: 30 * DAY, staleFor: 30 * DAY },
+  { source: '/partners/:path*', maxAge: 7 * DAY, staleFor: 30 * DAY },
+  { source: '/news/:slug/:file(.+\\.webp)', maxAge: 7 * DAY, staleFor: 30 * DAY },
+  // Documents: an updated licence or brochure must not lag behind.
+  { source: '/licenses/:file(.+\\.(?:jpg|jpeg|png|webp|pdf))', maxAge: 3600, staleFor: DAY },
+  { source: '/portfolio.pdf', maxAge: 3600, staleFor: DAY },
+  { source: '/portfolio/:file(.+\\.pdf)', maxAge: 3600, staleFor: DAY },
+];
+
+const publicCacheHeaders =
+  process.env.NODE_ENV === 'production'
+    ? PUBLIC_CACHE.map(({ source, maxAge, staleFor }) => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: `public, max-age=${maxAge}, stale-while-revalidate=${staleFor}` },
+        ],
+      }))
+    : [];
+
 const nextConfig: NextConfig = {
   // Exclude temp directories from file watcher and build output tracing
   outputFileTracingExcludes: {
@@ -29,13 +66,24 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
-      // Project images served from Supabase Storage public URLs.
-      { protocol: 'https', hostname: '*.supabase.co' },
+      {
+        protocol: 'https',
+        hostname: supabaseHost(),
+        pathname: '/storage/v1/object/public/**',
+        search: '',
+      },
     ],
+    formats: ['image/avif', 'image/webp'],
+    // Full-width sizes: phones at 2x and 3x, laptop, desktop, large desktop.
+    // Fewer than the default eight: each one is a separate billed transformation.
+    deviceSizes: [640, 828, 1080, 1280, 1920, 2560],
+    // Uploaded photos get a new name every time, so a long cache is safe.
+    minimumCacheTTL: 31 * DAY,
   },
   devIndicators: false,
   async headers() {
     return [
+      ...publicCacheHeaders,
       {
         // Apply baseline security headers to every route.
         source: '/:path*',

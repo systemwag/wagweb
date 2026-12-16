@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Footer from '@/components/Footer/Footer';
 import ContactForm from '@/components/ContactForm/ContactForm';
+import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
+import Fold from '@/components/ui/Fold';
+import { EMAIL, PHONE_HREF } from '@/lib/company-facts';
 import styles from './contacts.module.css';
 
 export const metadata: Metadata = {
@@ -39,8 +42,8 @@ const contacts = [
       </svg>
     ),
     label: 'Email',
-    value: 'west_arlan_group@mail.ru',
-    link: 'mailto:west_arlan_group@mail.ru',
+    value: EMAIL,
+    link: `mailto:${EMAIL}`,
   },
   {
     icon: (
@@ -74,6 +77,8 @@ export default function ContactsPage() {
 
         {/* ── Hero ── */}
         <section className={`${styles.hero} filmgrain`}>
+          {/* Кадр сдвинут: человек на фото уходит вправо от заголовка */}
+          <PhotoBackdrop src="/images/bg/8-desktop.webp" mobile="/images/bg/8-mobile.webp" variant="hero" position="30% center" />
           <div className="hero-hairline" aria-hidden="true" />
           <div className="container hero-parallax">
             <span className="section-label hero-reveal-1">Контакты</span>
@@ -85,6 +90,11 @@ export default function ContactsPage() {
               Оставьте заявку или свяжитесь с нами напрямую —
               ответим в течение одного рабочего дня и подготовим коммерческое предложение.
             </p>
+            {/* Только телефон: контакты стоят ниже формы, а нужны сразу */}
+            <p className={`${styles.heroDirect} hero-reveal-4`}>
+              <a href={PHONE_HREF}>8(7132) 538-288</a>
+              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            </p>
           </div>
           <div className={styles.heroGlow} aria-hidden="true" />
         </section>
@@ -94,11 +104,23 @@ export default function ContactsPage() {
           <div className="container">
             <div className={styles.contentGrid}>
 
+              {/* Форма первой в разметке: на телефоне она сразу под заголовком,
+                  на компьютере — правая колонка (contacts.module.css) */}
+              <div className={`glass-card ${styles.formWrap}`} id="zayavka">
+                <div className={styles.formHeader}>
+                  <h2 className={`heading-3 ${styles.formTitle}`}>Оставить заявку</h2>
+                  <p className={styles.formSubtitle}>
+                    Опишите ваш проект — ответим в течение одного рабочего дня.
+                  </p>
+                </div>
+                <ContactForm />
+              </div>
+
               {/* Contact info */}
               <div className={styles.info}>
                 <h2 className={`heading-3 ${styles.infoTitle}`}>Наши контакты</h2>
 
-                <div className={styles.contactList}>
+                <div className={`reveal-group ${styles.contactList}`}>
                   {contacts.map((c) => (
                     <div key={c.label} className={styles.contactItem}>
                       <div className={styles.contactIcon}>{c.icon}</div>
@@ -117,8 +139,8 @@ export default function ContactsPage() {
                 </div>
 
                 {/* Key contacts — management */}
-                <div className={`glass-card ${styles.requisites}`} style={{ marginBottom: 'var(--space-lg)' }}>
-                  <h3 className={styles.reqTitle}>Руководство</h3>
+                <div className={`glass-card reveal ${styles.requisites}`}>
+                  <Fold summaryClassName={styles.reqTitle} title={<h3>Руководство</h3>}>
                   <dl className={styles.reqList}>
                     <dt>Генеральный директор</dt>
                     <dd>Аронов Аян Садиржанович</dd>
@@ -131,11 +153,12 @@ export default function ContactsPage() {
                     <dt>ГИП (главный инженер проекта)</dt>
                     <dd><a href="tel:+77015662454">Мартынюк Александр Анатольевич — +7(701)566-24-54</a></dd>
                   </dl>
+                  </Fold>
                 </div>
 
                 {/* Requisites */}
-                <div className={`glass-card ${styles.requisites}`}>
-                  <h3 className={styles.reqTitle}>Реквизиты</h3>
+                <div className={`glass-card reveal ${styles.requisites}`}>
+                  <Fold summaryClassName={styles.reqTitle} title={<h3>Реквизиты</h3>}>
                   <dl className={styles.reqList}>
                     <dt>Полное наименование</dt>
                     <dd>ТОО «West Arlan Group»</dd>
@@ -150,18 +173,8 @@ export default function ContactsPage() {
                     <dt>БИК</dt>
                     <dd>KCJBKZKX</dd>
                   </dl>
+                  </Fold>
                 </div>
-              </div>
-
-              {/* Form */}
-              <div className={`glass-card ${styles.formWrap}`}>
-                <div className={styles.formHeader}>
-                  <h2 className={`heading-3 ${styles.formTitle}`}>Оставить заявку</h2>
-                  <p className={styles.formSubtitle}>
-                    Опишите ваш проект — ответим в течение одного рабочего дня.
-                  </p>
-                </div>
-                <ContactForm />
               </div>
 
             </div>

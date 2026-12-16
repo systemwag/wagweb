@@ -1,10 +1,6 @@
-.main { padding-top: var(--header-height); }
+.main { padding: calc(var(--header-height) + var(--space-lg)) 0 var(--space-3xl); }
 
 /* ── Breadcrumb ───────────────────────── */
-.breadcrumb {
-  padding: var(--space-lg) 0 0;
-}
-
 .breadcrumbNav {
   display: flex;
   align-items: center;
@@ -27,10 +23,6 @@
 }
 
 /* ── Заголовок ────────────────────────── */
-.head {
-  padding: var(--space-xl) 0 var(--space-lg);
-}
-
 .meta {
   display: flex;
   align-items: center;
@@ -94,8 +86,6 @@
 }
 
 /* ── Обложка ──────────────────────────── */
-.coverWrap { padding: var(--space-md) 0 0; }
-
 .cover { margin: 0; }
 
 .coverMedia {
@@ -117,16 +107,6 @@
 }
 
 /* ── Текст + факты ────────────────────── */
-.bodySection {
-  padding: var(--space-2xl) 0 var(--space-xl);
-}
-
-/* Без обложки верхний отступ читается не воздухом вокруг фото,
-   а провалом между лидом и текстом — ужимаем. */
-.bodySectionNoCover {
-  padding-top: var(--space-lg);
-}
-
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -297,10 +277,6 @@
 .videoLink:hover { color: var(--gold-light); }
 
 /* ── Фоторепортаж ─────────────────────── */
-.gallerySection {
-  padding: var(--space-xl) 0 var(--space-2xl);
-}
-
 .galleryHead {
   display: flex;
   align-items: baseline;
@@ -377,111 +353,7 @@
   transform: translateY(0);
 }
 
-/* ── Лайтбокс ─────────────────────────── */
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: clamp(16px, 4vw, 48px);
-  background: rgba(2, 3, 8, 0.93);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  animation: fadeIn 0.22s var(--ease-out) both;
-}
-
-.lbClose {
-  position: absolute;
-  top: clamp(12px, 2.5vw, 28px);
-  right: clamp(12px, 2.5vw, 28px);
-  display: grid;
-  place-items: center;
-  width: 40px; height: 40px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--glass-border);
-  color: var(--text-primary);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  z-index: 1;
-}
-
-.lbClose:hover {
-  background: var(--gold-dim);
-  border-color: rgba(212,168,67,0.4);
-  color: var(--gold);
-}
-
-.lbNav {
-  display: grid;
-  place-items: center;
-  width: 44px; height: 44px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--glass-border);
-  color: var(--text-primary);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  flex-shrink: 0;
-}
-
-.lbNav:hover {
-  background: var(--gold-dim);
-  border-color: rgba(212,168,67,0.4);
-  color: var(--gold);
-}
-
-.lbPrev { grid-column: 1; }
-.lbNext { grid-column: 3; }
-
-.lbFigure {
-  grid-column: 2;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  min-width: 0;
-  max-height: 100%;
-}
-
-.lbImgWrap {
-  position: relative;
-  /* Без flex-basis: в колоночном флексе `flex: 1` обнулил бы эту высоту,
-     и кадр схлопнулся бы в ноль. Ширину задаёт колонка сетки. */
-  flex: 0 0 auto;
-  height: min(76vh, 900px);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.lbImg { object-fit: contain; }
-
-.lbCaption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-md);
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
-.lbCounter {
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--gold);
-  white-space: nowrap;
-}
-
 /* ── Другие новости ───────────────────── */
-.moreSection {
-  padding: 0 0 var(--space-3xl);
-}
-
-.more { margin-bottom: var(--space-2xl); }
-
 .moreTitle {
   font-family: var(--font-heading);
   font-size: 1.15rem;
@@ -499,6 +371,7 @@
 }
 
 .moreCard {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
@@ -536,19 +409,6 @@
 @media (max-width: 768px) {
   .coverMedia { aspect-ratio: 4 / 3; }
   .gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  /* Кадр и стрелки — одним блоком по центру экрана: строки по контенту,
-     иначе между письмом-боксом фотографии и стрелками зияет пустая 1fr. */
-  .lightbox {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    align-content: center;
-    padding: 16px;
-  }
-  .lbFigure { grid-column: 1; grid-row: 1; }
-  .lbImgWrap { height: min(58vh, 560px); }
-  .lbNav { grid-row: 2; width: 40px; height: 40px; }
-  .lbPrev { grid-column: 1; justify-self: start; }
-  .lbNext { grid-column: 1; justify-self: end; }
 }
 
 @media (max-width: 540px) {
@@ -556,8 +416,48 @@
   .backRow > * { flex: 1; text-align: center; justify-content: center; }
 }
 
-/* Лайтбокс без анимации для тех, кто её отключил */
 @media (prefers-reduced-motion: reduce) {
-  .lightbox { animation: none; }
   .thumb:hover .thumbImg { transform: none; }
+}
+
+/* ── Раскладка: своя страница и окно ──── */
+.news {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+.page { padding-top: var(--space-xl); }
+.page .head { margin-bottom: calc(-1 * var(--space-lg)); }
+.news .lead { margin-bottom: 0; }
+
+.window { gap: 36px; padding-bottom: 32px; }
+.window > * { margin-inline: 20px; }
+.window .head { margin-bottom: -8px; }
+.window:not([data-cover]) .head { padding: 30px 48px 0 0; }
+.window .meta { margin-bottom: var(--space-md); }
+
+/* Фото — вплотную к краям окна */
+.window .cover { margin-inline: 0; }
+.window .coverMedia { border: 0; border-radius: 0; aspect-ratio: 2 / 1; }
+.window .coverCaption { margin-inline: 20px; }
+
+.window .title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 5cqi, 1.9rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+  margin-bottom: var(--space-md);
+}
+.window .lead { font-size: 1rem; }
+.window .para { font-size: 1rem; line-height: 1.75; }
+.window .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.window .facts { position: static; }
+
+@container card-window (min-width: 800px) {
+  .window > * { margin-inline: 40px; }
+  .window .coverCaption { margin-inline: 40px; }
+  .window:not([data-cover]) .head { padding-top: 38px; }
+  .window .layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; }
 }

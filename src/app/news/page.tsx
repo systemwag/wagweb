@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import Footer from '@/components/Footer/Footer';
+import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
+import CardLink from '@/components/Overlay/CardLink';
 import { getNewsItems } from '@/lib/news';
 import styles from './news.module.css';
 
@@ -20,6 +22,7 @@ export default function NewsPage() {
       <main className={styles.main}>
         {/* ── Hero ── */}
         <section className={`${styles.hero} filmgrain`}>
+          <PhotoBackdrop src="/images/bg/7-desktop.webp" mobile="/images/bg/7-mobile.webp" variant="hero" />
           <div className="hero-hairline" aria-hidden="true" />
           <div className="container hero-parallax">
             <h1 className={`heading-1 ${styles.heroTitle} hero-reveal-2`}>
@@ -43,13 +46,12 @@ export default function NewsPage() {
                  лента короткая, и разноширинные плитки читаются как сбой сетки. */
               <div className={styles.grid}>
                 {news.map((item, idx) => (
-                  <Link
+                  <CardLink
                     key={item.slug}
                     href={`/news/${item.slug}`}
                     className={`glass-card ${styles.card}`}
-                    style={{ animationDelay: `${idx * 0.06}s` }}
                   >
-                    <div className={styles.cardMedia}>
+                    <div className={styles.cardMedia} data-card-photo="">
                       <Image
                         src={item.cover}
                         alt={item.coverAlt}
@@ -66,7 +68,7 @@ export default function NewsPage() {
                         <time className={styles.date} dateTime={item.date}>{item.dateLabel}</time>
                       </div>
 
-                      <h2 className={styles.cardTitle}>{item.title}</h2>
+                      <h2 className={styles.cardTitle} data-card-title="">{item.title}</h2>
                       <p className={styles.cardExcerpt}>{item.excerpt}</p>
 
                       <span className={styles.readMore}>
@@ -76,7 +78,7 @@ export default function NewsPage() {
                         </svg>
                       </span>
                     </div>
-                  </Link>
+                  </CardLink>
                 ))}
               </div>
             )}
@@ -89,8 +91,8 @@ export default function NewsPage() {
             <div className={styles.ctaBox}>
               <h2 className="heading-2">Хотите обсудить объект?</h2>
               <p className={styles.ctaDesc}>
-                Расскажите о задаче — мы подготовим коммерческое предложение
-                в течение 24 часов.
+                Расскажите о задаче — ответим в течение одного рабочего дня
+                и подготовим коммерческое предложение.
               </p>
               <div className={styles.ctaActions}>
                 <Link href="/contacts" className="btn btn-primary">Связаться с нами</Link>

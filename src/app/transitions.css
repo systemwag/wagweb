@@ -1,0 +1,174 @@
+/*
+ * Переходы View Transitions: смена страницы, окно карточки, фото во весь экран,
+ * фильтр каталога. Кто и когда получает имя — src/components/Overlay/.
+ *
+ * Правила:
+ * — движется только названное; остальная страница живая и под переходом не мигает;
+ * — старая картинка лежит под новой целой, пока та не закроет её: если гасить
+ *   обе сразу, между ними на миг проступает фон («моргание»);
+ * — переходы короткие: пока идёт один, React придерживает следующий.
+ */
+
+:root { --window-bg: #080C16; }
+
+/* Клики во время перехода проходят к странице */
+::view-transition { pointer-events: none; }
+
+/* Снимок всей страницы React прячет сам, но ждёт его анимацию до конца */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: var(--dur-ui); }
+
+@keyframes vt-in       { from { opacity: 0; } }
+@keyframes vt-out      { to   { opacity: 0; } }
+@keyframes vt-grow     { from { opacity: 0; scale: 0.96; } }
+@keyframes vt-shrink   { to   { opacity: 0; scale: 0.96; } }
+@keyframes vt-sheet-in { from { translate: 0 100dvh; } }
+@keyframes vt-sheet-out{ to   { translate: 0 100dvh; } }
+@keyframes vt-arrive   { from { opacity: 0; translate: var(--vt-from) 0; } }
+@keyframes vt-give-way { to   { opacity: 0; translate: var(--vt-to) 0; } }
+@keyframes vt-hold     { from { opacity: 1; } to { opacity: 1; } }
+
+/* ── Страница → страница ─────────────────────────────────────── */
+
+/* Шапка — отдельной картинкой поверх, стоит на месте */
+body > header { view-transition-name: site-header; }
+::view-transition-group(site-header) { z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+/* Окно и фото темнят и шапку: там ей отдельная картинка не нужна */
+html:active-view-transition-type(window, shot) body > header { view-transition-name: none; }
+
+::view-transition-old(.page) { animation: var(--dur-nav) vt-hold; mix-blend-mode: normal; }
+::view-transition-new(.page) {
+  animation: var(--dur-nav) var(--ease-out) both vt-in;
+  mix-blend-mode: normal;
+  background: var(--bg-primary);
+}
+
+/* ── Карточка ⇄ окно ─────────────────────────────────────────── */
+
+::view-transition-group(wag-window),
+::view-transition-group(wag-photo),
+::view-transition-group(wag-title),
+::view-transition-group(wag-shot) {
+  animation-duration: var(--dur-nav);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-group(wag-window) { z-index: 200; border-radius: var(--radius-lg); }
+::view-transition-group(wag-photo)  { z-index: 201; }
+::view-transition-group(wag-title)  { z-index: 202; }
+::view-transition-group(wag-shot)   { z-index: 301; }
+
+::view-transition-image-pair(wag-window) { overflow: clip; border-radius: var(--radius-lg); }
+::view-transition-image-pair(wag-photo),
+::view-transition-image-pair(wag-shot) { overflow: clip; }
+
+::view-transition-old(wag-window),
+::view-transition-old(wag-photo),
+::view-transition-old(wag-shot) { animation: var(--dur-nav) vt-hold; mix-blend-mode: normal; }
+::view-transition-new(wag-window),
+::view-transition-new(wag-photo),
+::view-transition-new(wag-shot) {
+  animation: calc(var(--dur-nav) * 0.6) ease-out both vt-in;
+  mix-blend-mode: normal;
+}
+::view-transition-old(wag-window),
+::view-transition-new(wag-window) { background: var(--window-bg); }
+
+/* Фото кадрируется по дороге, а не сплющивается */
+::view-transition-old(wag-photo),
+::view-transition-new(wag-photo),
+::view-transition-old(wag-shot),
+::view-transition-new(wag-shot) { height: 100%; object-fit: cover; }
+
+/* Заголовок: старое начертание быстро уступает новому */
+::view-transition-old(wag-title) { animation: calc(var(--dur-nav) * 0.4) ease-out both vt-out; mix-blend-mode: normal; }
+::view-transition-new(wag-title) { animation: calc(var(--dur-nav) * 0.7) ease-out calc(var(--dur-nav) * 0.2) both vt-in; mix-blend-mode: normal; }
+
+/* У новости с видео фото в окне нет — старое уходит само */
+::view-transition-old(wag-photo):only-child,
+::view-transition-old(wag-title):only-child { animation: var(--dur-ui) ease-out both vt-out; }
+
+/* Карточки на экране нет (открыли «Вперёд», закрыли после листания) — из центра */
+::view-transition-new(wag-window):only-child { animation: var(--dur-nav) var(--ease-out) both vt-grow; }
+::view-transition-old(wag-window):only-child { animation: var(--dur-ui) ease-in both vt-shrink; }
+::view-transition-new(.window-dock) { animation: var(--dur-nav) ease-out both vt-in; }
+::view-transition-old(.window-dock) { animation: var(--dur-ui) ease-out both vt-out; }
+::view-transition-group(.window-dock) { z-index: 203; }
+
+@media (max-width: 767px) {
+  ::view-transition-new(wag-window):only-child { animation: var(--dur-nav) var(--ease-out) both vt-sheet-in; }
+  ::view-transition-old(wag-window):only-child { animation: var(--dur-panel) ease-in both vt-sheet-out; }
+}
+
+/* ── Соседняя карточка в том же окне ─────────────────────────── */
+
+::view-transition-group(.window-size) { animation-duration: var(--dur-panel); animation-timing-function: var(--ease-out); }
+::view-transition-old(.window-size),
+::view-transition-new(.window-size) { height: 100%; animation-duration: var(--dur-panel); }
+
+/* Карточки сменяются под крестиком, а не поверх него */
+html:active-view-transition-type(window-next, window-prev) [data-window-close] { view-transition-name: wag-close; }
+::view-transition-group(wag-close) { z-index: 202; }
+::view-transition-group(.window-next),
+::view-transition-group(.window-prev) { z-index: 201; }
+::view-transition-image-pair(.window-next),
+::view-transition-image-pair(.window-prev) { overflow: clip; border-radius: var(--radius-lg); }
+::view-transition-old(.window-next) { --vt-to: -24px; animation: var(--dur-panel) var(--ease-out) both vt-give-way; }
+::view-transition-new(.window-next) { --vt-from: 48px; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
+::view-transition-old(.window-prev) { --vt-to: 24px; animation: var(--dur-panel) var(--ease-out) both vt-give-way; }
+::view-transition-new(.window-prev) { --vt-from: -48px; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
+
+/* ── Миниатюра → фото во весь экран ──────────────────────────── */
+
+::view-transition-group(.shot-veil) { z-index: 300; }
+::view-transition-new(.shot-veil) { animation: var(--dur-ui) ease-out both vt-in; }
+::view-transition-old(.shot-veil) { animation: var(--dur-panel) ease-out both vt-out; }
+::view-transition-group(.shot-next),
+::view-transition-group(.shot-prev) { z-index: 301; }
+::view-transition-old(.shot-next) { --vt-to: -32px; animation: var(--dur-ui) var(--ease-out) both vt-give-way; }
+::view-transition-new(.shot-next) { --vt-from: 48px; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
+::view-transition-old(.shot-prev) { --vt-to: 32px; animation: var(--dur-ui) var(--ease-out) both vt-give-way; }
+::view-transition-new(.shot-prev) { --vt-from: -48px; animation: var(--dur-panel) var(--ease-out) both vt-arrive; }
+
+/* Другое фото в той же рамке */
+::view-transition-image-pair(.photo-swap) { overflow: clip; border-radius: var(--radius-lg); }
+::view-transition-old(.photo-swap) { animation: var(--dur-panel) vt-hold; mix-blend-mode: normal; }
+::view-transition-new(.photo-swap) { animation: var(--dur-panel) ease-out both vt-in; mix-blend-mode: normal; }
+
+/* ── Фильтр каталога: карточки переезжают на новые места ─────── */
+
+/* Строка фильтров закреплена под шапкой — карточки проезжают под ней */
+html:active-view-transition-type(filter) [data-filter-bar] { view-transition-name: filter-bar; }
+::view-transition-group(filter-bar) { z-index: 90; }
+::view-transition-old(filter-bar) { display: none; }
+::view-transition-new(filter-bar) { animation: none; }
+
+::view-transition-group(.card-move) { animation-duration: var(--dur-nav); animation-timing-function: var(--ease-out); }
+::view-transition-old(.card-move) { animation: var(--dur-panel) vt-hold; mix-blend-mode: normal; }
+::view-transition-new(.card-move) { animation: var(--dur-panel) ease-out both vt-in; mix-blend-mode: normal; }
+::view-transition-old(.card-out) { animation: var(--dur-ui) ease-out both vt-shrink; }
+::view-transition-new(.card-in) { animation: var(--dur-nav) var(--ease-out) both vt-grow; }
+
+/* Реестр проектирования под карточками: сразу на новом месте, только проявляется */
+::view-transition-group(.table-swap) { animation: none; }
+::view-transition-old(.table-swap) { display: none; }
+::view-transition-new(.table-swap) { animation: var(--dur-panel) ease-out both vt-in; }
+
+/* ── Переход с полной загрузкой (ссылка <a>, «открыть страницей») ── */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+/* React и браузер сами эту настройку к переходам не применяют */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

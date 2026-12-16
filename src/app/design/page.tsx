@@ -1,25 +1,19 @@
 import type { Metadata } from 'next';
 import Footer from '@/components/Footer/Footer';
+import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import { getDesignProjects } from '@/lib/data';
+import { plural } from '@/lib/plural';
 import DesignTable from './DesignTable';
 import styles from './design.module.css';
 
-export const metadata: Metadata = {
-  title: 'Проектирование и разработка ПСД',
-  description: 'Проектирование инженерных сетей и промышленных объектов в Казахстане: рабочие проекты, ПСД, изыскания, техническая документация. 87 выполненных проектных работ.',
-};
-
-export const dynamic = 'force-dynamic';
-
-/* Русское склонение по числу: 1 цикл, 2–4 цикла, 5+ циклов.
-   Раньше формы были зашиты жёстко и врали на любом количестве, кроме 2–4. */
-function plural(n: number, one: string, few: string, many: string) {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 14) return many;
-  const mod10 = n % 10;
-  if (mod10 === 1) return one;
-  if (mod10 >= 2 && mod10 <= 4) return few;
-  return many;
+export async function generateMetadata(): Promise<Metadata> {
+  const n = (await getDesignProjects()).length;
+  return {
+    title: 'Проектирование и разработка ПСД',
+    description:
+      'Проектирование инженерных сетей и промышленных объектов в Казахстане: рабочие проекты, ПСД, изыскания, ' +
+      `техническая документация. ${n} ${plural(n, 'проектная работа', 'проектные работы', 'проектных работ')} в реестре.`,
+  };
 }
 
 export default async function DesignPage() {
@@ -35,6 +29,7 @@ export default async function DesignPage() {
       <main className={styles.main}>
 
         <section className={`${styles.hero} filmgrain`}>
+          <PhotoBackdrop src="/images/bg/design-hero-desktop.webp" mobile="/images/bg/design-hero-mobile.webp" variant="hero" position="35% center" />
           <div className="hero-hairline" aria-hidden="true" />
           <div className="container hero-parallax">
             <span className="section-label hero-reveal-1">Проектная деятельность</span>

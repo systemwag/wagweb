@@ -5,29 +5,9 @@
 /* ── Hero ─────────────────────────────── */
 .hero {
   position: relative;
+  isolation: isolate;
   padding: var(--space-3xl) 0 var(--space-2xl);
-  overflow: hidden;
-}
-
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(to bottom, #04060C 0%, #04060C 5%, rgba(4,6,12,0.6) 35%, rgba(4,6,12,0.6) 65%, #04060C 95%, #04060C 100%),
-    /* Left-side scrim — keeps the heading off the person's face and readable */
-    linear-gradient(90deg, rgba(4,6,12,0.9) 0%, rgba(4,6,12,0.6) 38%, rgba(4,6,12,0.15) 68%, transparent 85%),
-    url('/images/8.webp');
-  background-size: cover;
-  /* Photo layer shifted: subject moves right, clear of the title block */
-  background-position: center, center, 30% center;
-  width: 120%;
-  left: -10%;
-  /* Медленный Ken Burns (глобальный keyframe из globals.css) */
-  animation: heroKenBurns 36s ease-in-out infinite -8s;
-  will-change: transform;
-  pointer-events: none;
+  overflow: clip;
 }
 
 .heroTitle {
@@ -64,6 +44,11 @@
   align-items: start;
   padding-top: var(--space-2xl);
 }
+
+/* Форма стоит в разметке первой, на широком экране — справа */
+.formWrap { order: 1; scroll-margin-top: calc(var(--header-height) + var(--space-md)); }
+
+.heroDirect { display: none; }
 
 /* ── Info col ─────────────────────────── */
 .info { display: flex; flex-direction: column; gap: var(--space-xl); }
@@ -118,6 +103,8 @@ a.contactValue:hover { color: var(--gold); }
 /* ── Requisites ───────────────────────── */
 .requisites { padding: var(--space-xl); }
 
+.reqTitle h3 { font: inherit; letter-spacing: inherit; }
+
 .reqTitle {
   font-family: var(--font-heading);
   font-size: 0.78rem;
@@ -163,13 +150,53 @@ a.contactValue:hover { color: var(--gold); }
 
 /* ── Responsive ───────────────────────── */
 @media (max-width: 900px) {
-  .contentGrid { grid-template-columns: 1fr; }
+  .contentGrid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-top: var(--space-xl); }
+  .formWrap { order: 0; }
+  .hero { padding: var(--space-2xl) 0 var(--space-xl); }
+}
+
+/* Телефон: заголовок, телефон с почтой и сразу форма */
+@media (max-width: 768px) {
+  .hero { padding: var(--space-xl) 0 var(--space-lg); }
+  .heroTitle { margin: 0 0 var(--space-md); }
+  .heroDesc { font-size: 1rem; line-height: 1.6; }
+
+  .heroDirect {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-lg);
+    margin-top: var(--space-sm);
+  }
+  .heroDirect a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--gold-light);
+  }
+
+  .content { padding-bottom: var(--space-2xl); border-top: 0; }
+  .contentGrid { padding-top: 0; }
+  .formWrap { padding: var(--space-lg) var(--space-md); border-radius: var(--radius-lg); }
+  .formHeader { margin-bottom: var(--space-lg); }
+
+  .info { gap: var(--space-md); }
+  .contactList { gap: var(--space-sm); margin-bottom: var(--space-sm); }
+  .contactItem { align-items: center; min-height: 56px; }
+  .contactValue { font-size: 1rem; line-height: 1.45; }
+  a.contactValue { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-primary); }
+
+  .requisites { padding: 4px var(--space-md); }
+  .reqTitle { margin: 0; min-height: 56px; font-size: 0.9rem; color: var(--text-primary); }
+  .reqList { font-size: 0.95rem; padding-bottom: var(--space-md); }
+  .reqList dd { overflow-wrap: anywhere; }
+  .reqList dd a { display: flex; align-items: center; min-height: 44px; }
 }
 
 /* Phones: stack dt/dd — the two-column grid with nowrap labels overflowed
    the card and clipped names/phones at the viewport edge. */
 @media (max-width: 540px) {
-  .reqList { grid-template-columns: 1fr; gap: 2px 0; }
+  .reqList { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
   .reqList dt { white-space: normal; margin-top: 12px; }
   .reqList dt:first-child { margin-top: 0; }
 }

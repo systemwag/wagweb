@@ -1,3 +1,4 @@
+import { requireAdminPage } from '@/lib/admin-auth';
 import { createServiceClient } from '@/lib/supabase-server';
 import { isSupabaseConfigured } from '@/lib/data';
 import ContactsTable, { type AdminContact } from '@/components/Admin/ContactsTable';
@@ -30,6 +31,7 @@ async function getContacts(): Promise<{ contacts: AdminContact[]; error: string 
 }
 
 export default async function AdminContactsPage() {
+  await requireAdminPage();
   const { contacts, error } = await getContacts();
   const fresh = contacts.filter((c) => (c.status ?? 'new') === 'new').length;
 

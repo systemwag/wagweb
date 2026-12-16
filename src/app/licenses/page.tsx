@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Footer from '@/components/Footer/Footer';
+import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import LicenseCards from './LicenseCards';
 import AccreditationCards from './AccreditationCards';
 import styles from './licenses.module.css';
@@ -15,6 +16,7 @@ export default function LicensesPage() {
     <>
       <main className={styles.main}>
         <section className={`${styles.hero} filmgrain`}>
+          <PhotoBackdrop src="/images/bg/9-desktop.webp" mobile="/images/bg/9-mobile.webp" variant="hero" />
           <div className="hero-hairline" aria-hidden="true" />
           <div className="container hero-parallax">
             <span className="section-label hero-reveal-1">Документы</span>

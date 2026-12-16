@@ -6,10 +6,11 @@
  * public/portfolio.pdf — the file the public Hero/services buttons download.
  * (The react-pdf "quick" engine was removed 2026-06-11.)
  */
+import { requireAdminPage } from '@/lib/admin-auth';
 import { buildGeoIndex } from '@/lib/geo/works';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { getProjects, getDesignProjects, getMaintenanceProjects } from '@/lib/data';
+import { getAdminProjects, getAdminMaintenance, getAdminDesign } from '@/lib/admin-data';
 import { PortfolioClient } from './PortfolioClient';
 
 export const dynamic = 'force-dynamic';
@@ -18,10 +19,11 @@ export const dynamic = 'force-dynamic';
 const DISPLAY = { smr: 49, pd: 87, registry: 136 };
 
 export default async function AdminPortfolioPage() {
+  await requireAdminPage();
   const [projects, design, maintenance] = await Promise.all([
-    getProjects(),
-    getDesignProjects(),
-    getMaintenanceProjects(),
+    getAdminProjects(),
+    getAdminDesign(),
+    getAdminMaintenance(),
   ]);
 
   const pdfPath = path.join(process.cwd(), 'public', 'portfolio.pdf');

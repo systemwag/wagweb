@@ -5,26 +5,8 @@
   padding: var(--space-3xl) 0 var(--space-2xl);
   border-bottom: 1px solid var(--glass-border);
   position: relative;
-  overflow: hidden;
-}
-
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(to bottom, #04060C 0%, #04060C 5%, rgba(4,6,12,0.6) 35%, rgba(4,6,12,0.6) 65%, #04060C 95%, #04060C 100%),
-    /* Левый скрим — текстовый блок читается поверх фотографии */
-    linear-gradient(90deg, rgba(4,6,12,0.9) 0%, rgba(4,6,12,0.6) 38%, rgba(4,6,12,0.15) 68%, transparent 85%),
-    url('/images/7.webp');
-  background-size: cover;
-  background-position: center;
-  width: 120%;
-  left: -10%;
-  animation: heroKenBurns 36s ease-in-out infinite -8s;
-  will-change: transform;
-  pointer-events: none;
+  isolation: isolate;
+  overflow: clip;
 }
 
 .heroTitle {
@@ -90,11 +72,11 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   transition: var(--t-base);
-  animation: fadeInUp 0.5s var(--ease-out) both;
 }
 
 .card:hover {

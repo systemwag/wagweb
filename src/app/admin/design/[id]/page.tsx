@@ -1,14 +1,16 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getDesignProjectById } from '@/lib/data';
+import { requireAdminPage } from '@/lib/admin-auth';
+import { getAdminDesign } from '@/lib/admin-data';
 import DesignProjectForm from '@/components/Admin/DesignProjectForm';
 import styles from '@/components/Admin/admin.module.css';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EditDesignProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
-  const project = await getDesignProjectById(Number(id));
+  const project = (await getAdminDesign()).find(p => p.id === Number(id));
   if (!project) notFound();
 
   return (

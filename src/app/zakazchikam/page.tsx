@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
-import { BIN, LEGAL_NAME, ADDRESS, PHONE, PHONE_HREF, EMAIL, LICENSES, ACCREDITATIONS_VALID_UNTIL } from '@/lib/company-facts';
+import { BIN, LEGAL_NAME_FULL, ADDRESS, PHONE, PHONE_HREF, EMAIL, LICENSES, ACCREDITATIONS_VALID_UNTIL } from '@/lib/company-facts';
 import styles from './zakazchikam.module.css';
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const requisites = [
-  { label: 'Полное наименование', value: LEGAL_NAME },
+  { label: 'Полное наименование', value: LEGAL_NAME_FULL },
   { label: 'БИН', value: BIN },
   { label: 'Юридический адрес', value: ADDRESS },
   { label: 'Банк', value: 'АО «Банк ЦентрКредит»' },
@@ -25,11 +25,11 @@ const requisites = [
 const documents = [
   {
     name: 'Лицензия на СМР — I категория',
-    detail: `№ ${LICENSES.smr.number} · первичная выдача ${LICENSES.smr.firstIssued} · бессрочная`,
+    detail: `№ ${LICENSES.smr.number} от ${LICENSES.smr.issued} · первичная выдача ${LICENSES.smr.firstIssued} · бессрочная`,
   },
   {
     name: 'Лицензия на проектную деятельность — I категория',
-    detail: `№ ${LICENSES.pd.number} · первичная выдача ${LICENSES.pd.firstIssued} · бессрочная`,
+    detail: `№ ${LICENSES.pd.number} от ${LICENSES.pd.issued} · первичная выдача ${LICENSES.pd.firstIssued} · бессрочная`,
   },
   {
     name: 'Лицензия — охрана окружающей среды',
@@ -47,6 +47,10 @@ const documents = [
     name: 'Аккредитация — управление проектами',
     detail: `№ KZ29VWC00283701 · до ${ACCREDITATIONS_VALID_UNTIL}`,
   },
+  {
+    name: 'Аккредитация компании группы — технический надзор, I уровень',
+    detail: `ТОО «Global Construction Project» · № KZ02VWC00283702 · до ${ACCREDITATIONS_VALID_UNTIL}`,
+  },
 ];
 
 export default function ZakazchikamPage() {
@@ -54,19 +58,19 @@ export default function ZakazchikamPage() {
     <>
       <main className={styles.main}>
 
-        <section className={styles.hero}>
+        <section className={`${styles.hero} blueprint-bg`}>
           <div className="container">
-            <span className="section-label">Заказчикам</span>
-            <h1 className={`heading-1 ${styles.title}`}>
+            <span className="section-label hero-reveal-1">Заказчикам</span>
+            <h1 className={`heading-1 ${styles.title} hero-reveal-2`}>
               Документы для<br />
               <span className="text-gradient-gold">квалификации</span>
             </h1>
-            <p className={styles.subtitle}>
+            <p className={`${styles.subtitle} hero-reveal-3`}>
               Всё, что нужно тендерному специалисту: реквизиты, лицензии,
-              аккредитации и подтверждение опыта — на одной странице
-              и одним архивом.
+              аккредитации и подтверждение опыта — на одной странице.
+              Сканы лицензий и аккредитаций — одним архивом.
             </p>
-            <div className={styles.heroActions}>
+            <div className={`${styles.heroActions} hero-reveal-4`}>
               <a href="/docs/wag-documents.zip" download className="btn btn-primary">
                 Скачать пакет документов (ZIP)
               </a>
@@ -79,7 +83,7 @@ export default function ZakazchikamPage() {
 
         <section className={styles.section}>
           <div className="container">
-            <div className={styles.grid}>
+            <div className={`reveal-group ${styles.grid}`}>
 
               <div className={`glass-card ${styles.card}`}>
                 <h2 className={styles.cardTitle}>Карточка предприятия</h2>
@@ -110,7 +114,7 @@ export default function ZakazchikamPage() {
 
             </div>
 
-            <div className={styles.proofRow}>
+            <div className={`reveal-group ${styles.proofRow}`}>
               <div className={`glass-card ${styles.proofCard}`}>
                 <h3 className={styles.proofTitle}>Подтверждение опыта</h3>
                 <p className={styles.proofDesc}>
@@ -133,7 +137,7 @@ export default function ZakazchikamPage() {
               </div>
             </div>
 
-            <div className={styles.cta}>
+            <div className={`reveal ${styles.cta}`}>
               <p className={styles.ctaText}>
                 Нужны заверенные копии или справки по конкретному тендеру?
                 Ответим в течение одного рабочего дня.

@@ -1,0 +1,70 @@
+.bar { display: none; }
+
+@media screen and (max-width: 768px) {
+  .bar {
+    --bar-height: 60px;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+    background: #080C16;
+    border-top: 1px solid rgba(212, 168, 67, 0.28);
+    transition:
+      translate var(--dur-ui) var(--ease-out),
+      visibility var(--dur-ui);
+  }
+
+  /* Подвал целиком прокручивается выше панели */
+  :global(body):has(> .bar) {
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
+  }
+
+  /* Прячется: поверх страницы окно (openLayer ставит inert), набирают текст
+     (экранная клавиатура), форма заявки уже на экране (метка ContactForm) */
+  .bar[inert],
+  :global(body):has(:is(input:not([type='checkbox'], [type='radio']), textarea, select):focus) > .bar,
+  :global(html[data-request-form]) .bar {
+    translate: 0 100%;
+    visibility: hidden;
+  }
+}
+
+/* Телефон боком: высота дороже, подпись встаёт рядом со значком */
+@media screen and (max-width: 768px) and (orientation: landscape) {
+  .bar { --bar-height: 48px; }
+  .bar .item { flex-direction: row; gap: 8px; }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: var(--bar-height);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgba(240, 242, 248, 0.82);
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-press) var(--ease-out);
+}
+
+.item svg { color: var(--gold); }
+.item:active,
+.item[aria-current] { color: var(--gold-light); }
+.item:focus-visible { outline-offset: -3px; }
+
+/* Заявка — главное действие */
+.item[data-accent] { color: var(--gold-light); font-weight: 700; }
+.item[data-accent] svg {
+  box-sizing: content-box;
+  padding: 3px 14px;
+  border-radius: var(--radius-full);
+  background: var(--gold);
+  color: #14100A;
+}
+.item[data-accent] { gap: 1px; }

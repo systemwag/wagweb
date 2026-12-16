@@ -1,0 +1,158 @@
+/* Одна разметка — две раскладки: .window и .page */
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'media' 'head' 'body' 'side';
+  align-content: start;
+}
+
+.head  { grid-area: head; }
+.media { grid-area: media; min-width: 0; }
+.body  { grid-area: body; min-width: 0; }
+.side  { grid-area: side; min-width: 0; }
+
+.category {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.section + .section { margin-top: var(--space-xl); }
+.body:empty { display: none; }
+
+.sectionTitle {
+  margin-bottom: 12px;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.text {
+  max-width: 68ch;
+  color: var(--text-primary);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) 1.2fr;
+  gap: 4px 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--glass-border);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.fact:first-child { padding-top: 0; }
+.fact dt { color: var(--text-secondary); }
+.fact dd { color: var(--text-primary); overflow-wrap: anywhere; }
+
+.sideTitle {
+  margin-bottom: 10px;
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tags li {
+  padding: 5px 12px;
+  border: 1px solid rgba(212, 168, 67, 0.25);
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.cta a { width: 100%; min-height: 48px; }
+
+/* ── Окно ── */
+.window .title { font-size: clamp(1.25rem, 5cqi, 1.6rem); }
+.window .head,
+.window .body,
+.window .side { padding-inline: 20px; }
+.window .head { padding-top: 22px; }
+.window .body { padding-top: 22px; }
+.window .side { padding-block: 26px 28px; }
+
+/* Фото — вплотную к краям окна: в него перетекает фото карточки */
+.window .media > div > div:first-child { border-radius: 0; }
+.window .media > div > [role='group'] { padding-inline: 20px; }
+
+/* Без фото заголовок стоит первым — отступ под крестик */
+.window:not([data-media]) .head { padding-top: 30px; padding-right: 72px; }
+
+@container card-window (min-width: 800px) {
+  .window {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'media head' 'media side' 'body side';
+  }
+  .window:not([data-media]) {
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'head side' 'body side';
+  }
+  .window .title { font-size: 1.5rem; }
+  .window .head,
+  .window .side { padding-inline: 32px; }
+  .window .body { padding: 28px 32px 32px; }
+  .window .head { padding: 30px 76px 0 32px; }
+  .window .side { padding-block: 24px 32px; }
+  .window:not([data-media]) .head { padding: 36px 32px 0; }
+  .window:not([data-media]) .side { padding-top: 72px; }
+  .window:not([data-media]) .title { font-size: 1.75rem; }
+  .window .media > div > [role='group'] { padding-inline: 32px 0; }
+}
+
+/* ── Своя страница ── */
+.page { gap: var(--space-xl) 64px; grid-template-areas: 'head' 'media' 'body' 'side'; }
+/* Без фото под заголовком не остаётся пустой строки */
+.page:not([data-media]) { grid-template-areas: 'head' 'body' 'side'; }
+.page:not([data-media]):has(> .body:empty) { grid-template-areas: 'head' 'side'; }
+.page .title { max-width: 900px; font-size: clamp(1.6rem, 3.6vw, 2.75rem); }
+
+@media (min-width: 901px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'head head' 'media side' 'body side';
+  }
+  .page:not([data-media]) {
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'head head' 'body side';
+  }
+}

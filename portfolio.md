@@ -6,7 +6,7 @@
 - **Год создания:** 2010
 - **Форма собственности:** Частная
 - **Адрес (Фактический и юридический):** Республика Казахстан, Актюбинская область, г. Актобе, улица Казангапа дом 57В, офис 34
-- **Email:** west_arlan-group@mail.ru
+- **Email:** west_arlan_group@mail.ru
 - **Сайт:** arlan-gr.kz
 - **Родственные подразделения:** WEST CAPITAL CONSTRUCTION LLP, GLOBAL CONSTRUCTION PROJECT WEST, ALTYN KYRAN.
 

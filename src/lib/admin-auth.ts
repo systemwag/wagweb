@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { NextResponse } from 'next/server';
 import { COOKIE_NAME, verifySessionToken } from '@/lib/admin-session';
 
@@ -20,6 +21,15 @@ export async function isAdmin(): Promise<boolean> {
 export async function requireAdmin(): Promise<NextResponse | null> {
   if (await isAdmin()) return null;
   return NextResponse.json({ ok: false, error: 'Не авторизовано' }, { status: 401 });
+}
+
+/**
+ * Guard for `/admin/*` pages: call it first, before reading any data. Next.js
+ * doesn't treat the proxy as an authorization boundary, and a layout isn't
+ * re-run on client navigation, so every page checks the session itself.
+ */
+export async function requireAdminPage(): Promise<void> {
+  if (!(await isAdmin())) redirect('/admin/login');
 }
 
 /** Safe error message — avoids leaking stack traces / non-Error internals. */

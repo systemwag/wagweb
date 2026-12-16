@@ -1,126 +1,19 @@
 .section {
-  padding: var(--space-md) 0 var(--space-3xl);
+  padding: var(--space-3xl) 0;
   position: relative;
-  overflow: hidden;
+  isolation: isolate;
+  overflow: clip;
 }
 
-.section::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to bottom, #04060C 0%, #04060C 5%, rgba(4,6,12,0.6) 35%, rgba(4,6,12,0.6) 65%, #04060C 95%, #04060C 100%), url('/images/Gemini_Generated_Image_nlvoxnlvoxnlvoxn.webp');
-  background-size: cover;
-  background-position: center;
-  width: 120%;
-  left: -10%;
-  animation: bgPan calc(var(--cycle) * 10) ease-in-out infinite calc(var(--cycle) * -6);
-}
-
-@keyframes bgPan {
-  0%   { transform: translateX(0); }
-  50%  { transform: translateX(-8%); }
-  100% { transform: translateX(0); }
-}
-
-/* Scroll-driven vertical drift — replaces the loop in supporting browsers */
-@supports (animation-timeline: view()) {
-  .section::after {
-    animation: bgParallax linear;
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
-  }
-  @keyframes bgParallax {
-    from { transform: translate(0, -8%); }
-    to   { transform: translate(-4%, 8%); }
-  }
-}
-
-/* ── Header — 2-col: title left, side-stats right ─────── */
-.sectionHeader {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-2xl);
-  align-items: end;
-  margin-bottom: var(--space-2xl);
-}
-
-.sectionHeaderLeft {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
+/* ── Header ───────────────────────────── */
+.sectionHeader { margin-bottom: 56px; }
 .sectionTitle { margin-top: var(--space-sm); }
-
-/* Side stats — quick scope-of-section reading */
-.sectionHeaderRight {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding-bottom: 6px;
-}
-
-.sideStat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 80px;
-}
-
-.sideStatNum {
-  font-family: 'Outfit', var(--font-heading);
-  font-size: clamp(1.6rem, 2.4vw, 2.4rem);
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-.sideStatLabel {
-  font-family: var(--font-heading);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  margin-top: 6px;
-}
-
-.sideStatDivider {
-  width: 1px;
-  height: 36px;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-@media (max-width: 900px) {
-  .sectionHeader {
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
-  }
-  .sectionHeaderRight {
-    padding-bottom: 0;
-  }
-}
-
-@media (max-width: 540px) {
-  .sectionHeaderRight {
-    gap: var(--space-sm);
-  }
-  .sideStat {
-    min-width: 60px;
-  }
-}
 
 /* ── Direction cards ──────────────────── */
 .directions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-lg);
-  margin-bottom: var(--space-2xl);
 }
 
 /* ── Catalog CTA strip — gateway to /services ──────────── */
@@ -141,21 +34,13 @@
   );
 }
 
-/* The catalog button uses global .btn .btn-outline (animated conic border)
+/* The catalog button uses global .btn .btn-outline (контурная кнопка)
    plus custom uppercase typography to match the section's premium voice */
 .catalogBtn {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-size: 0.78rem;
   padding: 14px 28px;
-}
-
-.catalogBtn svg {
-  transition: transform var(--t-base);
-}
-
-.catalogBtn:hover svg {
-  transform: translateX(4px);
 }
 
 @media (max-width: 700px) {
@@ -175,11 +60,6 @@
   }
 }
 
-@keyframes svcStripePulse {
-  0%, 100% { opacity: 0.55; }
-  50%       { opacity: 1; }
-}
-
 .dirCard {
   position: relative;
   padding: var(--space-xl) var(--space-xl) var(--space-xl);
@@ -190,57 +70,21 @@
       0deg, transparent, transparent 3px,
       rgba(255,255,255,0.011) 3px, rgba(255,255,255,0.011) 4px
     ),
-    rgba(4, 6, 14, 0.72);
-  overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  /* 3D-tilt от курсора (см. Tilt.tsx). Переменные обновляются на mousemove. */
-  transform: perspective(1000px)
-    rotateX(var(--tilt-x, 0deg))
-    rotateY(var(--tilt-y, 0deg))
-    scale3d(var(--tilt-scale, 1), var(--tilt-scale, 1), 1);
-  transform-style: preserve-3d;
-  will-change: transform;
+    rgba(5, 8, 17, 0.9);
+  overflow: clip;
   transition:
-    transform var(--t-base),
     box-shadow var(--t-base),
     border-color var(--t-base);
 }
 
-/* Вращающийся «луч» по периметру карточки —
- * conic-gradient + mask:xor для изоляции рамки.
- * @property делает custom property анимируемой. */
-@property --card-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes cardBeam {
-  to { --card-angle: 360deg; }
-}
-
+/* Цветная кромка сверху — код направления, как на чертёжной папке */
 .dirCard::before {
   content: '';
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--card-angle),
-    transparent 58%,
-    rgba(0, 196, 167, 0.55) 76%,
-    rgba(212, 168, 67, 0.95) 90%,
-    transparent 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
-  animation: cardBeam 5.5s linear infinite;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold) 0%, transparent 70%);
   pointer-events: none;
-  z-index: 2;
 }
 
 .dirCard::after {
@@ -255,21 +99,19 @@
 }
 
 .dirCard:hover {
-  /* transform управляется через 3D-tilt; здесь только shadow + border */
   box-shadow: var(--shadow-card-hover);
 }
 
 .dirCard_gold { border-color: rgba(212,168,67,0.2); }
 .dirCard_teal { border-color: rgba(0,196,167,0.15); }
 .dirCard_blue { border-color: rgba(79,132,255,0.15); }
-.dirCard_blue::before { animation-delay: -4.1s; }
+.dirCard_blue::before { background: linear-gradient(90deg, var(--blue) 0%, transparent 70%); }
 .dirCard_blue::after  { border-color: transparent transparent rgba(79,132,255,0.18) transparent; }
 .dirCard_blue:hover { border-color: rgba(79,132,255,0.32); box-shadow: var(--shadow-card-hover), 0 8px 32px rgba(79,132,255,0.22); }
 .dirCard_blue .dirCardGlow { background: radial-gradient(circle, rgba(79,132,255,0.10) 0%, transparent 70%); }
 .dirCard_blue .dirLabel { color: var(--blue); }
 
-/* Teal-вариант — луч начинает оборот со смещением (визуальная асимметрия) */
-.dirCard_teal::before { animation-delay: -2.75s; }
+.dirCard_teal::before { background: linear-gradient(90deg, var(--teal) 0%, transparent 70%); }
 .dirCard_teal::after  { border-color: transparent transparent rgba(0,196,167,0.18) transparent; }
 
 .dirCard_gold:hover { border-color: rgba(212,168,67,0.38); box-shadow: var(--shadow-card-hover), var(--shadow-gold); }
@@ -289,11 +131,6 @@
 .dirIcon {
   margin-bottom: var(--space-lg);
   display: flex;
-}
-
-.dirIcon svg {
-  filter: drop-shadow(0 0 16px currentColor);
-  opacity: 0.9;
 }
 
 .dirIcon_gold { color: var(--gold); }
@@ -443,105 +280,6 @@
 .dot_teal { background: var(--teal); box-shadow: 0 0 6px var(--teal); }
 .dot_blue { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
 
-.btnTeal {
-  background: transparent;
-  color: #fff;
-  font-weight: 700;
-}
-
-.btnTeal:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 36px rgba(0,196,167,0.2);
-}
-
-/* ── Services grid ────────────────────── */
-.servicesHeader {
-  margin-bottom: var(--space-xl);
-}
-
-.servicesTitle { color: var(--text-primary); }
-
-.servicesGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-md);
-}
-
-.serviceCard {
-  position: relative;
-  padding: var(--space-xl) var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  background:
-    repeating-linear-gradient(
-      0deg, transparent, transparent 3px,
-      rgba(255,255,255,0.011) 3px, rgba(255,255,255,0.011) 4px
-    ),
-    rgba(4, 6, 14, 0.72);
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(212,168,67,0.12);
-  overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.serviceCard::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--gold) 0%, transparent 65%);
-  animation: svcStripePulse 3s ease-in-out infinite -0.5s;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.serviceCard::after {
-  content: '';
-  position: absolute;
-  bottom: 0; right: 0;
-  width: 0; height: 0;
-  border-style: solid;
-  border-width: 0 0 14px 14px;
-  border-color: transparent transparent rgba(212,168,67,0.18) transparent;
-  pointer-events: none;
-}
-
-.serviceIcon {
-  font-size: 2rem;
-  margin-bottom: var(--space-xs);
-}
-
-.serviceTag {
-  display: inline-block;
-  font-family: var(--font-heading);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold);
-  background: var(--gold-dim);
-  border: 1px solid rgba(212,168,67,0.2);
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
-  width: fit-content;
-}
-
-.serviceTitle {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.35;
-}
-
-.serviceDesc {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  line-height: 1.65;
-}
-
 /* ── Responsive ───────────────────────── */
 @media (max-width: 1100px) {
   .directions { grid-template-columns: 1fr 1fr; }
@@ -549,9 +287,5 @@
 
 @media (max-width: 900px) {
   .directions { grid-template-columns: 1fr; }
-  .servicesGrid { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 540px) {
-  .servicesGrid { grid-template-columns: 1fr; }
-}

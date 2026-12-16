@@ -1,7 +1,8 @@
 .form {
+  --gap: var(--space-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--gap);
 }
 
 /* ── Row ──────────────────────────────── */
@@ -39,12 +40,17 @@
   border-radius: var(--radius-md);
   padding: 13px 16px;
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: 1rem; /* не меньше 16px: иначе iOS приближает страницу при вводе */
   color: var(--text-primary);
-  transition: var(--t-base);
+  transition: border-color var(--t-base), background-color var(--t-base), box-shadow var(--t-base);
   outline: none;
-  resize: none;
 }
+
+.input { min-height: 50px; }
+.textarea { min-height: 132px; resize: vertical; }
+
+/* Список вариантов рисует система: без этого в Windows он белый по белому */
+.input option { background: #0B101C; color: var(--text-primary); }
 
 .input::placeholder,
 .textarea::placeholder {
@@ -53,9 +59,21 @@
 
 .input:focus,
 .textarea:focus {
-  border-color: rgba(212, 168, 67, 0.45);
+  border-color: var(--gold);
   background: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.08);
+  box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.25);
+}
+
+.input[aria-invalid],
+.textarea[aria-invalid] { border-color: var(--error); }
+
+.input[aria-invalid]:focus,
+.textarea[aria-invalid]:focus { box-shadow: 0 0 0 3px rgba(255, 80, 80, 0.22); }
+
+.fieldError {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #FF7A7A;
 }
 
 .input:disabled,
@@ -63,6 +81,9 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Пустая область сообщений не должна оставлять двойной отступ */
+.live:not(:has(.feedback)) { margin-top: calc(-1 * var(--gap)); }
 
 /* ── Feedback ─────────────────────────── */
 .feedback {
@@ -74,6 +95,8 @@
   font-size: 0.88rem;
   line-height: 1.5;
 }
+
+.feedbackPhone { color: inherit; font-weight: 600; text-decoration: underline; white-space: nowrap; }
 
 .feedbackIcon {
   flex-shrink: 0;
@@ -128,10 +151,14 @@
   display: block;
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(7, 11, 20, 0.3);
-  border-top-color: #070B14;
+  border: 2px solid rgba(20, 16, 10, 0.3);
+  border-top-color: #14100A;
   border-radius: 50%;
-  animation: rotateSlow 0.7s linear infinite;
+  animation: spinnerTurn 0.7s linear infinite;
+}
+
+@keyframes spinnerTurn {
+  to { transform: rotate(360deg); }
 }
 
 /* ── Privacy ──────────────────────────── */
@@ -148,14 +175,12 @@
 }
 
 /* ── Responsive ───────────────────────── */
-@media (max-width: 768px) {
-  /* 16px prevents iOS Safari from auto-zooming on input focus */
-  .input,
-  .textarea { font-size: 16px; }
-}
-
 @media (max-width: 540px) {
+  .form { --gap: var(--space-md); }
   .row { grid-template-columns: 1fr; }
+  .label { font-size: 0.9rem; }
+  .privacy { font-size: 0.85rem; }
+  .privacy a { padding: 6px 0; }
 }
 
 /* Honeypot — visually removed, still in the accessibility-hidden DOM for bots */

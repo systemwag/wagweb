@@ -7,40 +7,14 @@
 .hero {
   position: relative;
   padding: var(--space-3xl) 0 var(--space-2xl);
-  overflow: hidden;
+  isolation: isolate;
+  overflow: clip;
 }
 
-/* Фото-слой на ::before, чтобы ::after остался за глобальным .filmgrain */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to bottom,
-    #04060C 0%,
-    #04060C 5%,
-    rgba(4,6,12,0.55) 35%,
-    rgba(4,6,12,0.55) 65%,
-    #04060C 95%,
-    #04060C 100%
-  ),
-  /* Left-side scrim — keeps the heading off the person's face and readable */
-  linear-gradient(90deg, rgba(4,6,12,0.9) 0%, rgba(4,6,12,0.6) 38%, rgba(4,6,12,0.15) 68%, transparent 85%),
-  url('/images/Gemini_Generated_Image_ruq4dwruq4dwruq4.webp');
-  background-size: cover;
-  /* Photo layer shifted: subject moves right, clear of the title block */
-  background-position: center, center, 35% center;
-  width: 120%;
-  left: -10%;
-  /* Медленный Ken Burns (глобальный keyframe из globals.css) */
-  animation: heroKenBurns 36s ease-in-out infinite -10s;
-  will-change: transform;
-  pointer-events: none;
-}
-
+/* Две строки: «Выполненные / проектные работы» */
 .heroTitle {
   margin: var(--space-md) 0 var(--space-lg);
-  max-width: 700px;
+  max-width: 1000px;
 }
 
 .heroDesc {
@@ -75,11 +49,6 @@
   margin-bottom: 28px;
 }
 
-@keyframes designStripePulse {
-  0%, 100% { opacity: 0.55; }
-  50%       { opacity: 1; }
-}
-
 .statCard {
   --stripe-color: var(--gold);
   position: relative;
@@ -100,14 +69,14 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Animated top stripe */
+/* Цветная полоса сверху */
 .statCard::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--stripe-color) 0%, transparent 65%);
-  animation: designStripePulse 3s ease-in-out infinite;
+  opacity: 0.8;
   pointer-events: none;
   z-index: 1;
 }
@@ -136,7 +105,6 @@
 }
 
 .statCard_design { --stripe-color: var(--teal); }
-.statCard_design::before { animation-delay: -1s; }
 .statCard_design::after  { border-color: transparent transparent rgba(0,196,167,0.18) transparent; }
 .statCard_design:hover,
 .statCardActive.statCard_design {
@@ -144,7 +112,6 @@
 }
 
 .statCard_documentation { --stripe-color: var(--text-muted); }
-.statCard_documentation::before { animation-delay: -2s; }
 .statCard_documentation::after  { border-color: transparent transparent rgba(255,255,255,0.1) transparent; }
 .statCard_documentation:hover,
 .statCardActive.statCard_documentation {
@@ -152,7 +119,6 @@
 }
 
 .statCard_feasibility { --stripe-color: var(--blue); }
-.statCard_feasibility::before { animation-delay: -1.5s; }
 .statCard_feasibility::after  { border-color: transparent transparent rgba(79,132,255,0.18) transparent; }
 .statCard_feasibility:hover,
 .statCardActive.statCard_feasibility {
@@ -329,39 +295,43 @@
   overflow: hidden;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
+/* Колонки шапки и строк — одни и те же */
+.tableHead,
+.row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 164px minmax(0, 1.1fr) 24px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
 }
 
 /* ── Table head ────────────────────────────────────────── */
-.th {
+.tableHead {
   font-family: var(--font-heading);
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--text-muted);
-  padding: 13px 16px;
-  text-align: left;
+  border-left: 3px solid transparent;
   border-bottom: 1px solid rgba(255,255,255,0.06);
   background: rgba(255,255,255,0.015);
-  white-space: nowrap;
-  user-select: none;
 }
 
-.thSortable {
+.thButton {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 0.15s;
 }
 
-.thSortable:hover { color: var(--text-secondary); }
+.thButton:hover { color: var(--text-secondary); }
 .thActive { color: var(--gold) !important; }
-
-.thNum      { width: 68px; }
-.thCat      { width: 180px; }
-.thWorks    { width: 40%; }
-.thChevron  { width: 44px; }
 
 .sortIndicator {
   display: inline-flex;
@@ -372,52 +342,51 @@
 }
 
 /* ── Rows ──────────────────────────────────────────────── */
-.row {
+.record {
+  --accent: #D4A843;
+  border-left: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
   border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: border-left-color 0.15s;
+  interpolate-size: allow-keywords;
+}
+
+.record_design        { --accent: #00C4A7; }
+.record_documentation { --accent: #8892A4; }
+.record_feasibility   { --accent: #4F84FF; }
+
+.record:last-of-type { border-bottom: none; }
+.record:hover { border-left-color: var(--accent); }
+.record[open] { background: color-mix(in srgb, var(--accent) 3%, transparent); }
+
+.record::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--dur-panel) var(--ease-out),
+    content-visibility var(--dur-panel) allow-discrete;
+}
+.record[open]::details-content { block-size: auto; }
+
+.row {
   cursor: pointer;
+  list-style: none;
   transition: background 0.15s;
 }
-
-.row:last-of-type  { border-bottom: none; }
-.row:hover         { background: rgba(255,255,255,0.025); }
-.rowOpen           { background: rgba(255,255,255,0.02); }
-
-/* Category left-border accent via first-child border */
-.row_full-cycle    td:first-child { border-left: 3px solid rgba(212,168,67,0.55); }
-.row_design        td:first-child { border-left: 3px solid rgba(0,196,167,0.55); }
-.row_documentation td:first-child { border-left: 3px solid rgba(255,255,255,0.1); }
-.row_feasibility   td:first-child { border-left: 3px solid rgba(79,132,255,0.55); }
-
-.row_full-cycle:hover    td:first-child { border-left-color: #D4A843; }
-.row_design:hover        td:first-child { border-left-color: #00C4A7; }
-.row_documentation:hover td:first-child { border-left-color: rgba(255,255,255,0.3); }
-.row_feasibility:hover   td:first-child { border-left-color: #4F84FF; }
-
-.table td {
-  padding: 12px 16px;
-  vertical-align: middle;
-}
-
-/* ── Number badge ──────────────────────────────────────── */
-.tdNum { padding-left: 13px !important; }
+.row::-webkit-details-marker { display: none; }
+.row:hover { background: rgba(255,255,255,0.025); }
+.row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 
 .numBadge {
-  display: inline-block;
+  justify-self: start;
   font-family: 'Courier New', monospace;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   padding: 2px 7px;
   border-radius: 4px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
-
-.numBadge_full-cycle    { color: #D4A843; background: rgba(212,168,67,0.08); }
-.numBadge_design        { color: #00C4A7; background: rgba(0,196,167,0.08); }
-.numBadge_documentation { color: var(--text-muted); background: rgba(255,255,255,0.05); }
-.numBadge_feasibility   { color: #4F84FF; background: rgba(79,132,255,0.08); }
-
-/* ── Client cell ───────────────────────────────────────── */
-.tdClient { max-width: 300px; }
 
 .clientName {
   font-size: 0.86rem;
@@ -443,6 +412,9 @@
    Работы, у которых есть листы, идут карточками над таблицей —
    по образцу сетки СМР на /projects. Остальной реестр остаётся
    таблицей: сотню строк карточками не показать. */
+
+/* Короткая выборка не подтягивает страницу вверх */
+.results { overflow-anchor: none; min-height: calc(100dvh - 300px); }
 
 .showcase {
   margin-bottom: var(--space-2xl);
@@ -490,6 +462,8 @@
 }
 
 .dCard {
+  position: relative;
+  height: 100%;
   display: flex;
   flex-direction: column;
   background: rgba(13,18,34,0.45);
@@ -498,12 +472,6 @@
   overflow: hidden;
   text-decoration: none;
   transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-  animation: dCardIn 0.5s ease both;
-}
-
-@keyframes dCardIn {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
 .dCard:hover {
@@ -633,7 +601,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dCard,
   .dCardImageReal,
-  .dCardArrow svg { transition: none; animation: none; }
+  .dCardArrow svg { transition: none; }
   .dCard:hover { transform: none; }
   .dCard:hover .dCardImageReal { transform: none; }
 }
@@ -670,12 +638,13 @@
 .badgeDot_feasibility   { background: #4F84FF; }
 
 /* ── Works cell ────────────────────────────────────────── */
-.tdWorks { color: var(--text-secondary); }
-
-.workPrimary {
+.tdWorks {
   font-size: 0.82rem;
   line-height: 1.5;
+  color: var(--text-secondary);
 }
+
+.record[open] .moreTag { visibility: hidden; }
 
 .moreTag {
   display: inline-block;
@@ -695,17 +664,14 @@
 .moreTag_feasibility   { color: #4F84FF; background: rgba(79,132,255,0.1);  border: 1px solid rgba(79,132,255,0.2); }
 
 /* ── Chevron ───────────────────────────────────────────── */
-.tdChevron { text-align: center; }
-
 .chevron {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 24px; height: 24px;
   border-radius: 50%;
   color: var(--text-muted);
   border: 1px solid rgba(255,255,255,0.08);
-  transition: transform 0.22s ease, border-color 0.15s, color 0.15s;
+  transition: transform var(--dur-panel) var(--ease-out), border-color 0.15s, color 0.15s;
 }
 
 .row:hover .chevron {
@@ -713,33 +679,17 @@
   border-color: rgba(255,255,255,0.15);
 }
 
-.chevronOpen {
+.record[open] .chevron {
   transform: rotate(180deg);
   color: var(--gold);
   border-color: rgba(212,168,67,0.3);
 }
 
-/* ── Expand row ────────────────────────────────────────── */
-@keyframes expandSlide {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
+.expandContent { padding: 8px 24px 20px 84px; }
 
-.expandRow { border-bottom: 1px solid rgba(255,255,255,0.04); }
-
-.expandCell {
-  padding: 0 !important;
-  border-left: 3px solid transparent;
-}
-
-.expandCell_full-cycle    { border-left-color: rgba(212,168,67,0.4); background: rgba(212,168,67,0.025); }
-.expandCell_design        { border-left-color: rgba(0,196,167,0.4);  background: rgba(0,196,167,0.025); }
-.expandCell_documentation { border-left-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.01); }
-.expandCell_feasibility   { border-left-color: rgba(79,132,255,0.4);  background: rgba(79,132,255,0.025); }
-
-.expandContent {
-  padding: 16px 24px 20px 68px;
-  animation: expandSlide 0.2s ease forwards;
+@media (prefers-reduced-motion: reduce) {
+  .record::details-content,
+  .chevron { transition: none; }
 }
 
 .worksList {
@@ -762,12 +712,9 @@
   letter-spacing: 0.06em;
   flex-shrink: 0;
   width: 22px;
+  color: color-mix(in srgb, var(--accent) 75%, transparent);
 }
 
-.worksIndex_full-cycle    { color: rgba(212,168,67,0.7); }
-.worksIndex_design        { color: rgba(0,196,167,0.7); }
-.worksIndex_documentation { color: rgba(255,255,255,0.25); }
-.worksIndex_feasibility   { color: rgba(79,132,255,0.7); }
 
 .worksText {
   font-size: 0.82rem;
@@ -882,11 +829,13 @@
   .controls { flex-direction: column; align-items: stretch; }
   .searchWrap { margin-left: 0; }
   .search { width: 100%; }
-  .thCat  { display: none; }
-  .tdCat  { display: none; }
-  .thWorks { display: none; }
+  .tableHead,
+  .row { grid-template-columns: 40px minmax(0, 1fr) 24px; gap: 12px; }
+  .thCat,
+  .tdCat,
+  .thWorks,
   .tdWorks { display: none; }
-  .expandContent { padding-left: 44px; }
+  .expandContent { padding-left: 68px; }
 }
 
 @media (max-width: 600px) {
@@ -899,5 +848,19 @@
 
 @media (max-width: 420px) {
   .statsStrip { grid-template-columns: 1fr 1fr; }
-  .expandContent { padding-left: 20px; }
+  .expandContent { padding-left: 16px; }
 }
+
+/* Список работ на бумаге раскрыт целиком — кнопка и «+3» там лишние */
+@media print {
+  .cardLink,
+  .moreTag,
+  .tdWorks,
+  .chevron { display: none; }
+
+  .row { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .tdCat { display: block; }
+  .expandContent { padding: 0 0 10px 56px; }
+}
+
+.tableWrap .showcaseHead { margin-bottom: 12px; padding: 16px 16px 0; }

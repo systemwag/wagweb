@@ -1,36 +1,14 @@
-import type { Metadata } from 'next';
-import { Space_Grotesk, Onest, Outfit } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import './fonts';
 import './globals.css';
-import GlobalAnim from '@/components/ui/GlobalAnim';
+import './transitions.css';
+import './print-site.css';
 import HeaderWrapper from '@/components/Header/HeaderWrapper';
-import SmoothScroll from '@/components/ui/SmoothScroll';
-import Tilt from '@/components/ui/Tilt';
-import CursorLogo from '@/components/ui/CursorLogo';
+import PageTransition from '@/components/Overlay/PageTransition';
+import WindowHost from '@/components/Overlay/WindowHost';
 import { SITE_URL } from '@/lib/site';
+import { EMAIL } from '@/lib/company-facts';
 import { jsonLdHtml } from '@/lib/json-ld';
-
-/* Space Grotesk and Outfit have no Cyrillic subset; Russian/Kazakh glyphs
-   automatically fall back to Onest in the CSS font-family chain. */
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-  variable: '--font-heading',
-});
-
-const onest = Onest({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['300', '400', '500', '600', '700'],
-  display: 'swap',
-  variable: '--font-body',
-});
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['700', '800', '900'],
-  display: 'swap',
-  variable: '--font-display',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -79,6 +57,13 @@ export const metadata: Metadata = {
   },
 };
 
+/* viewport-fit=cover: иначе env(safe-area-inset-*) всегда ноль и нижняя панель
+   телефона ложится под полоску «домой». */
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+  themeColor: '#04060C',
+};
+
 const jsonLd = {
   '@context': 'https://schema.org',
   // ProfessionalService — подтип LocalBusiness и Organization: даёт локальную
@@ -90,7 +75,7 @@ const jsonLd = {
   logo: `${SITE_URL}/icon.svg`, // raster logo.png not yet available; SVG icon is the canonical mark
   image: `${SITE_URL}/opengraph-image`,
   description:
-    'Проектирование и строительство инженерной и железнодорожной инфраструктуры в Казахстане. Полный цикл: от изысканий до сдачи объекта «под ключ».',
+    'Проектирование, строительство и обслуживание инженерных сетей, промышленных и транспортных объектов в Казахстане. Полный цикл: от изысканий до сдачи объекта «под ключ».',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Актобе',
@@ -99,11 +84,11 @@ const jsonLd = {
     streetAddress: 'ул. Казангапа дом 57В, офис 34',
   },
   telephone: '+7-7132-538-288',
-  email: 'west_arlan-group@mail.ru',
+  email: EMAIL,
   contactPoint: {
     '@type': 'ContactPoint',
     telephone: '+7-7132-538-288',
-    email: 'west_arlan-group@mail.ru',
+    email: EMAIL,
     contactType: 'customer service',
     availableLanguage: ['Russian', 'Kazakh'],
   },
@@ -120,10 +105,16 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const fontVars = `${spaceGrotesk.variable} ${onest.variable} ${outfit.variable}`;
+export default function RootLayout({
+  children,
+  modal,
+}: Readonly<{
+  children: React.ReactNode;
+  /** Карточка объекта окном поверх страницы — src/app/@modal */
+  modal: React.ReactNode;
+}>) {
   return (
-    <html lang="ru" data-scroll-behavior="smooth" className={fontVars}>
+    <html lang="ru">
       <head>
         {/* Plain <script>, not next/script: next/script renders nothing on the
             server, so crawlers that don't run JS (Yandex) would miss it. */}
@@ -134,12 +125,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
-        <SmoothScroll />
         <HeaderWrapper />
-        {children}
-        <GlobalAnim />
-        <Tilt />
-        <CursorLogo />
+        <WindowHost modal={modal}>
+          <PageTransition>{children}</PageTransition>
+        </WindowHost>
       </body>
     </html>
   );

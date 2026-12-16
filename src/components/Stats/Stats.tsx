@@ -1,7 +1,5 @@
-'use client';
-
+import type { CSSProperties } from 'react';
 import styles from './Stats.module.css';
-import AnimatedCounter from '@/components/ui/AnimatedCounter';
 
 interface StatItem {
   value: number;
@@ -25,18 +23,14 @@ const regalia = [
   'Обследование зданий — I–II уровни',
 ];
 
-function StatCell({ item, index }: { item: StatItem; index: number }) {
+function StatCell({ item }: { item: StatItem }) {
   return (
-    <div
-      className={styles.cell}
-      style={{ animationDelay: `${index * 0.12}s` }}
-    >
+    <div className={styles.cell}>
       <div className={styles.valueRow}>
-        <AnimatedCounter
-          target={item.value}
-          className={styles.value}
-          duration={2500}
-        />
+        {/* Настоящее число всегда в разметке; счёт — накладка из CSS */}
+        <span className={styles.value} style={{ '--target': item.value } as CSSProperties}>
+          <span className={styles.number}>{item.value}</span>
+        </span>
         <span className={styles.suffix}>{item.suffix}</span>
       </div>
       <div className={styles.label}>{item.label}</div>
@@ -57,13 +51,13 @@ export default function Stats({ registryTotal, years }: StatsProps) {
     <section className={styles.section}>
       <div className={`container ${styles.inner}`}>
 
-        <div className={styles.grid}>
-          {stats.map((item, i) => (
-            <StatCell key={item.label} item={item} index={i} />
+        <div className={`reveal-group ${styles.grid}`}>
+          {stats.map((item) => (
+            <StatCell key={item.label} item={item} />
           ))}
         </div>
 
-        <div className={styles.regalia} aria-label="Лицензии и аккредитации">
+        <div className={`reveal ${styles.regalia}`} aria-label="Лицензии и аккредитации">
           {regalia.map((item, i) => (
             <span key={item} className={styles.regaliaWrap}>
               <span className={styles.regaliaItem}>{item}</span>

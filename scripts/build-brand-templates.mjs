@@ -126,7 +126,7 @@ const KP_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>${KP_CS
     <div class="item">${iconPower}<div><div class="it">Энергетическая инфраструктура</div><div class="id">Линии электропередачи, подстанции, наружное освещение промышленных площадок.</div></div></div>
   </div>
   <div class="footer">
-    <div class="f">г. Актобе, ул. Казангапа 57В, офис 34 · +7 (7132) 53-82-88<br>west_arlan-group@mail.ru · <b>westarlangroup.kz</b></div>
+    <div class="f">г. Актобе, ул. Казангапа 57В, офис 34 · +7 (7132) 53-82-88<br>west_arlan_group@mail.ru · <b>westarlangroup.kz</b></div>
     <div class="qr">${qrSite}</div>
   </div>
 </div>
@@ -158,7 +158,7 @@ const KP_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>${KP_CS
   <div class="h2rule"></div>
   <div class="req">
     <b>ТОО «West Arlan Group»</b><br>БИН 100340009758<br>АО «Банк ЦентрКредит»<br>ИИК KZ298562203116437574 · БИК KCJBKZKX<br>
-    РК, Актюбинская обл., г. Актобе,<br>ул. Казангапа 57В, офис 34<br>+7 (7132) 53-82-88<br>west_arlan-group@mail.ru · westarlangroup.kz
+    РК, Актюбинская обл., г. Актобе,<br>ул. Казангапа 57В, офис 34<br>+7 (7132) 53-82-88<br>west_arlan_group@mail.ru · westarlangroup.kz
   </div>
   <div class="pnum">West Arlan Group · westarlangroup.kz · стр. 2 из 2</div>
 </div>
@@ -205,7 +205,7 @@ const CARD_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>${CAR
   <div class="contacts">
     <div><span class="lbl">тел</span> +7 (777) 669-99-89</div>
     <div><span class="lbl">офис</span> +7 (7132) 53-82-88</div>
-    <div><span class="lbl">почта</span> west_arlan-group@mail.ru</div>
+    <div><span class="lbl">почта</span> west_arlan_group@mail.ru</div>
     <div><span class="lbl">адрес</span> г. Актобе, ул. Казангапа 57В, оф. 34</div>
   </div>
 </div>

@@ -1,0 +1,19 @@
+.figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: var(--space-sm);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.caption b {
+  font-weight: 600;
+  color: var(--text-primary);
+}

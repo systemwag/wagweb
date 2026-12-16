@@ -83,37 +83,35 @@
   overflow: hidden;
 }
 
-.svg { display: block; width: 100%; height: auto; }
+.stage { position: relative; touch-action: pan-y; }
+/* Приближенную карту двигает палец; у края он снова прокручивает страницу (map-camera) */
+.stage[data-zoomed] { touch-action: none; cursor: grab; }
+.stage[data-zoomed]:active { cursor: grabbing; }
+
+.svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
 
 /* Соседние регионы — фон, чтобы Новотроицк не висел в пустоте */
 .neighbors path {
   fill: rgba(255, 255, 255, 0.022);
   stroke: rgba(255, 255, 255, 0.075);
-  stroke-width: 1;
+  stroke-width: calc(1px * var(--line, 1));
 }
 
 /* ── Контур страны ─────────────────────────────────────────── */
 .outline {
   fill: none;
   stroke: rgba(212, 168, 67, 0.5);
-  stroke-width: 1.6;
+  stroke-width: calc(1.6px * var(--line, 1));
   stroke-linejoin: round;
   pointer-events: none;
-  opacity: 0;
 }
 .outlineGlow {
   fill: none;
   stroke: rgba(212, 168, 67, 0.12);
-  stroke-width: 7;
+  stroke-width: calc(7px * var(--line, 1));
   stroke-linejoin: round;
   pointer-events: none;
-  opacity: 0;
 }
-.root[data-ready='true'] .outline,
-.root[data-ready='true'] .outlineGlow {
-  animation: outlineIn 1.1s var(--ease-draw) 0.35s forwards;
-}
-@keyframes outlineIn { to { opacity: 1; } }
 
 /* ── Подписи областей ──────────────────────────────────────── */
 /* Белёсый с тёмным ореолом: одинаково читается и на золотой заливке
@@ -129,11 +127,8 @@
   stroke-width: calc(2.5px * var(--m, 1));
   stroke-linejoin: round;
   pointer-events: none;
-  opacity: 0;
 }
-.root[data-ready='true'] .regionLabels { animation: labelIn 0.6s var(--ease-out) 0.9s forwards; opacity: 0; }
 .regionLabel[data-has='true'] { fill: rgba(255, 255, 255, 0.5); }
-.root[data-ready='true'] .regionLabel { opacity: 1; }
 
 /* ── Поводки раздвинутых узлов ─────────────────────────────── */
 .leaders line {
@@ -142,20 +137,15 @@
   stroke-dasharray: 2 2;
 }
 .leaders circle { fill: rgba(255, 255, 255, 0.5); }
-.root[data-ready='true'] .leaders { animation: labelIn 0.5s var(--ease-out) 1s forwards; opacity: 0; }
+.leaders { pointer-events: none; }
 
 /* ── Области ───────────────────────────────────────────────── */
 .region {
   fill: var(--fill);
   stroke: var(--stroke);
-  stroke-width: 1;
+  stroke-width: calc(1px * var(--line, 1));
   stroke-linejoin: round;
-  transition: fill var(--t-base), stroke var(--t-base), filter var(--t-base);
-  opacity: 0;
-}
-.root[data-ready='true'] .region {
-  animation: regionIn 0.5s var(--ease-out) forwards;
-  animation-delay: calc(var(--i) * 26ms);
+  transition: fill var(--t-base), stroke var(--t-base);
 }
 .region[data-has='true'] { cursor: pointer; }
 .region[data-has='true']:hover {
@@ -165,38 +155,21 @@
 .region[data-active='true'] {
   fill: color-mix(in srgb, var(--fill) 100%, var(--gold) 22%);
   stroke: var(--gold-light);
-  stroke-width: 1.6;
-  filter: drop-shadow(0 0 12px rgba(212, 168, 67, 0.35));
-}
-
-@keyframes regionIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: none; }
+  stroke-width: calc(2px * var(--line, 1));
 }
 
 /* ── Хабы ──────────────────────────────────────────────────── */
 .hub {
   cursor: pointer;
-  opacity: 0;
-  transform-box: fill-box;
   transition: opacity var(--t-base);
 }
-.root[data-ready='true'] .hub {
-  animation: hubIn 0.55s var(--ease-spring) forwards;
-  animation-delay: calc(600ms + var(--i) * 45ms);
-}
 .hub:focus-visible { outline: none; }
-.hub:focus-visible .hubHalo { stroke: var(--gold-light); stroke-width: 2; }
-
-@keyframes hubIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
+.hub:focus-visible .hubHalo { stroke: var(--gold-light); stroke-width: calc(2.5px * var(--m, 1)); }
 
 .hubHalo {
   fill: rgba(4, 6, 12, 0.55);
   stroke: rgba(255, 255, 255, 0.08);
-  stroke-width: 1;
+  stroke-width: calc(1px * var(--m, 1));
   transition: stroke var(--t-base);
 }
 .hubCore  { fill: rgba(4, 6, 12, 0.92); }
@@ -212,28 +185,12 @@
   pointer-events: none;
 }
 
-.hubPulse {
-  stroke: rgba(212, 168, 67, 0.4);
-  stroke-width: 1;
-  /* transform-box не наследуется: без него transform-origin:center берёт центр
-     всего viewBox, и пульс улетает в середину карты. */
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: hubPulse var(--cycle) var(--ease-out) infinite;
-}
-@keyframes hubPulse {
-  0%   { transform: scale(1);   opacity: 0.5; }
-  70%  { transform: scale(1.9); opacity: 0; }
-  100% { transform: scale(1.9); opacity: 0; }
-}
-
 .hub:hover .hubSeg,
-.hub[data-active='true'] .hubSeg { stroke-width: 5.5; }
+.hub[data-active='true'] .hubSeg { stroke-width: calc(5.5px * var(--m, 1)); }
 .hub:hover .hubHalo { stroke: rgba(212, 168, 67, 0.55); }
 .hub[data-active='true'] .hubHalo {
   stroke: var(--gold-light);
-  stroke-width: 2;
-  filter: drop-shadow(0 0 10px rgba(212, 168, 67, 0.5));
+  stroke-width: calc(2px * var(--m, 1));
 }
 
 .hubHit { cursor: pointer; }
@@ -248,15 +205,8 @@
   stroke-width: calc(3px * var(--m, 1));
   stroke-linejoin: round;
   pointer-events: none;
-  opacity: 0;
 }
 .hubLabel[data-strong='true'] { fill: var(--text-primary); font-size: calc(10.5px * var(--m, 1)); }
-.root[data-ready='true'] .hubLabel {
-  animation: labelIn 0.4s var(--ease-out) forwards;
-  animation-delay: calc(900ms + var(--i) * 45ms);
-}
-@keyframes labelIn { to { opacity: 1; } }
-
 /* ── Автопоказ: выноска и карточка ─────────────────────────── */
 .calloutLine path {
   stroke: var(--gold);
@@ -264,7 +214,6 @@
   stroke-linejoin: round;
   stroke-linecap: round;
   opacity: 0.75;
-  pathLength: 1;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: calloutDraw 0.5s var(--ease-draw) forwards;
@@ -333,18 +282,6 @@
 }
 @keyframes calloutProgress { from { width: 0; } to { width: 100%; } }
 
-/* На узкой ширине карточка в углу нечитаема — уводим её под карту */
-@media (max-width: 760px) {
-  .callout {
-    position: static !important;
-    width: auto !important;
-    height: auto !important;
-    margin: 0 var(--space-md) var(--space-md);
-    border-radius: var(--radius-md);
-  }
-  .calloutLine { display: none; }
-}
-
 /* ── Тултип ────────────────────────────────────────────────── */
 .tip {
   position: absolute;
@@ -373,7 +310,37 @@
 .tipKind[data-kind='maintenance'] { color: var(--c-maintenance); }
 .tipKind[data-kind='design']      { color: var(--c-design); }
 
-/* ── Легенда ───────────────────────────────────────────────── */
+/* ── Масштаб ───────────────────────────────────────────────── */
+.zoom {
+  position: absolute;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--glass-border-hover);
+  border-radius: var(--radius-md);
+  background: #0A0F1B;
+  overflow: clip;
+}
+.zoom button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text-primary);
+  transition: color var(--t-fast), background-color var(--t-fast);
+}
+.zoom button + button { border-top: 1px solid var(--glass-border); }
+.zoom button:disabled { opacity: 0.35; cursor: default; }
+.zoom button:focus-visible { outline-offset: -3px; }
+@media (hover: hover) {
+  .zoom button:not(:disabled):hover { color: var(--gold-light); background: var(--gold-dim); }
+}
+
+/* ── Легенда и строка под картой ───────────────────────────── */
+.listButton { display: none; }
+
 .legend {
   position: absolute;
   left: var(--space-md);
@@ -382,8 +349,8 @@
   flex-direction: column;
   gap: 5px;
   list-style: none;
-  font-size: 0.68rem;
-  color: var(--text-muted);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
   pointer-events: none;
 }
 .legend li { display: flex; align-items: center; gap: 7px; }
@@ -423,10 +390,11 @@
 
 .close {
   position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 26px;
-  height: 26px;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.06);
@@ -452,58 +420,37 @@
 
 .back {
   align-self: flex-start;
-  padding: 0;
-  margin-bottom: 6px;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: color var(--t-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: -4px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
 }
 .back:hover { color: var(--gold); }
 
 /* Рейтинг регионов */
 .regionList, .hubList, .workList { list-style: none; display: flex; flex-direction: column; }
-.regionList { gap: 2px; }
 
 .regionRow {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 26px;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px var(--space-md);
   width: 100%;
-  padding: 7px 8px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  cursor: pointer;
+  min-height: 60px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--glass-border);
   text-align: left;
-  transition: background var(--t-fast);
 }
-.regionRow:hover { background: var(--glass-bg); }
-
-.regionName {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.foreignTag {
-  margin-left: 5px;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.07);
-  font-size: 0.6rem;
-  color: var(--text-muted);
-}
+.regionName { font-size: 1rem; color: var(--text-primary); }
 
 .bar {
   display: flex;
   gap: 2px;
-  height: 7px;
+  grid-column: 1 / -1;
+  height: 5px;
   width: var(--w);
   min-width: 7px;
   border-radius: 2px;
@@ -516,7 +463,8 @@
 
 .regionCount {
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: 1.1rem;
+  font-weight: 600;
   color: var(--text-primary);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -609,13 +557,8 @@
 }
 .workMeta { font-size: 0.7rem; color: var(--text-muted); }
 
-/* Подсказка для тача: на телефоне ховера нет, а панель — основной интерфейс */
-.tapHint {
-  display: none;
-  padding: 0 var(--space-md) var(--space-md);
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
+/* Подсказка для тача: на телефоне ховера нет */
+.tapHint { display: none; }
 
 /* ── Сноска и отладка ──────────────────────────────────────── */
 .footnote {
@@ -639,48 +582,89 @@
 .debugList li { color: var(--text-secondary); line-height: 1.5; }
 .debugList b { color: var(--gold); font-weight: 500; }
 
-/* ── Конец вступления ──────────────────────────────────────────
-   Как только карта «въехала», staggered-анимации снимаются: дальше состав
-   узлов меняют фильтры, и повторный проигрыш выглядел бы как мигание. */
-.root[data-entered='true'] .region,
-.root[data-entered='true'] .hub,
-.root[data-entered='true'] .hubLabel,
-.root[data-entered='true'] .regionLabels,
-.root[data-entered='true'] .leaders,
-.root[data-entered='true'] .outline,
-.root[data-entered='true'] .outlineGlow {
-  animation: none;
-  opacity: 1;
+/* Выбор приглушает остальные узлы */
+.hub[data-dimmed='true'] { opacity: 0.28; }
+.hub[data-active='true'] { opacity: 1; }
+
+/* ── Вступление ──────────────────────────────────────────────
+   Карта видна и без скрипта, и без анимаций. Где браузер умеет запускать
+   движение прокруткой, маркеры один раз проявляются, когда карта вошла в кадр. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (timeline-trigger: --t view()) {
+    .stage {
+      timeline-trigger: --map view() cover 120px cover 100%;
+      trigger-scope: --map;
+    }
+    .hubs {
+      animation: hubsIn var(--dur-reveal) var(--ease-out) backwards;
+      animation-trigger: --map play-once;
+    }
+  }
 }
-/* Приглушение выбором должно перебивать правило выше */
-.root .hub[data-dimmed='true'] { opacity: 0.28; }
-.root .hub[data-active='true'] { opacity: 1; }
+@keyframes hubsIn { from { opacity: 0; } }
 
 /* ── Адаптив ───────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  /* На узком экране карточка занимает всю карту — иначе список нечитаем */
-  .sheet { left: var(--space-md); width: auto; }
+  .sheet { width: min(360px, 60%); }
+
+  /* Узкая карта: легенда под ней, а не поверх */
+  .under { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); }
+  .legend { position: static; flex-flow: row wrap; gap: 4px var(--space-md); }
 }
 
 @media (hover: none) {
-  .tapHint { display: block; }
+  .tapHint { display: block; font-size: 0.85rem; line-height: 1.45; color: var(--text-secondary); }
+  .zoom button { width: 44px; height: 44px; }
+  /* Размытие каждого маркера при щипке не успевает за пальцами */
+  .hubRing { filter: none; }
 }
 
-@media (max-width: 640px) {
+/* ── Телефон: карта во всю ширину экрана, список — листом снизу ── */
+@media (max-width: 768px) {
+  .root { gap: var(--space-md); }
+
   .toolbar { flex-direction: column; align-items: stretch; }
-  .toolbarMeta { order: -1; }
-  .legend { position: static; flex-direction: row; flex-wrap: wrap; padding: 0 var(--space-md) var(--space-md); }
-  .regionRow { grid-template-columns: 84px minmax(0, 1fr) 24px; }
-}
+  .toolbarMeta { order: -1; font-size: 0.95rem; }
+  .chips { display: grid; grid-template-columns: 1fr 1.15fr 1.4fr; gap: 6px; }
+  .chip { justify-content: center; gap: 6px; min-height: 44px; padding: 0 6px; font-size: 0.82rem; }
+  .chipDot { flex-shrink: 0; }
+  .chipCount { padding-left: 6px; margin-left: 0; }
 
-@media (prefers-reduced-motion: reduce) {
-  .root[data-ready='true'] .region,
-  .root[data-ready='true'] .hub,
-  .root[data-ready='true'] .hubLabel,
-  .root[data-ready='true'] .regionLabels,
-  .root[data-ready='true'] .leaders,
-  .root[data-ready='true'] .outline,
-  .root[data-ready='true'] .outlineGlow { animation: none; opacity: 1; }
-  .hubPulse { animation: none; opacity: 0; }
-  .tip { animation: none; }
+  .mapWrap {
+    margin-inline: calc(-1 * var(--space-md));
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .svg { height: clamp(260px, 76vw, 420px); }
+
+  .listButton {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    width: 100%;
+    min-height: 56px;
+    padding: 0 var(--space-md);
+    border-block: 1px solid var(--glass-border-hover);
+    background: rgba(212, 168, 67, 0.07);
+    color: var(--text-primary);
+    text-align: left;
+  }
+  .listLabel { flex: 1; font-size: 1rem; font-weight: 600; }
+  .listCount { font-size: 0.9rem; color: var(--text-secondary); white-space: nowrap; }
+  .listButton svg { color: var(--gold); }
+
+  /* Внутри листа — под палец */
+  .panelHead { gap: 2px; padding-right: 48px; }
+  .panelTitle { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+  .panelSub { font-size: 0.95rem; color: var(--text-secondary); }
+  .hubRow { min-height: 56px; padding: 0; border-bottom: 1px solid var(--glass-border); border-radius: 0; }
+  .hubRowName { font-size: 1rem; color: var(--text-primary); }
+  .kindPill { min-width: 28px; padding: 3px 7px; font-size: 0.85rem; }
+  .groupTitle { font-size: 0.8rem; }
+  .precision { font-size: 0.75rem; }
+  .work { min-height: 56px; padding: 10px 12px; }
+  .workTitle { font-size: 0.95rem; -webkit-line-clamp: 3; }
+  .workMeta { font-size: 0.82rem; }
+
+  .footnote { font-size: 0.85rem; }
 }

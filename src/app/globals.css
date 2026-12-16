@@ -1,5 +1,13 @@
-/* Fonts are loaded via next/font in layout.tsx (provides --font-heading,
-   --font-body, --font-display on <html>). Fallback chains live below. */
+/* Шрифты подключены в fonts.ts (локальные файлы). Здесь — только запасной
+   Arial, подогнанный под ширину Onest, чтобы текст не прыгал при загрузке. */
+@font-face {
+  font-family: 'Onest Fallback';
+  src: local('Arial');
+  ascent-override: 92.2%;
+  descent-override: 28.99%;
+  line-gap-override: 0%;
+  size-adjust: 105.2%;
+}
 
 /* ============================================
    DESIGN TOKENS
@@ -51,10 +59,12 @@
   /* WCAG AA ≥ 4.5:1 on --bg-primary (5.06:1) and on card bg (4.65:1) */
   --text-muted:         #75808F;
 
-  /* Typography fallbacks — next/font overrides these via html className */
-  --font-heading: 'Space Grotesk', system-ui, sans-serif;
-  --font-body:    'Onest', system-ui, sans-serif;
-  --font-display: 'Outfit', 'Space Grotesk', system-ui, sans-serif;
+  /* Шрифты: Space Grotesk / Outfit — латиница и цифры, кириллица и казахские
+     буквы — Onest. После каждого латинского шрифта обязан идти Onest, иначе
+     русские заголовки уходят в системный шрифт. */
+  --font-body:    'Onest', 'Onest Fallback', 'Noto Sans', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', var(--font-body);
+  --font-display: 'Outfit', var(--font-body);
 
   /* Spacing */
   --space-xs:  4px;
@@ -72,25 +82,41 @@
   --radius-xl:   24px;
   --radius-full: 999px;
 
-  /* ── Motion rhythm ────────────────────────────────────────────
-     A single beat is the smallest meaningful tick. All durations
-     should be multiples of --beat so the UI breathes in one tempo. */
-  --beat:       200ms;
-  --phrase:     calc(var(--beat) * 4);   /* 800ms  — full reveal */
-  --cycle:      calc(var(--beat) * 16);  /* 3.2s   — long loops  */
-  --cycle-slow: calc(var(--beat) * 48);  /* 9.6s   — ambient     */
+  /* ── Движение: «начертилось, встало, замерло» ─────────────────
+     Всё новое берёт значения отсюда. Бесконечных анимаций на экране —
+     не больше одной; каскад — не больше 6 шагов. */
+  --dur-press:  90ms;    /* нажатие */
+  --dur-ui:     180ms;   /* наведение, фокус, чипы */
+  --dur-panel:  280ms;   /* шторки, подсказки, аккордеоны */
+  --dur-nav:    320ms;   /* смена страницы */
+  --dur-reveal: 480ms;   /* появление блока */
+  --dur-draw:   1600ms;  /* прорисовка чертёжной линии */
+  --stagger:    60ms;
+  --ease-out:   cubic-bezier(.2, .7, .2, 1);   /* всё, что приходит */
+  --ease-draw:  cubic-bezier(.65, 0, .2, 1);   /* перо */
 
-  /* Easings */
-  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: linear(0, 0.45, 0.78 22%, 0.99, 1.13, 1.16, 1.05, 0.99, 1);
-  --ease-draw:   cubic-bezier(0.45, 0, 0.2, 1);  /* draw-on / wipe эффекты */
-  --t-fast: 0.15s var(--ease-out);
-  --t-base: 0.30s var(--ease-out);
-  --t-slow: 0.60s var(--ease-out);
+  --t-fast: var(--dur-press) var(--ease-out);
+  --t-base: var(--dur-ui) var(--ease-out);
+  --t-slow: var(--dur-reveal) var(--ease-out);
+
+  /* Прежние имена — ещё используются в Hero, GeoMap и 3D-страницах.
+     В новом коде не применять. */
+  --beat:       200ms;
+  --phrase:     800ms;
+  --cycle:      3200ms;
+  --cycle-slow: 9600ms;
+  --ease-spring: var(--ease-out);
 
   /* Layout */
   --max-width:     1280px;
   --header-height: 80px;
+}
+
+/* Переключатель шрифта на выбор владельца: <html data-font="pliant"> */
+:root[data-font='pliant'] {
+  --font-body:    'Pliant', 'Onest', system-ui, sans-serif;
+  --font-heading: 'Pliant', 'Onest', system-ui, sans-serif;
+  --font-display: 'Pliant', 'Onest', system-ui, sans-serif;
 }
 
 /* ============================================
@@ -103,7 +129,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Якоря не прячутся под закреплённой шапкой */
+  scroll-padding-top: calc(var(--header-height) + var(--space-lg));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* clip, не hidden: hidden превращает html в scroll-контейнер
@@ -216,13 +243,14 @@ p { text-wrap: pretty; }
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 clamp(24px, 4vw, 64px);
+  /* env() — вырез камеры, когда телефон держат боком */
+  padding: 0 max(clamp(24px, 4vw, 64px), env(safe-area-inset-right)) 0 max(clamp(24px, 4vw, 64px), env(safe-area-inset-left));
 }
 
 .section { padding: var(--space-3xl) 0; }
 
 /* ============================================
-   BUTTONS
+   BUTTONS — одна главная (золотая заливка), остальные контурные
    ============================================ */
 .btn {
   display: inline-flex;
@@ -235,107 +263,69 @@ p { text-wrap: pretty; }
   font-weight: 600;
   letter-spacing: 0.04em;
   border-radius: var(--radius-full);
-  transition: var(--t-base);
-  cursor: pointer;
-  border: 1.5px solid transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  color: var(--text-primary);
   position: relative;
+  isolation: isolate;
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-ui) var(--ease-out),
+    border-color     var(--dur-ui) var(--ease-out),
+    color            var(--dur-ui) var(--ease-out),
+    box-shadow       var(--dur-ui) var(--ease-out),
+    scale            var(--dur-press) var(--ease-out);
 }
+
+.btn svg { transition: translate var(--dur-ui) var(--ease-out); }
+
+.btn:active { scale: 0.98; }
 
 .btn-primary {
-  background: transparent;
-  color: #fff;
-  border-color: transparent;
-}
-
-.btn-primary:hover {
-  box-shadow: 0 0 32px rgba(212, 168, 67, 0.25), 0 8px 24px rgba(0, 0, 0, 0.4);
-  transform: translateY(-2px);
-}
-
-.btn-outline {
-  background: transparent;
-  color: var(--text-primary);
-  border-color: var(--glass-border-hover);
-}
-
-.btn-outline:hover {
-  background: var(--glass-bg);
+  background-color: var(--gold);
   border-color: var(--gold);
-  color: var(--gold);
-  transform: translateY(-2px);
-}
-
-/* ── Animated engineering border ──────────────────────────────────────────── */
-@property --btn-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes btnBorderSpin {
-  to { --btn-angle: 360deg; }
-}
-
-.btn {
-  isolation: isolate;
-}
-
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  padding: 2px;
-  background: conic-gradient(
-    from var(--btn-angle),
-    transparent      55%,
-    rgba(0,196,167,0.9)  74%,
-    rgba(212,168,67,0.95) 88%,
-    transparent      100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: btnBorderSpin var(--cycle) linear infinite;
-  pointer-events: none;
+  color: #14100A; /* 8.5:1 на золоте */
 }
 
 .btn-outline {
-  border-color: transparent;
+  background-color: transparent;
+  border-color: rgba(212, 168, 67, 0.45);
+  color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .btn:hover svg { translate: 3px 0; }
+
+  .btn-primary:hover {
+    background-color: var(--gold-light);
+    border-color: var(--gold-light);
+    box-shadow: 0 6px 24px rgba(212, 168, 67, 0.22);
+  }
+
+  .btn-outline:hover {
+    background-color: rgba(212, 168, 67, 0.08);
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
 }
 
 /* ============================================
    GLASS CARDS
    ============================================ */
-@keyframes glassStripePulse {
-  0%, 100% { opacity: 0.55; }
-  50%       { opacity: 1; }
-}
-
 .glass-card {
   background:
     repeating-linear-gradient(
       0deg, transparent, transparent 3px,
       rgba(255,255,255,0.011) 3px, rgba(255,255,255,0.011) 4px
     ),
-    rgba(4, 6, 14, 0.72);
+    rgba(6, 9, 18, 0.88);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   position: relative;
   overflow: hidden;
-  transition: var(--t-base);
-  /* 3D-tilt-on-hover (см. Tilt.tsx) — переменные обновляются на mousemove. */
-  transform: perspective(1000px)
-             rotateX(var(--tilt-x, 0deg))
-             rotateY(var(--tilt-y, 0deg))
-             scale3d(var(--tilt-scale, 1), var(--tilt-scale, 1), 1);
-  transform-style: preserve-3d;
-  will-change: transform;
+  transition:
+    border-color var(--dur-ui) var(--ease-out),
+    box-shadow   var(--dur-ui) var(--ease-out);
 }
 
 .glass-card::before {
@@ -344,7 +334,7 @@ p { text-wrap: pretty; }
   top: 0; left: 0; right: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--gold) 0%, transparent 65%);
-  animation: glassStripePulse var(--cycle) ease-in-out infinite;
+  opacity: 0.8;
   pointer-events: none;
   z-index: 1;
 }
@@ -389,7 +379,7 @@ p { text-wrap: pretty; }
    ANIMATIONS
    ============================================ */
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
+  from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -398,54 +388,19 @@ p { text-wrap: pretty; }
   to   { opacity: 1; }
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-12px); }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 6px var(--teal), 0 0 12px var(--teal); }
-  50%       { box-shadow: 0 0 12px var(--teal), 0 0 24px var(--teal); }
-}
-
-/* ============================================
-   MASK-REVEAL (Скрытие и выезд текста снизу)
-   ============================================ */
-.mask-reveal-wrap {
-  overflow: hidden;
-  display: block;
-  line-height: normal;
-  padding-bottom: 5px;
-}
-
-.mask-reveal {
-  display: block;
-  transform: translateY(110%);
-  animation: maskUp var(--phrase) var(--ease-out) forwards;
-  will-change: transform;
-}
-
-.mask-delay-1 { animation-delay: calc(var(--beat) * 0.75); }
-.mask-delay-2 { animation-delay: calc(var(--beat) * 1.5); }
-
-@keyframes maskUp {
-  0% { transform: translateY(110%); }
-  100% { transform: translateY(0); }
-}
-
 /* ============================================
    STATIC HERO (внутренние страницы) — единая
-   входная хореография на сетке --beat, как в
-   хиро главной (Hero.module.css).
+   входная хореография. Классы глобальные, потому что
+   имена keyframes внутри CSS-модулей хешируются.
    ============================================ */
-.hero-reveal-1 { animation: fadeInUp calc(var(--phrase) * 0.9) var(--ease-out) 0.05s both; }
+.hero-reveal-1 { animation: fadeInUp var(--dur-reveal) var(--ease-out) both; }
 /* H1 — LCP-элемент: только transform, без opacity (иначе LCP уезжает) */
-.hero-reveal-2 { animation: heroRise var(--phrase) var(--ease-out) calc(var(--beat) * 0.75) both; }
-.hero-reveal-3 { animation: fadeInUp calc(var(--phrase) * 0.9) var(--ease-out) calc(var(--beat) * 1.75) both; }
-.hero-reveal-4 { animation: fadeInUp calc(var(--phrase) * 0.9) var(--ease-out) calc(var(--beat) * 2.5) both; }
+.hero-reveal-2 { animation: heroRise var(--dur-reveal) var(--ease-out) var(--stagger) both; }
+.hero-reveal-3 { animation: fadeInUp var(--dur-reveal) var(--ease-out) calc(var(--stagger) * 2) both; }
+.hero-reveal-4 { animation: fadeInUp var(--dur-reveal) var(--ease-out) calc(var(--stagger) * 3) both; }
 
 @keyframes heroRise {
-  from { transform: translateY(30px); }
+  from { transform: translateY(16px); }
   to   { transform: translateY(0); }
 }
 
@@ -457,7 +412,7 @@ p { text-wrap: pretty; }
   background: linear-gradient(90deg, transparent 4%, rgba(212, 168, 67, 0.35) 50%, transparent 96%);
   pointer-events: none;
   z-index: 1;
-  animation: fadeIn calc(var(--phrase) * 1.5) var(--ease-out) calc(var(--beat) * 3.5) both;
+  animation: fadeIn var(--dur-reveal) var(--ease-out) calc(var(--stagger) * 4) both;
 }
 
 /* Тонкое золотое свечение в правом верхнем углу hero */
@@ -470,18 +425,10 @@ p { text-wrap: pretty; }
   pointer-events: none;
 }
 
-/* Медленный Ken Burns фоновой фотографии (пан + наезд),
-   вешается на ::before/::after слоя с фото в модулях страниц */
-@keyframes heroKenBurns {
-  0%   { transform: translateX(0) scale(1); }
-  50%  { transform: translateX(-4%) scale(1.07); }
-  100% { transform: translateX(0) scale(1); }
-}
-
 /* Параллакс выхода: контент hero слегка уезжает вверх и гаснет
    на первых ~600px прокрутки. Привязан к scroll(root), а не view():
-   hero-секции имеют overflow:hidden и сами были бы «scroll container»
-   для view(). Прогрессивное улучшение — без поддержки scroll-driven
+   контент hero выше линии сгиба, и отсчёт нужен от верха страницы.
+   Прогрессивное улучшение — без поддержки scroll-driven
    animations просто ничего не происходит. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
@@ -497,106 +444,68 @@ p { text-wrap: pretty; }
 }
 
 /* ============================================
-   SCROLL REVEAL
+   ПОЯВЛЕНИЕ ПО ПРОКРУТКЕ — только CSS, без JS.
+   .reveal        — один блок
+   .reveal-group  — каскад прямых потомков (карточки, строки)
+   .title-rule    — размерная линия под заголовком, прочерчивается
+   Без поддержки, при reduced motion и при печати всё просто видно:
+   скрытое состояние существует только внутри этих условий.
    ============================================ */
-.anim-el {
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity   var(--phrase) var(--ease-out),
-    transform var(--phrase) var(--ease-out);
-  transition-delay: var(--anim-delay, 0s);
-  will-change: opacity, transform;
+.title-rule::after {
+  content: '';
+  display: block;
+  width: 168px;
+  height: 13px;
+  margin-top: var(--space-md);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='13' fill='none' stroke='%23D4A843'%3E%3Cpath d='M0 6.5h168' stroke-opacity='.7'/%3E%3Cpath d='M3.5 11l9-9M155.5 11l9-9' stroke-width='1.5'/%3E%3Cpath d='M8 0v13M160 0v13' stroke-opacity='.35'/%3E%3C/svg%3E") no-repeat 0 0;
 }
 
-.anim-el.is-revealed {
-  opacity: 1;
-  transform: translateY(0);
+@keyframes revealRise {
+  from { opacity: 0; translate: 0 16px; }
+}
+@keyframes ruleDraw {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0); }
 }
 
-/* Scroll-driven version — replaces IntersectionObserver in supporting browsers.
-   Falls back gracefully: Firefox and older browsers keep the IO/class flow. */
-@supports (animation-timeline: view()) {
-  .anim-el {
-    /* Disable JS-driven transitions, let the timeline drive it */
-    transition: none;
-    animation: scrollReveal linear both;
-    animation-timeline: view();
-    animation-range: entry 5% cover 30%;
-    animation-delay: var(--anim-delay, 0s);
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Safari 26+, Firefox 159+: блок проявляется на первых пикселях входа */
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .reveal-group > * {
+      animation: revealRise var(--ease-out) backwards;
+      animation-timeline: view();
+      animation-range: cover 0px cover 160px;
+    }
+    .title-rule::after {
+      animation: ruleDraw var(--ease-draw) backwards;
+      animation-timeline: view();
+      animation-range: cover 40px cover 320px;
+    }
   }
-  @keyframes scrollReveal {
-    from { opacity: 0; transform: translateY(40px); }
-    to   { opacity: 1; transform: translateY(0); }
+
+  /* Chrome/Edge 146+: прокрутка только запускает движение, дальше оно идёт
+     по времени и отыгрывает один раз — текст не застывает полупрозрачным */
+  @supports (timeline-trigger: --t view()) {
+    .reveal,
+    .reveal-group > * {
+      timeline-trigger: --reveal view() cover 24px cover 100%;
+      trigger-scope: --reveal;
+      animation: revealRise var(--dur-reveal) var(--ease-out) backwards;
+      animation-trigger: --reveal play-once;
+    }
+    .title-rule::after {
+      timeline-trigger: --rule view() cover 40px cover 100%;
+      trigger-scope: --rule;
+      animation: ruleDraw calc(var(--dur-draw) * 0.6) var(--ease-draw) backwards;
+      animation-trigger: --rule play-once;
+    }
+    @media (min-width: 769px) {
+      .reveal-group > * {
+        animation-delay: calc(min(sibling-index() - 1, 5) * var(--stagger));
+      }
+    }
   }
-}
-
-/* ============================================
-   HOVER PARALLAX (Image Scale)
-   ============================================ */
-.hover-parallax-wrap {
-  overflow: hidden;
-  position: relative;
-  border-radius: inherit;
-}
-
-.hover-parallax-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--cycle-slow) var(--ease-out);
-  will-change: transform;
-}
-
-.hover-parallax-wrap:hover .hover-parallax-img {
-  transform: scale(1.08);
-}
-
-/* ============================================
-   PAGE TRANSITION
-   ============================================ */
-@keyframes pageFadeIn {
-  from { opacity: 0; transform: translateY(15px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.page-transition-wrapper {
-  animation: pageFadeIn var(--phrase) var(--ease-out) forwards;
-  will-change: opacity, transform;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* ============================================
-   VIEW TRANSITIONS (cross-document, native)
-   ============================================ */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--phrase);
-  animation-timing-function: var(--ease-out);
-}
-
-::view-transition-old(root) { animation-name: vt-fade-out; }
-::view-transition-new(root) { animation-name: vt-fade-in; }
-
-@keyframes vt-fade-out {
-  to { opacity: 0; transform: translateY(-8px); }
-}
-@keyframes vt-fade-in {
-  from { opacity: 0; transform: translateY(8px); }
-}
-
-/* Project / design card morph between list and detail page */
-::view-transition-old(project-card),
-::view-transition-new(project-card) {
-  animation-duration: calc(var(--phrase) * 1.4);
-  animation-timing-function: var(--ease-spring);
 }
 
 /* ============================================
@@ -605,7 +514,6 @@ p { text-wrap: pretty; }
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
-  border-radius: var(--radius-sm);
 }
 
 :focus:not(:focus-visible) {
@@ -638,16 +546,6 @@ p { text-wrap: pretty; }
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 160px 160px;
-  animation: grainShift 1.6s steps(6) infinite;
-}
-
-@keyframes grainShift {
-  0%   { transform: translate(0, 0); }
-  20%  { transform: translate(-2%, 3%); }
-  40%  { transform: translate(3%, -2%); }
-  60%  { transform: translate(-3%, -3%); }
-  80%  { transform: translate(2%, 2%); }
-  100% { transform: translate(0, 0); }
 }
 
 /* ============================================
@@ -678,7 +576,7 @@ p { text-wrap: pretty; }
    ============================================ */
 @media (max-width: 768px) {
   .section { padding: var(--space-2xl) 0; }
-  .container { padding: 0 var(--space-md); }
+  .container { padding: 0 max(var(--space-md), env(safe-area-inset-right)) 0 max(var(--space-md), env(safe-area-inset-left)); }
   :root { --header-height: 70px; }
 }
 
@@ -696,8 +594,4 @@ p { text-wrap: pretty; }
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  /* Anim-el should still end visible, just without motion */
-  .anim-el { opacity: 1; transform: none; }
-  /* Filmgrain and ambient loops off */
-  .filmgrain::after { animation: none; }
 }

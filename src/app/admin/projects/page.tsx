@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { getProjects } from '@/lib/data';
+import { requireAdminPage } from '@/lib/admin-auth';
+import { getAdminProjects } from '@/lib/admin-data';
 import ProjectsTable from '@/components/Admin/ProjectsTable';
 import styles from '@/components/Admin/admin.module.css';
 
@@ -7,7 +8,8 @@ export const metadata = { title: 'СМР | WAG Admin' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminProjectsPage() {
-  const projects = await getProjects();
+  await requireAdminPage();
+  const projects = await getAdminProjects();
 
   return (
     <>

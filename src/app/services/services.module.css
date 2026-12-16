@@ -6,7 +6,7 @@
 .hero {
   position: relative;
   padding: var(--space-3xl) 0 var(--space-2xl);
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* Engineering grid background */
@@ -126,7 +126,7 @@
   padding: var(--space-2xl) 0 var(--space-3xl);
   border-top: 1px solid var(--glass-border);
   position: relative;
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* Color accent — left border + tint */
@@ -231,11 +231,6 @@
   gap: var(--space-md);
 }
 
-@keyframes svcPageStripePulse {
-  0%, 100% { opacity: 0.55; }
-  50%       { opacity: 1; }
-}
-
 .serviceCard {
   position: relative;
   padding: var(--space-xl) var(--space-lg);
@@ -247,21 +242,13 @@
       0deg, transparent, transparent 3px,
       rgba(255,255,255,0.011) 3px, rgba(255,255,255,0.011) 4px
     ),
-    rgba(4, 6, 14, 0.72);
+    rgba(6, 9, 18, 0.88);
   border: 1px solid rgba(212,168,67,0.12);
   border-radius: var(--radius-lg);
-  overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  /* transform owned by global Tilt — no transition on it */
-  transition: border-color 0.3s, box-shadow 0.3s;
-  /* 3D tilt via CSS vars updated by Tilt on mousemove */
-  transform: perspective(1000px)
-             rotateX(var(--tilt-x, 0deg))
-             rotateY(var(--tilt-y, 0deg))
-             scale3d(var(--tilt-scale, 1), var(--tilt-scale, 1), 1);
-  transform-style: preserve-3d;
-  will-change: transform;
+  overflow: clip;
+  transition:
+    border-color var(--dur-ui) var(--ease-out),
+    box-shadow var(--dur-ui) var(--ease-out);
 }
 
 .serviceCard::before {
@@ -270,7 +257,7 @@
   top: 0; left: 0; right: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--gold) 0%, transparent 65%);
-  animation: svcPageStripePulse 3s ease-in-out infinite;
+  opacity: 0.8;
   pointer-events: none;
   z-index: 1;
 }
@@ -344,11 +331,9 @@
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  overflow: clip;
   transition: border-color var(--t-base), box-shadow var(--t-base);
   border-left: 3px solid transparent;
-  /* Opt out of global Tilt 3D rotation — accordion needs a stable surface */
-  transform: none !important;
 }
 
 .accordionItem[open] {
@@ -417,12 +402,22 @@
 
 .accordionBody {
   padding: var(--space-lg) var(--space-xl) var(--space-xl);
-  animation: accordionSlide 0.25s var(--ease-out);
 }
 
-@keyframes accordionSlide {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* Раскрытие и закрытие с высотой. Где calc-size/::details-content нет,
+   список просто открывается сразу. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .accordionItem { interpolate-size: allow-keywords; }
+    .accordionItem::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--dur-panel) var(--ease-out),
+        content-visibility var(--dur-panel) allow-discrete;
+    }
+    .accordionItem[open]::details-content { block-size: auto; }
+  }
 }
 
 .accordionSubList {
@@ -464,8 +459,6 @@
   align-items: center;
   gap: var(--space-md);
   border-left: 3px solid var(--blue) !important;
-  /* Opt out of global Tilt 3D rotation */
-  transform: none !important;
 }
 
 .workTypeIconWrap {
@@ -525,8 +518,6 @@
 
 @media (max-width: 540px) {
   .servicesGrid { grid-template-columns: 1fr; }
-  .heroStats { gap: var(--space-lg); }
-  .heroStatDivider { display: none; }
   .accordionSummary { padding: var(--space-md) var(--space-lg); }
   .accordionBody { padding: var(--space-md) var(--space-lg) var(--space-lg); }
 }

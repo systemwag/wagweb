@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
-import { BIN, PHONE, PHONE_HREF, EMAIL } from '@/lib/company-facts';
+import { BIN, PHONE, PHONE_HREF, EMAIL, LICENSES } from '@/lib/company-facts';
 import styles from './kz.module.css';
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const directions = [
   {
     title: 'Жобалау',
-    desc: 'Инженерлік іздестіру, жобалау-сметалық құжаттама, мемлекеттік сараптамадан өткізу. І санатты лицензия — 2010 жылдан бері.',
+    desc: `Инженерлік іздестіру, жобалау-сметалық құжаттама, мемлекеттік сараптамадан өткізу. І санатты лицензия № ${LICENSES.pd.number} (${LICENSES.pd.issued}), алғаш берілген күні — ${LICENSES.pd.firstIssued}.`,
     href: '/design',
   },
   {
@@ -33,20 +33,20 @@ export default function KzPage() {
     <>
       <main className={styles.main}>
 
-        <section className={styles.hero}>
+        <section className={`${styles.hero} blueprint-bg`}>
           <div className="container">
-            <span className="section-label">West Arlan Group · Ақтөбе · 2010 жылдан бері</span>
-            <h1 className={`heading-1 ${styles.title}`}>
+            <span className="section-label hero-reveal-1">West Arlan Group · Ақтөбе · 2010 жылдан бері</span>
+            <h1 className={`heading-1 ${styles.title} hero-reveal-2`}>
               Қазақстанның инфрақұрылымын<br />
               <span className="text-gradient-gold">жобалаймыз және саламыз</span>
             </h1>
-            <p className={styles.subtitle}>
+            <p className={`${styles.subtitle} hero-reveal-3`}>
               Толық цикл: инженерлік іздестіруден бастап объектіні пайдалануға
               тапсырғанға дейін. Құрылыс-монтаж жұмыстары мен жобалау қызметіне
               І санатты мемлекеттік лицензиялар, техникалық қадағалау мен
               ғимараттарды техникалық тексеруге аккредиттеу.
             </p>
-            <div className={styles.heroActions}>
+            <div className={`${styles.heroActions} hero-reveal-4`}>
               <Link href="/contacts" className="btn btn-primary">Жоба талқылау</Link>
               <a href={PHONE_HREF} className="btn btn-outline">{PHONE}</a>
             </div>
@@ -55,7 +55,7 @@ export default function KzPage() {
 
         <section className={styles.section}>
           <div className="container">
-            <div className={styles.dirGrid}>
+            <div className={`reveal-group ${styles.dirGrid}`}>
               {directions.map((d) => (
                 <Link key={d.title} href={d.href} className={`glass-card ${styles.dirCard}`}>
                   <h2 className={styles.dirTitle}>{d.title}</h2>
@@ -65,7 +65,7 @@ export default function KzPage() {
               ))}
             </div>
 
-            <div className={`glass-card ${styles.contactCard}`}>
+            <div className={`glass-card reveal ${styles.contactCard}`}>
               <h2 className={styles.contactTitle}>Байланыс</h2>
               <dl className={styles.contactList}>
                 <div className={styles.contactRow}>

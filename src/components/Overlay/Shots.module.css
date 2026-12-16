@@ -1,0 +1,65 @@
+.main {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary) center / cover no-repeat;
+}
+
+.open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.open:focus-visible { outline-offset: -4px; }
+
+.img { object-fit: cover; }
+
+/* Чертёж кадрировать нельзя; бумажный фон, иначе тонкие линии теряются */
+.shots[data-document] .main,
+.shots[data-document] .thumb { background-color: #f4f1ea; background-size: contain; }
+.shots[data-document] .img { object-fit: contain; }
+.shots[data-document] .main .img { padding: 10px; }
+
+.zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(4, 6, 12, 0.82);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  opacity: 0.65;
+  transition: opacity var(--t-base), border-color var(--t-base);
+}
+
+.shots[data-document] .thumb { opacity: 1; }
+.thumb:hover { opacity: 1; border-color: rgba(212, 168, 67, 0.5); }
+.thumb[aria-current='true'] { opacity: 1; border-color: var(--gold); }

@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef } from 'react';
 import Image from 'next/image';
-import ScanLightbox from '@/components/ui/ScanLightbox';
+import { useLightbox } from '@/components/Overlay/Lightbox';
 import styles from './licenses.module.css';
 
 /* Реквизиты сверены со скан-копиями (public/licenses/) 2026-07-16. */
@@ -37,7 +37,7 @@ const licenses = [
     number: '02962Р',
     meta: [
       { label: 'Выдана', value: '22.09.2025 · г. Астана' },
-      { label: 'Срок действия', value: 'Неотчуждаемая · класс 1' },
+      { label: 'Примечание', value: 'Неотчуждаемая, класс 1' },
       { label: 'Лицензиар', value: 'Минэкологии и природных ресурсов РК' },
       { label: 'Область', value: 'Работы и услуги в области охраны окружающей среды' },
     ],
@@ -46,26 +46,30 @@ const licenses = [
 ];
 
 export default function LicenseCards() {
-  const [open, setOpen] = useState<string | null>(null);
+  const scans = useRef<(HTMLDivElement | null)[]>([]);
+  const lightbox = useLightbox(
+    licenses.map((lic) => ({ src: lic.file, alt: `Лицензия: ${lic.title}, № ${lic.number}`, document: true })),
+    (i) => scans.current[i],
+  );
 
   return (
     <>
       <div className={styles.licGrid}>
-        {licenses.map((lic) => (
+        {licenses.map((lic, i) => (
           <button
             key={lic.number}
             type="button"
             className={`glass-card ${styles.licCard}`}
-            onClick={() => setOpen(lic.file)}
+            onClick={() => lightbox.open(i)}
             aria-label={`Открыть скан лицензии: ${lic.title}`}
           >
-            <div className={styles.certImageWrap}>
+            <div ref={(el) => { scans.current[i] = el; }} className={styles.certImageWrap}>
               <Image
                 src={lic.file}
                 alt={`Лицензия: ${lic.title}`}
                 width={400}
                 height={540}
-                unoptimized
+                sizes="(max-width: 900px) 100vw, 400px"
               />
             </div>
             <div className={styles.licHead}>
@@ -85,13 +89,7 @@ export default function LicenseCards() {
         ))}
       </div>
 
-      {open && (
-        <ScanLightbox
-          src={open}
-          alt={`Лицензия: ${licenses.find((l) => l.file === open)?.title ?? ''}`}
-          onClose={() => setOpen(null)}
-        />
-      )}
+      {lightbox.node}
     </>
   );
 }

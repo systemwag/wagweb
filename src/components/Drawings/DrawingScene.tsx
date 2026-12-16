@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { loadScene, Plotter } from './engine';
 import { SCENES, sceneSvg, type SceneId, type SceneVariant } from './scenes';
+import { endTurn, takeTurn } from './turn';
 import { MOBILE, REDUCED, useMedia } from './useMedia';
 import styles from './Drawings.module.css';
 
@@ -55,6 +56,7 @@ export default function DrawingScene({
   const baseRef = useRef<HTMLCanvasElement>(null);
   const liveRef = useRef<HTMLCanvasElement>(null);
   const posRef = useRef(0);
+  const shownRef = useRef(scene);
   const [plotter, setPlotter] = useState<Plotter | null>(null);
   const [failed, setFailed] = useState(false);
   const [near, setNear] = useState(false);
@@ -84,7 +86,9 @@ export default function DrawingScene({
     let live = true;
     loadScene(SCENES[scene].data[kind]).then(data => {
       if (!live || !baseRef.current || !liveRef.current) return;
-      posRef.current = 0;
+      // Новая сцена начинается с нуля; смена кадра и seek() до загрузки место не теряют.
+      if (shownRef.current !== scene) posRef.current = 0;
+      shownRef.current = scene;
       setFailed(false);
       setPlotter(new Plotter(data, baseRef.current, liveRef.current));
     }, () => { if (live) setFailed(true); });
@@ -97,6 +101,7 @@ export default function DrawingScene({
     const fit = () => {
       const { width, height } = root.getBoundingClientRect();
       if (width && height) plotter.resize(width, height, Math.min(window.devicePixelRatio || 1, 2));
+      plotter.draw(posRef.current);
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -138,18 +143,28 @@ export default function DrawingScene({
     if (!playing || !visible || posRef.current >= 1) return;
     let raf = 0;
     let prev = 0;
+    const me = {};
     const total = plotter.data.duration * 1000 / speed;
     const frame = (now: number) => {
+      if (!takeTurn(me)) {
+        prev = 0;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       // Медленный кадр не съедает линии: шаг не больше 50 мс.
       if (prev) posRef.current = Math.min(1, posRef.current + Math.min(50, now - prev) / total);
       prev = now;
       plotter.draw(posRef.current, pen);
       cb.current.onProgress?.(posRef.current, plotter.stage(posRef.current));
-      if (posRef.current < 1) raf = requestAnimationFrame(frame);
-      else cb.current.onDone?.();
+      if (posRef.current < 1) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      endTurn(me);
+      cb.current.onDone?.();
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); endTurn(me); };
   }, [plotter, controlled, reduced, playing, visible, speed, pen, run]);
 
   useImperativeHandle(ref, () => ({

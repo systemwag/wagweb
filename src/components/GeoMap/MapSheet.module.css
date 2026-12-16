@@ -1,0 +1,68 @@
+/* Выше шапки (1000), ниже окна карточки (1500) */
+.layer {
+  /* Лист живёт в <body>, вне карты — цвета видов работ нужны и здесь */
+  --c-build:       var(--gold);
+  --c-maintenance: var(--teal);
+  --c-design:      var(--blue);
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+}
+.layer:focus { outline: none; }
+
+.veil { position: absolute; inset: 0; background: rgba(2, 3, 8, 0.6); touch-action: none; }
+
+.panel {
+  position: absolute;
+  inset: auto 0 0;
+  height: 70dvh;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(212, 168, 67, 0.4);
+  border-radius: 20px 20px 0 0;
+  background: #0A0F1B;
+  overflow: clip;
+}
+
+.grip {
+  flex-shrink: 0;
+  width: 44px;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.close {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #0A0F1B;
+  color: var(--text-primary);
+}
+.close:active { color: var(--gold); }
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-sm) var(--space-md) calc(var(--space-lg) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .panel { height: 88dvh; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .veil { animation: sheetVeil var(--dur-panel) var(--ease-out); }
+  .panel { animation: sheetRise var(--dur-panel) var(--ease-out); }
+}
+@keyframes sheetVeil { from { opacity: 0; } }
+@keyframes sheetRise { from { translate: 0 100%; } }

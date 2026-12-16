@@ -1,12 +1,17 @@
 /**
  * Data-fetching layer.
  * All functions are safe to call from Server Components (RSC).
- * Falls back to static seed data when Supabase is not configured or a query
- * fails (see `withSeedFallback`).
+ *
+ * Every table is read whole through one cached reader (see `cachedTable`);
+ * the exported functions only filter that list. Seed data is used when Supabase
+ * is not configured, and as a last resort when the database is down and no good
+ * copy is left — never written to the cache.
  */
 
 import { unstable_cache } from 'next/cache';
 import { createServerClient } from './supabase-server';
+import { CACHE_TAGS, type CacheTag } from './cache-tags';
+import { notifyServerError } from './notify';
 import type { Project, Service, DesignProject, MaintenanceProject, WorkType, Testimonial, Partner } from './types';
 import { SQL_PROJECTS } from './sql-projects';
 import { SQL_MAINTENANCE } from './sql-maintenance';
@@ -119,148 +124,136 @@ export function isSupabaseConfigured(): boolean {
 type Supabase = ReturnType<typeof createServerClient>;
 
 /**
- * Runs a Supabase query, falling back to `seed` when Supabase is not
- * configured or the query throws. A missing row is not a failure: single-row
- * queries use `.maybeSingle()` and return null (→ 404), so only real DB
- * errors reach the seed. Those are logged in every environment — in
- * production the seed is stale, so a silent fallback would hide an outage.
+ * Safety net for edits made past the admin panel (direct SQL, migrations).
+ * Admin writes don't wait for it: they expire the table's tag right away
+ * (src/lib/revalidate.ts).
  */
-async function withSeedFallback<T>(
-  label: string,
-  seed: T,
-  query: (supabase: Supabase) => Promise<T>,
-): Promise<T> {
-  if (!isSupabaseConfigured()) return seed;
-  try {
-    return await query(createServerClient());
-  } catch (e) {
-    console.warn(`[data] ${label} fell back to seed:`, e);
-    return seed;
-  }
+const CACHE_SECONDS = 300;
+
+interface TableRead<T> {
+  rows: T[];
+  /** Set when `rows` is the stale seed standing in for an unreachable database. */
+  failure: unknown;
+}
+
+/**
+ * Cached reader of one table.
+ *
+ * The query throws inside `unstable_cache`, so a failure is never stored as
+ * data: while an entry exists, Next keeps serving the last good one. The seed is
+ * substituted outside the cache, only when there is neither an entry nor a good
+ * copy in this process.
+ *
+ * A production build with Supabase configured but unreachable fails instead of
+ * publishing the stale seed (ALLOW_SEED=1 overrides, as in build-pdf.mjs).
+ */
+function cachedTable<T>(
+  tag: CacheTag,
+  seed: T[],
+  query: (supabase: Supabase) => PromiseLike<{ data: unknown; error: unknown }>,
+): () => Promise<TableRead<T>> {
+  const read = unstable_cache(
+    async (): Promise<T[]> => {
+      try {
+        const { data, error } = await query(createServerClient());
+        if (error) throw error;
+        return (data as T[] | null) ?? [];
+      } catch (e) {
+        // Reported from here: for a stale entry Next swallows this error and
+        // nothing outside the cache ever sees it.
+        await notifyServerError(`база: ${tag}`, e);
+        throw e;
+      }
+    },
+    [`table:${tag}`],
+    { tags: [tag], revalidate: CACHE_SECONDS },
+  );
+
+  let lastGood: T[] | null = null;
+
+  return async () => {
+    if (!isSupabaseConfigured()) return { rows: seed, failure: null };
+    try {
+      lastGood = await read();
+      return { rows: lastGood, failure: null };
+    } catch (e) {
+      if (lastGood) {
+        console.error(`[data] ${tag}: database failed, serving the last good copy:`, e);
+        return { rows: lastGood, failure: null };
+      }
+      if (process.env.NEXT_PHASE === 'phase-production-build' && process.env.ALLOW_SEED !== '1') throw e;
+      console.error(`[data] ${tag}: database failed, serving seed:`, e);
+      return { rows: seed, failure: e };
+    }
+  };
+}
+
+/**
+ * One row of a table, or null (→ 404) when it doesn't exist. A row missing from
+ * the seed during an outage proves nothing, so that case throws: an error page
+ * isn't cached, a 404 would be.
+ */
+function findRow<T>({ rows, failure }: TableRead<T>, match: (row: T) => boolean): T | null {
+  const row = rows.find(match);
+  if (!row && failure) throw failure;
+  return row ?? null;
 }
 
 // ── Projects ───────────────────────────────────────────────────
 
-const _getAllProjects = unstable_cache(
-  () => withSeedFallback('projects-all', SEED_PROJECTS, async (supabase) => {
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*')
-      .order('year', { ascending: false });
-    if (error) throw error;
-    return (data as Project[]) ?? [];
-  }),
-  ['projects-all'],
-  { revalidate: 60 }
+const readProjects = cachedTable<Project>(CACHE_TAGS.projects, SEED_PROJECTS, (supabase) =>
+  supabase.from('projects').select('*').order('year', { ascending: false }),
 );
 
 export async function getProjects(category?: string): Promise<Project[]> {
-  const all = await _getAllProjects();
-  return category ? all.filter((p) => p.category === category) : all;
+  const { rows } = await readProjects();
+  return category ? rows.filter((p) => p.category === category) : rows;
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  return withSeedFallback(
-    `project:${slug}`,
-    SEED_PROJECTS.find((p) => p.slug === slug) ?? null,
-    async (supabase) => {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('slug', slug)
-        .maybeSingle();
-      if (error) throw error;
-      return data as Project | null;
-    },
-  );
+  return findRow(await readProjects(), (p) => p.slug === slug);
 }
 
 export async function getProjectSlugs(): Promise<string[]> {
-  return withSeedFallback(
-    'project-slugs',
-    SEED_PROJECTS.map((p) => p.slug),
-    async (supabase) => {
-      const { data, error } = await supabase.from('projects').select('slug');
-      if (error) throw error;
-      return (data ?? []).map((r: { slug: string }) => r.slug);
-    },
-  );
+  return (await getProjects()).map((p) => p.slug);
 }
 
 // ── Maintenance Projects ───────────────────────────────────────
 
 const SEED_MAINTENANCE: MaintenanceProject[] = SQL_MAINTENANCE;
 
-const _getAllMaintenanceProjects = unstable_cache(
-  () => withSeedFallback('maintenance-all', SEED_MAINTENANCE, async (supabase) => {
-    const { data, error } = await supabase
-      .from('maintenance_projects')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    return (data as MaintenanceProject[]) ?? [];
-  }),
-  ['maintenance-all'],
-  { revalidate: 60 }
+const readMaintenance = cachedTable<MaintenanceProject>(CACHE_TAGS.maintenance, SEED_MAINTENANCE, (supabase) =>
+  supabase.from('maintenance_projects').select('*').order('created_at', { ascending: false }),
 );
 
 export async function getMaintenanceProjects(
   workType?: WorkType
 ): Promise<MaintenanceProject[]> {
-  const all = await _getAllMaintenanceProjects();
-  return workType ? all.filter((p) => p.work_type === workType) : all;
+  const { rows } = await readMaintenance();
+  return workType ? rows.filter((p) => p.work_type === workType) : rows;
 }
 
 export async function getMaintenanceProjectBySlug(
   slug: string
 ): Promise<MaintenanceProject | null> {
-  return withSeedFallback(
-    `maintenance:${slug}`,
-    SEED_MAINTENANCE.find((p) => p.slug === slug) ?? null,
-    async (supabase) => {
-      const { data, error } = await supabase
-        .from('maintenance_projects')
-        .select('*')
-        .eq('slug', slug)
-        .maybeSingle();
-      if (error) throw error;
-      return data as MaintenanceProject | null;
-    },
-  );
+  return findRow(await readMaintenance(), (p) => p.slug === slug);
 }
 
 export async function getMaintenanceSlugs(): Promise<string[]> {
-  return withSeedFallback(
-    'maintenance-slugs',
-    SEED_MAINTENANCE.map((p) => p.slug),
-    async (supabase) => {
-      const { data, error } = await supabase.from('maintenance_projects').select('slug');
-      if (error) throw error;
-      return (data ?? []).map((r: { slug: string }) => r.slug);
-    },
-  );
+  return (await getMaintenanceProjects()).map((p) => p.slug);
 }
 
 // ── Services ───────────────────────────────────────────────────
 
+const readServices = cachedTable<Service>(CACHE_TAGS.services, SEED_SERVICES, (supabase) =>
+  supabase.from('services').select('*').order('order_index', { ascending: true }),
+);
+
 export async function getServices(
   direction?: Service['direction']
 ): Promise<Service[]> {
-  const seed = direction
-    ? SEED_SERVICES.filter((s) => s.direction === direction)
-    : SEED_SERVICES;
-
-  return withSeedFallback('services', seed, async (supabase) => {
-    let query = supabase
-      .from('services')
-      .select('*')
-      .order('order_index', { ascending: true });
-    if (direction) query = query.eq('direction', direction);
-
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data as Service[]) ?? [];
-  });
+  const { rows } = await readServices();
+  return direction ? rows.filter((s) => s.direction === direction) : rows;
 }
 
 // ── Featured projects (for homepage) ──────────────────────────
@@ -505,24 +498,18 @@ const SEED_TESTIMONIALS: Testimonial[] = [
   },
 ];
 
-const _getAllTestimonials = unstable_cache(
-  () => withSeedFallback('testimonials-all', SEED_TESTIMONIALS, async (supabase) => {
-    const { data, error } = await supabase
-      .from('testimonials')
-      .select('*')
-      .order('order_index', { ascending: true })
-      .order('id', { ascending: true });
-    if (error) throw error;
-    return (data as Testimonial[]) ?? [];
-  }),
-  ['testimonials-all'],
-  { revalidate: 60 }
+const readTestimonials = cachedTable<Testimonial>(CACHE_TAGS.testimonials, SEED_TESTIMONIALS, (supabase) =>
+  supabase
+    .from('testimonials')
+    .select('*')
+    .order('order_index', { ascending: true })
+    .order('id', { ascending: true }),
 );
 
 export async function getTestimonials(): Promise<Testimonial[]> {
-  // Published filter applied client-side so seed and DB behave the same.
-  const all = await _getAllTestimonials();
-  return all.filter((t) => t.published);
+  // Published filter applied here so seed and DB behave the same.
+  const { rows } = await readTestimonials();
+  return rows.filter((t) => t.published);
 }
 
 // ── Partners (logo marquee) ────────────────────────────────────
@@ -558,74 +545,35 @@ const SEED_PARTNERS: Partner[] = SEED_PARTNER_FILES.map((p, i) => ({
   created_at: '',
 }));
 
-const _getAllPartners = unstable_cache(
-  () => withSeedFallback('partners-all', SEED_PARTNERS, async (supabase) => {
-    const { data, error } = await supabase
-      .from('partners')
-      .select('*')
-      .order('order_index', { ascending: true })
-      .order('id', { ascending: true });
-    if (error) throw error;
-    return (data as Partner[]) ?? [];
-  }),
-  ['partners-all'],
-  { revalidate: 60 }
+const readPartners = cachedTable<Partner>(CACHE_TAGS.partners, SEED_PARTNERS, (supabase) =>
+  supabase
+    .from('partners')
+    .select('*')
+    .order('order_index', { ascending: true })
+    .order('id', { ascending: true }),
 );
 
 export async function getPartners(): Promise<Partner[]> {
-  // Published filter applied client-side so seed and DB behave the same.
-  const all = await _getAllPartners();
-  return all.filter((p) => p.published);
+  // Published filter applied here so seed and DB behave the same.
+  const { rows } = await readPartners();
+  return rows.filter((p) => p.published);
 }
 
 // ── Design Projects (fetchers) ────────────────────────────────
 
-const _getAllDesignProjects = unstable_cache(
-  () => withSeedFallback('design-projects-all', SEED_DESIGN_PROJECTS, async (supabase) => {
-    const { data, error } = await supabase
-      .from('design_projects')
-      .select('*')
-      .order('id', { ascending: true });
-    if (error) throw error;
-    return (data as DesignProject[]) ?? [];
-  }),
-  ['design-projects-all'],
-  { revalidate: 60 }
+const readDesign = cachedTable<DesignProject>(CACHE_TAGS.design, SEED_DESIGN_PROJECTS, (supabase) =>
+  supabase.from('design_projects').select('*').order('id', { ascending: true }),
 );
 
 export async function getDesignProjects(category?: string): Promise<DesignProject[]> {
-  const all = await _getAllDesignProjects();
-  return category ? all.filter((p) => p.category === category) : all;
+  const { rows } = await readDesign();
+  return category ? rows.filter((p) => p.category === category) : rows;
 }
 
 export async function getDesignProjectById(id: number): Promise<DesignProject | null> {
-  return withSeedFallback(
-    `design:id:${id}`,
-    SEED_DESIGN_PROJECTS.find((p) => p.id === id) ?? null,
-    async (supabase) => {
-      const { data, error } = await supabase
-        .from('design_projects')
-        .select('*')
-        .eq('id', id)
-        .maybeSingle();
-      if (error) throw error;
-      return data as DesignProject | null;
-    },
-  );
+  return findRow(await readDesign(), (p) => p.id === id);
 }
 
 export async function getDesignProjectBySlug(slug: string): Promise<DesignProject | null> {
-  return withSeedFallback(
-    `design:slug:${slug}`,
-    SEED_DESIGN_PROJECTS.find((p) => p.slug === slug) ?? null,
-    async (supabase) => {
-      const { data, error } = await supabase
-        .from('design_projects')
-        .select('*')
-        .eq('slug', slug)
-        .maybeSingle();
-      if (error) throw error;
-      return data as DesignProject | null;
-    },
-  );
+  return findRow(await readDesign(), (p) => p.slug === slug);
 }

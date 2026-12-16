@@ -1,7 +1,8 @@
 .section {
   padding: var(--space-3xl) 0 0 0;
   position: relative;
-  overflow: hidden;
+  isolation: isolate;
+  overflow: clip;
 }
 
 /* Flat dark backdrop — the map reads far better without the photo underlay

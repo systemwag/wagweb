@@ -1,192 +1,134 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition, type MouseEvent as ReactMouseEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { lockScroll } from '@/lib/scroll-lock';
+import MobileBar from '@/components/MobileBar/MobileBar';
+import { PHONE, PHONE_HREF } from '@/lib/company-facts';
+import { WAG_LOGO_PATH, WAG_LOGO_VIEWBOX } from '@/lib/wag-logo';
+import { isActiveLink, NAV_LINKS, REQUEST_HREF } from './nav-links';
+import MobileMenu from './MobileMenu';
+import '@/components/ui/layer-transition.css';
 import styles from './Header.module.css';
 
-const navLinks = [
-  { label: 'О компании',     href: '/about'        },
-  { label: 'Услуги',         href: '/services'     },
-  { label: 'Проектирование', href: '/design'       },
-  { label: 'Строительство',  href: '/projects'     },
-  { label: 'Обслуживание',   href: '/maintenance'  },
-  { label: 'Лицензии',       href: '/licenses'     },
-  { label: 'Отзывы',         href: '/testimonials' },
-  { label: 'Новости',        href: '/news'         },
-  { label: 'Контакты',       href: '/contacts'     },
-];
+/** Полноэкранные 3D-презентации: внизу у них свои кнопки. */
+const NO_BAR = ['/construction-3d', '/construction-3d-claude', '/effects'];
 
 export default function Header() {
-  const [scrolled, setScrolled]     = useState(false);
-  const [scrollPct, setScrollPct]   = useState(0);
-  const [menuOpen, setMenuOpen]     = useState(false);
   const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  /* Меню помнит адрес, на котором его открыли. Сменилась страница — оно
+     закрывается тем же переходом, а не раньше: старая страница не мелькает. */
+  const [menuAt, setMenuAt] = useState<string | null>(null);
+  const menuOpen = menuAt === pathname;
   const logoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 20);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollPct(max > 0 ? (y / max) * 100 : 0);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    return lockScroll();
-  }, [menuOpen]);
+  /** Касание не ставит фокус на кнопку, поэтому запоминаем её сами. */
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const openMenu = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    trigger.current = e.currentTarget;
+    setMenuAt(pathname);
+  };
+  const closeMenu = useCallback(() => startTransition(() => setMenuAt(null)), []);
 
   // WAG triangle tilts toward the cursor (desktop, motion-friendly users only).
   // Activates within ~280px radius for a soft "magnetic" feel.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
     const RADIUS = 280;
     let raf = 0;
     const onMove = (e: MouseEvent) => {
-      const el = logoRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top  + r.height / 2;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const dist = Math.hypot(dx, dy);
-      const k = Math.max(0, 1 - dist / RADIUS);
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
+        const el = logoRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const k = Math.max(0, 1 - Math.hypot(dx, dy) / RADIUS);
         el.style.setProperty('--logo-ry', `${(dx / RADIUS) * 18 * k}deg`);
         el.style.setProperty('--logo-rx', `${(-dy / RADIUS) * 12 * k}deg`);
       });
     };
-    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mousemove', onMove, { passive: true });
     return () => {
       window.removeEventListener('mousemove', onMove);
       cancelAnimationFrame(raf);
     };
   }, []);
 
-  const isActive = (href: string) => {
-    const base = href.split('#')[0];
-    return base === pathname || (base !== '/' && pathname.startsWith(base));
-  };
-
   return (
     <>
-    <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
+      {/* Имя `site-header` для переходов между страницами даёт app/transitions.css */}
+      <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
+        <div className={styles.progressBar} aria-hidden="true" />
 
-      {/* Scroll progress bar */}
-      <div
-        className={styles.progressBar}
-        style={{ '--pct': `${scrollPct}%` } as React.CSSProperties}
-        aria-hidden="true"
-      />
-
-      <div className={styles.inner}>
-
-        {/* ── Logo ──────────────────────────────────── */}
-        <Link href="/" className={styles.logo} onClick={() => setMenuOpen(false)}>
-          <div ref={logoRef} className={styles.wagIconWrap}>
-            <svg
-              className={styles.wagIcon}
-              viewBox="0 0 719.49 635.66"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fill="var(--gold)"
-                d="M613.8,437.27c-62.3-103.58-132.83-240.95-201.5-355.51L367.22,0h-16.51c-5.26,19.77-26.22,45.86-33.35,61.03-12.21,25.99-1.91,26.43,18.72,64.07l206.32,360.76,30.4,59.77-106.51.95c-9.82-18.63-13.04-29.8-27.52-49.02l-155.86-274.97c-10.29-18.78-10.26-28.99-25.78-40.4-19.27,12.94-14.27,13.44-25.87,34.79-8.93,16.45-15.27,26.27-23.65,42.54l-143.13,248.42c-77.1,142.82-94.44,127.54-.02,127,86.18-.49,172.52-.02,258.72-.02-2-24.09-9.24-28.93-19.64-46.55-33.15-56.19-11.28-41.79-156.49-41.79,3.5-13.11,16.34-33.82,24.36-47.34l91.22-145.89c4.18,18,25.71,50.9,36.21,68.58,8.16,13.76,11.9,23.61,19.08,36.06,7.25,12.59,11.91,19.4,19.91,35.23l78.91,141.69h302.74c-2.68-32.14-85.4-163.93-105.69-197.65Z"
-              />
-            </svg>
-          </div>
-
-        </Link>
-
-        {/* ── Desktop nav ────────────────────────────── */}
-        <nav className={styles.nav}>
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`${styles.navLink} ${isActive(link.href) ? styles.active : ''}`}
-              onClick={() => setMenuOpen(false)}
-            >
-              <span className={styles.navLabel}>{link.label}</span>
-              <span className={styles.navBar} aria-hidden="true" />
-            </Link>
-          ))}
-        </nav>
-
-        {/* ── CTA ────────────────────────────────────── */}
-        <div className={styles.ctaGroup}>
-          <div className={styles.ctaDivider} aria-hidden="true" />
-          <Link href="/contacts" className={`btn btn-primary ${styles.ctaBtn}`}>
-            Связаться
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </Link>
-        </div>
-
-        {/* ── Hamburger ──────────────────────────────── */}
-        <button
-          className={`${styles.hamburger} ${menuOpen ? styles.open : ''}`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Меню"
-          aria-expanded={menuOpen}
-        >
-          <span /><span /><span />
-        </button>
-      </div>
-    </header>
-
-    {/* ── Mobile drawer (outside <header>: .header has transform, which
-           would make these `position: fixed` children anchor to the pill
-           instead of the viewport, and its overflow:hidden would clip them) ── */}
-      <div
-        className={`${styles.drawerOverlay} ${menuOpen ? styles.drawerOverlayOpen : ''}`}
-        onClick={() => setMenuOpen(false)}
-        aria-hidden="true"
-      />
-      <aside className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`} aria-label="Мобильная навигация">
-          <div className={styles.drawerHead}>
-            <span className={styles.drawerTitle}>Навигация</span>
-            <button className={styles.drawerClose} onClick={() => setMenuOpen(false)} aria-label="Закрыть">
-              <svg viewBox="0 0 14 14" fill="none" width="14" height="14">
-                <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+        <div className={styles.inner}>
+          <Link href="/" className={styles.logo} aria-label="West Arlan Group — на главную">
+            <div ref={logoRef} className={styles.wagIconWrap}>
+              <svg className={styles.wagIcon} viewBox={WAG_LOGO_VIEWBOX} aria-hidden="true">
+                <path fill="var(--gold)" d={WAG_LOGO_PATH} />
               </svg>
-            </button>
-          </div>
+            </div>
+            <span className={styles.wordmark}>West Arlan Group</span>
+          </Link>
 
-          <nav className={styles.drawerNav}>
-            {navLinks.map((link, i) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`${styles.drawerLink} ${isActive(link.href) ? styles.drawerLinkActive : ''}`}
-                onClick={() => setMenuOpen(false)}
-                style={{ animationDelay: `${i * 0.06}s` }}
-              >
-                <span className={styles.drawerLabel}>{link.label}</span>
-                <svg className={styles.drawerArrow} viewBox="0 0 16 16" fill="none" width="14" height="14">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </Link>
-            ))}
+          <nav className={styles.nav} aria-label="Разделы сайта">
+            {NAV_LINKS.map((link) => {
+              const active = isActiveLink(link.href, pathname);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`${styles.navLink} ${active ? styles.active : ''}`}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span className={styles.navLabel}>{link.label}</span>
+                  <span className={styles.navBar} aria-hidden="true" />
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className={styles.drawerFooter}>
-            <Link href="/contacts" className={`btn btn-primary ${styles.drawerCta}`} onClick={() => setMenuOpen(false)}>
-              Связаться с нами
+          <div className={styles.ctaGroup}>
+            <a href={PHONE_HREF} className={styles.phone}>{PHONE}</a>
+            <Link href={REQUEST_HREF} className={`btn btn-primary ${styles.ctaBtn}`}>
+              Связаться
             </Link>
-            <span className={styles.drawerCopy}>West Arlan Group · Казахстан</span>
           </div>
-        </aside>
+
+          <button
+            type="button"
+            className={styles.hamburger}
+            onClick={openMenu}
+            aria-label="Открыть меню"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+          >
+            <span /><span /><span />
+          </button>
+        </div>
+      </header>
+
+      {!NO_BAR.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && (
+        <MobileBar menuOpen={menuOpen} onMenu={openMenu} />
+      )}
+
+      {/* Рядом с <header>, а не внутри: у шапки transform и overflow, закреплённый
+          слой встал бы в её границы. Прямой потомок <body> — требование openLayer. */}
+      {menuOpen && (
+        <ViewTransition exit="layer-out" default="none">
+          <MobileMenu pathname={pathname} trigger={trigger} onClose={closeMenu} />
+        </ViewTransition>
+      )}
     </>
   );
 }

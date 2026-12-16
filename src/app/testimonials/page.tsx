@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
+import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import { getTestimonials } from '@/lib/data';
 import styles from './testimonials.module.css';
 
 export const metadata: Metadata = {
   title: 'Отзывы клиентов',
   description:
-    'Отзывы заказчиков о работе West Arlan Group и подрядной компании группы West Capital Construction LLP — реальные письма с печатями и подписями руководителей предприятий.',
+    'Отзывы заказчиков о работе West Arlan Group и подрядной компании группы West Capital Construction LLP — выдержки из писем, подписанных руководителями предприятий.',
 };
 
 export default async function TestimonialsPage() {
@@ -18,6 +19,7 @@ export default async function TestimonialsPage() {
       <main className={styles.main}>
         {/* ── Hero ── */}
         <section className={`${styles.hero} filmgrain`}>
+          <PhotoBackdrop src="/images/bg/2-desktop.webp" mobile="/images/bg/2-mobile.webp" variant="hero" />
           <div className="hero-hairline" aria-hidden="true" />
           <div className="container hero-parallax">
             <span className="section-label hero-reveal-1">Отзывы клиентов</span>
@@ -26,9 +28,8 @@ export default async function TestimonialsPage() {
               <span className="text-gradient-gold">наши заказчики</span>
             </h1>
             <p className={`${styles.heroDesc} hero-reveal-3`}>
-              Реальные письма с печатями и подписями руководителей предприятий — заказчиков,
-              для которых группа West Arlan Group выполнила проектирование и строительство
-              железнодорожной инфраструктуры.
+              Выдержки из писем, подписанных руководителями предприятий, для которых группа
+              West Arlan Group строила и обслуживала подъездные пути и сооружения.
             </p>
           </div>
           <div className="hero-glow-gold" aria-hidden="true" />
@@ -38,7 +39,7 @@ export default async function TestimonialsPage() {
         <section className={styles.note}>
           <div className="container">
             <p className={styles.noteText}>
-              Большинство писем адресованы подрядной компании группы — <strong>ТОО «West Capital Construction LLP»</strong>.
+              Письма на этой странице адресованы подрядной компании группы — <strong>ТОО «West Capital Construction LLP»</strong>.
               Это юридическое лицо в составе группы West Arlan Group, исторически выполняющее
               строительно-монтажные работы по договорам с заказчиками.
             </p>
@@ -48,12 +49,11 @@ export default async function TestimonialsPage() {
         {/* ── List ── */}
         <section className={styles.section}>
           <div className="container">
-            <div className={styles.list}>
-              {testimonials.map((t, idx) => (
+            <div className={`reveal-group ${styles.list}`}>
+              {testimonials.map((t) => (
                 <article
                   key={t.id}
                   className={`glass-card ${styles.card}`}
-                  style={{ animationDelay: `${idx * 0.05}s` }}
                 >
                   <div className={styles.cardStripe} />
 
@@ -83,11 +83,11 @@ export default async function TestimonialsPage() {
         {/* ── CTA ── */}
         <section className={styles.ctaSection}>
           <div className="container">
-            <div className={styles.ctaBox}>
+            <div className={`reveal ${styles.ctaBox}`}>
               <h2 className="heading-2">Хотите стать следующим?</h2>
               <p className={styles.ctaDesc}>
-                Расскажите о вашем объекте — мы подготовим коммерческое предложение
-                в течение 24 часов.
+                Расскажите о вашем объекте — ответим в течение одного рабочего дня
+                и подготовим коммерческое предложение.
               </p>
               <div className={styles.ctaActions}>
                 <Link href="/contacts" className="btn btn-primary">Обсудить проект</Link>

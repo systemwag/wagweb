@@ -234,7 +234,7 @@ export function DesignGhosts({ progressRef }: { progressRef: ProgressRef }) {
   useFrame(() => {
     const p = progressRef.current;
     const q = phaseProgress(p, 'design');
-    // голограммы живут через фазу ГосЭкспертизы, но гаснут в первой трети
+    // голограммы живут через фазу Госэкспертизы, но гаснут в первой трети
     // земляных работ — иначе техника тонет в проволочной каше
     const fade = 1 - sub(phaseProgress(p, 'earth'), 0, 0.3);
     if (!ghosts.current) return;

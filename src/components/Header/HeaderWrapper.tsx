@@ -3,9 +3,12 @@
 import { usePathname } from 'next/navigation';
 import Header from './Header';
 
+/* Без шапки и нижней панели: админка, съёмочная сцена плоттера (шапка легла бы
+   поверх кадра) и печатные документы, из которых Puppeteer собирает PDF. */
+const BARE = ['/admin', '/effects/plotter', '/portfolio/print'];
+
 export default function HeaderWrapper() {
   const pathname = usePathname();
-  // /effects/plotter is a capture stage — the fixed header would sit over it.
-  if (pathname.startsWith('/admin') || pathname === '/effects/plotter') return null;
+  if (BARE.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
   return <Header />;
 }

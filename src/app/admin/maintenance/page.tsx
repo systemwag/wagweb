@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { getMaintenanceProjects } from '@/lib/data';
+import { requireAdminPage } from '@/lib/admin-auth';
+import { getAdminMaintenance } from '@/lib/admin-data';
 import MaintenanceTable from '@/components/Admin/MaintenanceTable';
 import styles from '@/components/Admin/admin.module.css';
 
@@ -7,7 +8,8 @@ export const metadata = { title: 'Обслуживание и текущий р�
 export const dynamic = 'force-dynamic';
 
 export default async function AdminMaintenancePage() {
-  const projects = await getMaintenanceProjects();
+  await requireAdminPage();
+  const projects = await getAdminMaintenance();
 
   return (
     <>

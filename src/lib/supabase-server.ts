@@ -1,5 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
 
+/** A hanging database must fail like a broken one, not hold the page until the platform kills it. */
+const REQUEST_TIMEOUT = 10_000;
+
+const fetchWithTimeout: typeof fetch = (input, init) => {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT);
+  return fetch(input, {
+    ...init,
+    signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+  });
+};
+
 /**
  * Server-side Supabase client.
  * Use ONLY in Server Components, Route Handlers, and Server Actions.
@@ -21,6 +32,7 @@ export function createServerClient() {
       persistSession: false,
       autoRefreshToken: false,
     },
+    global: { fetch: fetchWithTimeout },
   });
 }
 

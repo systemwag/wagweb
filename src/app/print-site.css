@@ -1,0 +1,213 @@
+/* ============================================
+   ПЕЧАТЬ СТРАНИЦ САЙТА (Ctrl+P)
+   Белый лист, чёрный текст, без меню и украшений, всё раскрыто.
+
+   Брошюра и карточки /portfolio/print/** печатаются по своим правилам:
+   их layout ставит метку data-print-document, и ни одно правило отсюда там
+   не действует. Поля листа заданы именованной страницей по той же причине —
+   @page нельзя ограничить селектором.
+   ============================================ */
+@media print {
+  @page site {
+    size: A4 portrait;
+    margin: 14mm 14mm 18mm;
+
+    @bottom-left {
+      content: 'www.westarlangroup.kz';
+      font: 8pt Arial, sans-serif;
+      color: #555;
+    }
+    @bottom-right {
+      content: counter(page) ' / ' counter(pages);
+      font: 8pt Arial, sans-serif;
+      color: #555;
+    }
+  }
+
+  html:not(:has([data-print-document])) {
+    --bg-primary: #fff;
+    --bg-secondary: #fff;
+    --bg-card: #fff;
+    --text-primary: #000;
+    --text-secondary: #222;
+    --text-muted: #444;
+    --gold: #6b4e0c;
+    --gold-light: #6b4e0c;
+    --teal: #00594c;
+    --teal-light: #00594c;
+    --glass-bg: transparent;
+    --glass-border: #bbb;
+    --header-height: 0px;
+    --space-2xl: 24px;
+    --space-3xl: 28px;
+
+    font-size: 11pt;
+
+    body {
+      page: site;
+      min-height: 0;
+    }
+
+    /* Свечение экрана становится шапкой первого листа */
+    body::before {
+      content: 'West Arlan Group';
+      position: static;
+      display: block;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1.5pt solid #000;
+      font: 700 12pt var(--font-heading);
+      color: #000;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      mask-image: none !important;
+      background-image: none !important;
+    }
+
+    /* Внутри svg transform — это координаты чертежа, а не анимация */
+    *:not(svg, svg *, img) {
+      print-color-adjust: exact;
+      transform: none !important;
+      color: #000 !important;
+      -webkit-text-fill-color: currentcolor !important;
+      background-color: transparent !important;
+      border-color: #bbb !important;
+      max-height: none !important;
+      overflow: visible !important;
+      -webkit-line-clamp: none !important;
+    }
+
+    /* Меню, украшения и то, чем на бумаге не воспользоваться */
+    body > header,
+    body > nav,
+    body > aside,
+    body > [aria-hidden='true'],
+    body > div:not(:has(main, section, h1)),
+    main [aria-hidden='true']:not(svg, svg *),
+    main nav,
+    [class*='breadcrumb'],
+    .section-label,
+    .filmgrain::before,
+    .filmgrain::after,
+    .glass-card::before,
+    .glass-card::after,
+    main section::before,
+    main section::after,
+    form,
+    .glass-card:has(form),
+    canvas,
+    iframe,
+    video,
+    dialog,
+    [role='dialog'] {
+      display: none !important;
+    }
+
+    /* Свёрнутые блоки — раскрыть */
+    details::details-content {
+      display: block !important;
+      block-size: auto !important;
+      opacity: 1 !important;
+      content-visibility: visible !important;
+    }
+
+    main,
+    main section,
+    footer {
+      min-height: 0 !important;
+      height: auto !important;
+    }
+
+    main section { padding-block: 10px !important; }
+
+    main :is([style*='position: sticky'], aside) { position: static !important; }
+
+    .container {
+      max-width: none;
+      padding: 0;
+    }
+
+    .heading-1 { font-size: 22pt !important; }
+    .heading-2 { font-size: 17pt !important; }
+    .heading-3 { font-size: 13pt !important; }
+
+    p, li { orphans: 3; widows: 3; }
+    h1, h2, h3, h4 { break-after: avoid; }
+    h1, h2, h3, h4, li, dl > div, figure, img, tr,
+    .glass-card,
+    [class*='card' i] { break-inside: avoid; }
+
+    .glass-card { border-radius: 0; }
+
+    /* Фото и сканы целиком, а не обрезком в рамке экранной высоты */
+    main img {
+      opacity: 1 !important;
+      position: static !important;
+      width: auto !important;
+      max-width: 100% !important;
+      height: auto !important;
+      max-height: 85mm !important;
+      object-fit: contain !important;
+    }
+
+    /* Карточка-ссылка в списке: снимок мельче, чтобы на лист вошло больше */
+    main a img { max-height: 40mm !important; }
+
+    main :has(> img) {
+      opacity: 1 !important;
+      height: auto !important;
+      min-height: 0 !important;
+      aspect-ratio: auto !important;
+    }
+
+    /* Карта нарисована светлым по тёмному: для белого листа выворачиваем яркость */
+    main svg:has([class*='regionLabel']) {
+      --text-primary: #fff;
+      --text-secondary: #ddd;
+      filter: invert(1) hue-rotate(180deg) !important;
+    }
+
+    /* На экране карта проявляется анимацией от нулевой непрозрачности */
+    main svg:has([class*='regionLabel']) * { opacity: 1 !important; }
+    main svg [class*='hubPulse'] { display: none !important; }
+    main [class*='legendSwatch'][data-tier='core'] { background-color: #d4bd83 !important; }
+    main [class*='legendSwatch'][data-tier='strong'] { background-color: #ebe2cd !important; }
+    main [class*='legendSwatch'][data-tier='some'] { background-color: #f7f4ee !important; }
+
+    /* Ссылки: подчёркнуты, у текстовых рядом адрес — с бумаги не нажмёшь */
+    main a:not(:has(*)) { text-decoration: underline; }
+
+    main a[href^='/']:not(:has(*))::after {
+      content: ' (westarlangroup.kz' attr(href) ')';
+    }
+
+    main a[href^='http']:not(:has(*))::after {
+      content: ' (' attr(href) ')';
+    }
+
+    /* Фильтры списков: адрес с закодированной кириллицей на бумаге не нужен */
+    main a[href*='?']::after { content: none !important; }
+
+    main a:not(:has(*))::after {
+      font-size: 0.82em;
+      font-weight: 400;
+      word-break: break-all;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0;
+      border: none;
+      white-space: normal;
+    }
+  }
+}

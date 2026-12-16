@@ -1,0 +1,244 @@
+/* ── Фильтр ── */
+.bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 100;
+  padding: 6px 0;
+  background: rgba(4, 6, 12, 0.94);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: 0.86rem;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  transition: color var(--t-base), background-color var(--t-base), border-color var(--t-base);
+}
+
+.chip:hover { color: var(--text-primary); border-color: var(--glass-border); }
+
+.chip[aria-current='true'] {
+  color: var(--gold);
+  background: rgba(212, 168, 67, 0.08);
+  border-color: rgba(212, 168, 67, 0.3);
+}
+
+.chipCount {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.chip[aria-current='true'] .chipCount { color: inherit; }
+
+/* ── Сетка ── */
+/* Высота — чтобы короткий список не подтягивал страницу вверх: фильтры стоят где стояли.
+   overflow-anchor — чтобы браузер не прокручивал страницу вслед за уехавшей карточкой */
+.section { overflow-anchor: none; min-height: calc(100dvh - 300px); padding: 48px 0 112px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #070A13;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--t-base), translate var(--t-base);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 2px;
+  background: linear-gradient(90deg, var(--card-accent) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .card:hover { border-color: color-mix(in srgb, var(--card-accent) 60%, transparent); translate: 0 -3px; }
+  .card:hover .photo { scale: 1.04; }
+  .card:hover .more svg { translate: 4px 0; }
+}
+
+.featured { grid-column: span 2; }
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-secondary);
+}
+
+.featured .media { aspect-ratio: 16 / 7; }
+
+.photo { object-fit: cover; transition: scale var(--dur-reveal) var(--ease-out); }
+
+/* Без фото — узкая полоса с сеткой вместо пустой рамки */
+.noMedia {
+  height: 60px;
+  border-bottom: 1px solid var(--glass-border);
+  background:
+    linear-gradient(color-mix(in srgb, var(--card-accent) 8%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, color-mix(in srgb, var(--card-accent) 8%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--bg-secondary);
+}
+
+.status {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 11px;
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  background: rgba(4, 6, 12, 0.84);
+  border: 1px solid currentColor;
+}
+
+.status[data-tone='done']    { color: var(--gold-light); }
+.status[data-tone='active']  { color: var(--teal-light); }
+.status[data-tone='planned'] { color: #8FB0FF; }
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 24px 20px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8rem;
+}
+
+.group { color: var(--card-accent); }
+.period { color: var(--text-secondary); white-space: nowrap; }
+
+.title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+.featured .title { font-size: 1.25rem; }
+
+.desc {
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-border);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.meta span { display: inline-flex; align-items: baseline; gap: 6px; }
+.meta svg { flex-shrink: 0; translate: 0 1px; }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tags span {
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--card-accent);
+}
+
+.more svg { transition: translate var(--t-base); }
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: 96px 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .section { padding: 24px 0 64px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .featured { grid-column: auto; }
+  .featured .media { aspect-ratio: 16 / 9; }
+  /* Одна строка, листается пальцем: четыре ряда закрывали бы треть экрана */
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--space-md) * -1);
+    padding-inline: var(--space-md);
+  }
+  .chip { min-height: 44px; }
+}
+
+/* На бумаге значок статуса — обычной строкой, а не поверх года или снимка */
+@media print {
+  .noMedia { display: none; }
+  .status {
+    position: static;
+    align-self: flex-start;
+    margin: 10px 24px 0;
+  }
+  .bar { display: none; }
+}

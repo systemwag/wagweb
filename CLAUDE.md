@@ -133,9 +133,13 @@ Root-level `supabase-schema.sql` / `supabase_migration_*.sql` / `fix_*.sql` are 
 
 ## Data Layer
 
-[src/lib/data.ts](src/lib/data.ts) is the single fetch boundary. Every function has the pattern:
-`if (!isSupabaseConfigured()) return SEED_*` → `try { supabase query } catch { return SEED_* }`
-(see `withSeedFallback`). The site runs without Supabase (seed = dev source of truth). The 48-project seed comes from `src/lib/sql-projects.ts` (**auto-generated** by `scripts/sql-to-seed.mjs` — do not hand-edit).
+[src/lib/data.ts](src/lib/data.ts) is the single fetch boundary for public pages. Each table is read
+whole by one `cachedTable()` reader; the exported functions only filter that list. The query throws
+*inside* `unstable_cache`, so a failure is never cached and Next keeps the last good rows; the seed is
+substituted outside, only when no good copy is left (a row missing from the seed then throws rather
+than 404s). With Supabase configured but unreachable a production build fails (`ALLOW_SEED=1`
+overrides). Without Supabase variables the site builds and runs on the seed (CI does).
+Admin pages read the registry through `src/lib/admin-data.ts`: no cache, no seed, errors shown. The 48-project seed comes from `src/lib/sql-projects.ts` (**auto-generated** by `scripts/sql-to-seed.mjs` — do not hand-edit).
 
 Новости — исключение: `src/lib/news.ts` держит их прямо в коде (выпусков мало,
 меняются редко), админки у раздела нет. Интерфейс `getNewsItems()/getNewsItem()`
@@ -145,7 +149,9 @@ Entities: projects, maintenance_projects, design_projects, testimonials, partner
 
 ⚠️ Seed drift: `SEED_PROJECTS` = `SQL_PROJECTS` (48) minus `MAINTENANCE_LEGACY_IDS` (21) = 27 rows, while the DB holds 32. The seed is a third source of truth and is stale — regenerate before relying on it.
 
-Server fetchers are wrapped in `unstable_cache(..., { revalidate: 60 })`. Mutations from admin API routes must call `revalidatePath()` (all current routes do).
+Cache: one tag per table (`src/lib/cache-tags.ts`) plus `revalidate: 300` as a net for direct SQL edits.
+Admin API mutations must call a helper from `src/lib/revalidate.ts` — `revalidateTag(tag, { expire: 0 })`
++ `revalidatePath()` (`updateTag` works only in Server Actions).
 
 Headline counts are computed, not hard-coded: the homepage sums `projects + maintenance + design` lengths into `registryTotal`; PrintBrochure uses `rows.length || <fallback>` (32/20/100); years = `yearsOnMarket()` from `FOUNDED_YEAR = 2010`.
 
@@ -223,11 +229,14 @@ A new project lands on the map automatically if its `location` text resolves; ot
 - **Session:** HMAC-signed expiring cookie (`src/lib/admin-session.ts`, Web Crypto — works
   in Proxy runtime). Secret = `SESSION_SECRET` env (falls back to `ADMIN_PASSWORD`).
   No password env → login fails closed (no hardcoded fallback).
+- **Pages:** every `admin/**/page.tsx` starts with `await requireAdminPage()` (Next doesn't treat the
+  proxy as an authorization boundary); `admin-guard.test.ts` enforces it for pages and API handlers.
 - **Gates:** `proxy.ts` matches `/admin/:path*` AND `/api/admin/:path*` (401 JSON for API;
   `/admin/login` and `/api/admin/auth` stay open); every route handler ALSO calls
   `requireAdmin()` (defense in depth).
 - **Login:** timing-safe compare, rate-limited 5/15min per IP (`src/lib/rate-limit.ts` —
-  in-memory, single-instance).
+  in-memory, per instance). Counters shared by all visitors never refuse: after 30 wrong passwords
+  in 15 min logins slow down (1–8 s) and an alert goes to Telegram.
 - **Validation:** all admin CRUD bodies go through Zod (`src/lib/admin-schemas.ts`) —
   unknown fields stripped; DB errors sanitized via `dbErrorMessage()`.
 - **Upload:** `/api/admin/upload` → Supabase Storage `project-images` (max 10 MB;
@@ -240,7 +249,23 @@ A new project lands on the map automatically if its `location` text resolves; ot
 ContactForm → `POST /api/contact` (Zod + honeypot `website` field + 5/hour/IP rate limit)
 → insert into `contacts` (service role) → Telegram notification (`src/lib/notify.ts`,
 needs `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`, silent no-op without them) →
-viewed/processed in `/admin/contacts`.
+viewed/processed in `/admin/contacts`. Past 30 leads/hour from everyone they are still stored, marked
+for a spam check, and Telegram gets one summary instead of each lead.
+
+Server errors: `src/instrumentation.ts` (`onRequestError`) and `data.ts` → `notifyServerError()` → the same
+chat. Live site only (`VERCEL_ENV=production` or `ERROR_ALERTS=1`), deduplicated, personal data redacted.
+In tests mock `fetch`/`notify` — never hit the real chat.
+
+## Deploy, CI, page printing
+
+- `vercel.json`: functions in `fra1`. Public-file cache headers and the image optimizer (own Supabase host
+  only, AVIF+WebP) are in `next.config.ts`; `/images` is cached 30 days — rename a file when replacing it.
+- `.github/workflows/ci.yml`: typegen, tsc, eslint, vitest, build — without secrets.
+  `site-consistency.test.ts` fails on a different email spelling or a link to a missing `public/` file.
+- `public/images/bg/*-{mobile,desktop}.webp` — light copies of background photos, made by
+  `node scripts/build-bg-images.mjs` (mobile = separate portrait crop).
+- `src/app/print-site.css` — Ctrl+P styles for site pages. Off wherever `data-print-document` is present
+  (set by `portfolio/print/layout.tsx`); brochure print rules live in their own modules.
 
 ## Code Conventions
 

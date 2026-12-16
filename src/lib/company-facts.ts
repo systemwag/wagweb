@@ -13,15 +13,24 @@ export const BIN = '100340009758';
 
 export const LEGAL_NAME = 'ТОО «West Arlan Group»';
 
+/** Полное наименование — как в лицензиях. */
+export const LEGAL_NAME_FULL = 'Товарищество с ограниченной ответственностью «West Arlan Group»';
+
 export const ADDRESS = 'г. Актобе, ул. Казангапа, дом 57В, офис 34';
 
 export const PHONE = '+7 (7132) 538-288';
 
 export const PHONE_HREF = 'tel:+77132538288';
 
-export const EMAIL = 'west_arlan-group@mail.ru';
+export const EMAIL = 'west_arlan_group@mail.ru';
 
-/** Лицензии — реквизиты дословно со сканов. */
+/**
+ * Лицензии — реквизиты дословно со сканов.
+ *
+ * ⚠️ `firstIssued` — дата первичной выдачи лицензии, а не дата I категории.
+ * I категория подтверждена только на дату `issued`, поэтому «I категория
+ * с 2010 года» писать нельзя.
+ */
 export const LICENSES = {
   smr: { number: '25008103', category: 'I категория', issued: '14.03.2025', firstIssued: '13.07.2010' },
   pd:  { number: '25031072', category: 'I категория', issued: '05.09.2025', firstIssued: '28.04.2010' },

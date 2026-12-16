@@ -1,0 +1,32 @@
+/* Чертежи на странице услуг: место рядом с направлением. */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: var(--space-2xl);
+  align-items: start;
+  margin-bottom: var(--space-2xl);
+}
+
+/* Отступ снизу даёт сам .split. */
+.split > :first-child { margin-bottom: 0; }
+
+/* Последний в секции: отступ снизу уже есть у самой секции. */
+.split:last-child { margin-bottom: 0; }
+
+.stack {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .split > figure {
+    width: 100%;
+    max-width: 480px;
+  }
+}

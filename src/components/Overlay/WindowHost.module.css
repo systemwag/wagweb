@@ -1,0 +1,163 @@
+/* Окно карточки (WindowHost). Как оно влетает и улетает — src/app/transitions.css */
+
+.root:focus { outline: none; }
+
+/* Выше шапки (1000) и ниже фото во весь экран (2000) */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(2, 3, 8, 0.74);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-panel) var(--ease-out),
+    visibility 0s var(--dur-panel);
+}
+
+.veil[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-nav) var(--ease-out), visibility 0s;
+}
+
+@starting-style {
+  .veil[data-on] { opacity: 0; }
+}
+
+.frame {
+  position: fixed;
+  inset: 0;
+  z-index: 1501;
+  margin: auto;
+  width: min(1120px, calc(100vw - 48px));
+  height: fit-content;
+  max-height: min(calc(100dvh - 152px), 860px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--window-bg);
+  border: 1px solid rgba(212, 168, 67, 0.22);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.6);
+}
+
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--window-bg);
+  container: card-window / inline-size;
+}
+
+.grip { display: none; }
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  background: rgba(4, 6, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: color var(--t-base), border-color var(--t-base);
+}
+
+.close:hover { color: var(--gold); border-color: rgba(212, 168, 67, 0.5); }
+
+/* Стоит на одном месте, какой бы высоты ни было окно: листать можно не целясь */
+.dock {
+  position: fixed;
+  inset: auto 0 max(16px, env(safe-area-inset-bottom));
+  z-index: 1502;
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  background: var(--window-bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-full);
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  transition: color var(--t-base), background-color var(--t-base);
+}
+
+a.step:hover { color: var(--gold); background: var(--gold-dim); }
+.step[data-off] { color: var(--text-muted); opacity: 0.4; }
+
+.count {
+  min-width: 60px;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.asPage {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin-left: 4px;
+  padding: 0 18px 0 16px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  transition: color var(--t-base);
+}
+
+.asPage:hover { color: var(--gold); }
+
+/* ── Телефон: лист снизу во весь экран ── */
+@media (max-width: 767px) {
+  .frame {
+    inset: 8px 0 0;
+    margin: 0;
+    width: auto;
+    height: auto;
+    max-height: none;
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .scroller { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+  .grip {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    z-index: 4;
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* Размытие страницы — только на больших экранах: телефону оно дорого.
+   Под окном ничего не движется, поэтому считается один раз. */
+@media (min-width: 768px) and (prefers-reduced-transparency: no-preference) {
+  .veil {
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+}

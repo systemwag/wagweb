@@ -1,0 +1,72 @@
+/* Команда руководителей: типографические карточки без портретов.
+   Фотографий в репозитории нет (public/team никогда не существовало) —
+   имя и должность стоят сами по себе, без кружков-заглушек. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: 148px;
+  padding: var(--space-lg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.role {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--gold);
+}
+
+.name {
+  margin-top: auto;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+/* Фамилия отдельной строкой — её ищут глазами первой */
+.surname { display: block; }
+
+.given {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Генеральный директор — во всю ширину */
+.lead {
+  grid-column: 1 / -1;
+  min-height: 0;
+  padding: var(--space-xl);
+  border-color: rgba(212, 168, 67, 0.35);
+}
+
+.lead .role { font-size: 0.95rem; }
+.lead .name { margin-top: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+.lead .given { margin-top: 6px; font-size: 0.6em; }
+
+@media (max-width: 1024px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 540px) {
+  .grid { grid-template-columns: 1fr; gap: var(--space-sm); }
+  .card { min-height: 0; padding: var(--space-md) var(--space-lg); }
+  .lead { padding: var(--space-lg); }
+}

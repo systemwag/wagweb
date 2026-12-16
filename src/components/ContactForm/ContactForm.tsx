@@ -1,125 +1,178 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
+import { PHONE, PHONE_HREF } from '@/lib/company-facts';
 import styles from './ContactForm.module.css';
 
-interface FormState {
-  status: 'idle' | 'loading' | 'success' | 'error';
-  message: string;
-}
+type Status = 'idle' | 'loading' | 'success' | 'error';
+type Field = 'name' | 'email' | 'phone' | 'message';
+type Errors = Partial<Record<Field, string>>;
+
+/** Проверка на клиенте повторяет границы ContactSubmissionSchema (lib/admin-schemas). */
+const RULES: Record<Field, (value: string) => string | null> = {
+  name: (v) => (v ? null : 'Напишите, как к вам обращаться.'),
+  email: (v) => {
+    if (!v) return 'Укажите почту, чтобы мы могли ответить.';
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? null : 'Проверьте адрес: нужен вид name@company.kz.';
+  },
+  phone: (v) => (!v || v.replace(/\D/g, '').length >= 10 ? null : 'В номере не хватает цифр. Можно оставить пустым.'),
+  message: (v) => (v ? null : 'Опишите задачу хотя бы одной фразой.'),
+};
+const FIELDS = Object.keys(RULES) as Field[];
+
+const SEND_FAILED = 'Заявка не отправилась. Текст остался в форме: попробуйте ещё раз или позвоните нам.';
 
 export default function ContactForm() {
-  const [state, setState] = useState<FormState>({ status: 'idle', message: '' });
+  const form = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<Status>('idle');
+  const [failure, setFailure] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const busy = status === 'loading' || status === 'success';
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setState({ status: 'loading', message: '' });
-
-    const form = e.currentTarget;
-    const workType = (form.elements.namedItem('workType') as HTMLSelectElement).value;
-    const rawMessage = (form.elements.namedItem('message') as HTMLTextAreaElement).value.trim();
-    const data = {
-      name:    (form.elements.namedItem('name')    as HTMLInputElement).value.trim(),
-      email:   (form.elements.namedItem('email')   as HTMLInputElement).value.trim(),
-      phone:   (form.elements.namedItem('phone')   as HTMLInputElement).value.trim(),
-      // Тип работ уходит в начале сообщения — без изменения схемы API/БД.
-      message: workType ? `[${workType}] ${rawMessage}` : rawMessage,
-      website: (form.elements.namedItem('website') as HTMLInputElement).value,
+  /* Пока форма на экране, нижняя панель телефона убирается (MobileBar.module.css) */
+  useEffect(() => {
+    const el = form.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const seen = new IntersectionObserver(
+      ([entry]) => root.toggleAttribute('data-request-form', entry.isIntersecting),
+      { rootMargin: '-25% 0px -25% 0px' },
+    );
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+      root.removeAttribute('data-request-form');
     };
+  }, []);
 
-    // Basic validation
-    if (!data.name || !data.email || !data.message) {
-      setState({ status: 'error', message: 'Пожалуйста, заполните все обязательные поля.' });
+  const valueOf = (data: FormData, field: string) => String(data.get(field) ?? '').trim();
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const el = e.currentTarget;
+    const data = new FormData(el);
+
+    const found: Errors = {};
+    for (const field of FIELDS) {
+      const error = RULES[field](valueOf(data, field));
+      if (error) found[field] = error;
+    }
+    setErrors(found);
+    setFailure('');
+    const first = FIELDS.find((field) => found[field]);
+    if (first) {
+      setStatus('idle');
+      (el.elements.namedItem(first) as HTMLElement).focus();
       return;
     }
 
+    const workType = valueOf(data, 'workType');
+    const message = valueOf(data, 'message');
+    setStatus('loading');
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          name: valueOf(data, 'name'),
+          email: valueOf(data, 'email'),
+          phone: valueOf(data, 'phone'),
+          // Тип работ уходит в начале сообщения — без изменения схемы API/БД.
+          message: workType ? `[${workType}] ${message}` : message,
+          website: valueOf(data, 'website'),
+        }),
       });
       const json = await res.json().catch(() => null);
-
       if (!res.ok || !json?.ok) {
-        setState({
-          status: 'error',
-          message: json?.error || 'Произошла ошибка при отправке. Пожалуйста, позвоните нам напрямую.',
-        });
+        setFailure(json?.error || SEND_FAILED);
+        setStatus('error');
         return;
       }
-
-      setState({
-        status: 'success',
-        message: 'Спасибо! Ваша заявка принята. Мы свяжемся с вами в ближайшее время.',
-      });
-      form.reset();
+      setStatus('success');
+      el.reset();
     } catch {
-      setState({
-        status: 'error',
-        message: 'Произошла ошибка при отправке. Пожалуйста, позвоните нам напрямую.',
-      });
+      setFailure(SEND_FAILED);
+      setStatus('error');
     }
   }
 
+  /** Ошибку показываем, когда из поля вышли, и убираем, как только исправили. */
+  const check = (e: FocusEvent<HTMLFormElement> | FormEvent<HTMLFormElement>, leaving: boolean) => {
+    const input = e.target as unknown as HTMLInputElement;
+    const field = input.name as Field;
+    if (!(field in RULES)) return;
+    const error = RULES[field](input.value.trim());
+    setErrors((was) => {
+      if (!error) return was[field] ? { ...was, [field]: undefined } : was;
+      // Пустое поле при выходе не ругаем: человек мог просто пройти мимо
+      return leaving && input.value.trim() ? { ...was, [field]: error } : was;
+    });
+  };
+
+  const control = (field: Field) => ({
+    id: field,
+    name: field,
+    disabled: busy,
+    'aria-invalid': errors[field] ? true : undefined,
+    'aria-describedby': errors[field] ? `${field}-error` : undefined,
+  });
+
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form
+      ref={form}
+      className={styles.form}
+      onSubmit={handleSubmit}
+      onBlur={(e) => check(e, true)}
+      onInput={(e) => check(e, false)}
+      noValidate
+      aria-busy={status === 'loading'}
+    >
       <div className={styles.row}>
-        <div className={styles.field}>
-          <label htmlFor="name" className={styles.label}>
-            Имя <span className={styles.required}>*</span>
-          </label>
+        <FieldRow id="name" label="Имя" required error={errors.name}>
           <input
-            id="name"
-            name="name"
+            {...control('name')}
             type="text"
             className={styles.input}
             placeholder="Ваше имя"
+            autoComplete="name"
+            autoCapitalize="words"
+            enterKeyHint="next"
+            maxLength={300}
             required
-            disabled={state.status === 'loading' || state.status === 'success'}
           />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="email" className={styles.label}>
-            Email <span className={styles.required}>*</span>
-          </label>
+        </FieldRow>
+        <FieldRow id="email" label="Email" required error={errors.email}>
           <input
-            id="email"
-            name="email"
+            {...control('email')}
             type="email"
+            inputMode="email"
             className={styles.input}
             placeholder="email@company.kz"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="next"
             required
-            disabled={state.status === 'loading' || state.status === 'success'}
           />
-        </div>
+        </FieldRow>
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor="phone" className={styles.label}>
-          Телефон
-        </label>
+      <FieldRow id="phone" label="Телефон" error={errors.phone}>
         <input
-          id="phone"
-          name="phone"
+          {...control('phone')}
           type="tel"
+          inputMode="tel"
           className={styles.input}
           placeholder="+7 (___) ___-__-__"
-          disabled={state.status === 'loading' || state.status === 'success'}
+          autoComplete="tel"
+          enterKeyHint="next"
+          maxLength={50}
         />
-      </div>
+      </FieldRow>
 
-      <div className={styles.field}>
-        <label htmlFor="workType" className={styles.label}>
-          Тип работ
-        </label>
-        <select
-          id="workType"
-          name="workType"
-          className={styles.input}
-          defaultValue=""
-          disabled={state.status === 'loading' || state.status === 'success'}
-        >
+      <FieldRow id="workType" label="Тип работ">
+        <select id="workType" name="workType" className={styles.input} defaultValue="" disabled={busy}>
           <option value="">Не выбран</option>
           <option value="Проектирование">Проектирование и изыскания</option>
           <option value="СМР">Строительно-монтажные работы</option>
@@ -127,22 +180,18 @@ export default function ContactForm() {
           <option value="Технадзор">Технадзор / обследование зданий</option>
           <option value="Другое">Другое</option>
         </select>
-      </div>
+      </FieldRow>
 
-      <div className={styles.field}>
-        <label htmlFor="message" className={styles.label}>
-          Сообщение <span className={styles.required}>*</span>
-        </label>
+      <FieldRow id="message" label="Сообщение" required error={errors.message}>
         <textarea
-          id="message"
-          name="message"
+          {...control('message')}
           className={styles.textarea}
           placeholder="Опишите ваш проект или задайте вопрос..."
           rows={5}
+          maxLength={4900}
           required
-          disabled={state.status === 'loading' || state.status === 'success'}
         />
-      </div>
+      </FieldRow>
 
       {/* Honeypot: invisible to humans, bots tend to fill it. */}
       <div className={styles.honeypot} aria-hidden="true">
@@ -150,30 +199,41 @@ export default function ContactForm() {
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      {state.message && (
-        <div className={`${styles.feedback} ${styles[`feedback_${state.status}`]}`}>
-          {state.status === 'success' && <span className={styles.feedbackIcon}>✓</span>}
-          {state.status === 'error'   && <span className={styles.feedbackIcon}>!</span>}
-          {state.message}
+      {/* Обе области стоят в разметке заранее: иначе скринридер не прочтёт появившийся текст */}
+      <div className={styles.live}>
+        <div role="alert">
+          {status === 'error' && (
+            <div className={`${styles.feedback} ${styles.feedback_error}`}>
+              <span className={styles.feedbackIcon} aria-hidden="true">!</span>
+              <span>
+                {failure}{' '}
+                <a href={PHONE_HREF} className={styles.feedbackPhone}>{PHONE}</a>
+              </span>
+            </div>
+          )}
         </div>
-      )}
+        <div role="status">
+          {status === 'success' && (
+            <div className={`${styles.feedback} ${styles.feedback_success}`}>
+              <span className={styles.feedbackIcon} aria-hidden="true">✓</span>
+              Спасибо! Ваша заявка принята. Мы свяжемся с вами в ближайшее время.
+            </div>
+          )}
+        </div>
+      </div>
 
-      <button
-        type="submit"
-        className={`btn btn-primary ${styles.submit}`}
-        disabled={state.status === 'loading' || state.status === 'success'}
-      >
-        {state.status === 'loading' ? (
+      <button type="submit" className={`btn btn-primary ${styles.submit}`} disabled={busy}>
+        {status === 'loading' ? (
           <>
             <span className={styles.spinner} />
             Отправка...
           </>
-        ) : state.status === 'success' ? (
+        ) : status === 'success' ? (
           '✓ Заявка отправлена'
         ) : (
           <>
             Отправить заявку
-            <svg viewBox="0 0 16 16" fill="none" width="16" height="16">
+            <svg viewBox="0 0 16 16" fill="none" width="16" height="16" aria-hidden="true">
               <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </>
@@ -182,8 +242,23 @@ export default function ContactForm() {
 
       <p className={styles.privacy}>
         Нажимая кнопку, вы соглашаетесь с{' '}
-        <a href="/privacy">политикой конфиденциальности</a>.
+        <Link href="/privacy">политикой конфиденциальности</Link>.
       </p>
     </form>
+  );
+}
+
+function FieldRow({ id, label, required, error, children }: {
+  id: string; label: string; required?: boolean; error?: string; children: ReactNode;
+}) {
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id} className={styles.label}>
+        {label}
+        {required && <span className={styles.required} aria-hidden="true"> *</span>}
+      </label>
+      {children}
+      {error && <p id={`${id}-error`} className={styles.fieldError}>{error}</p>}
+    </div>
   );
 }

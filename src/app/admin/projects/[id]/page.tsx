@@ -1,17 +1,19 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getProjectBySlug, getProjects } from '@/lib/data';
+import { requireAdminPage } from '@/lib/admin-auth';
+import { getAdminProjects } from '@/lib/admin-data';
 import ProjectForm from '@/components/Admin/ProjectForm';
 import styles from '@/components/Admin/admin.module.css';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
 
   // id can be numeric ID or slug — try both
-  const all = await getProjects();
-  const project = all.find(p => String(p.id) === id) ?? await getProjectBySlug(id);
+  const all = await getAdminProjects();
+  const project = all.find(p => String(p.id) === id || p.slug === id);
 
   if (!project) notFound();
 

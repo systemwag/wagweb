@@ -2,35 +2,20 @@
   padding-top: var(--header-height);
 }
 
-/* ── Hero — cycling text framed by two engineering strips ── */
+/* ── Hero — три слова во всю ширину на миллиметровке ── */
 .hero {
   position: relative;
-  /* Высота под циклер (HeroCycler min-height ≤ 420px) + умеренные поля,
-   * без лишней пустоты на весь экран. */
   min-height: clamp(360px, 52vh, 560px);
   padding: var(--space-xl) 0;
-  overflow: hidden;
+  overflow: clip;
   display: flex;
   align-items: center;
 }
 
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 60% 80% at 80% 50%, rgba(212,168,67,0.04) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 60% at 10% 80%, rgba(0,196,167,0.03) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Cycler text lives above the magnetic particle canvas */
 .heroContent {
   position: relative;
-  z-index: 2;
+  z-index: 1;
 }
-
 
 /* ── Shared section ───────────────────── */
 .section {
@@ -72,25 +57,6 @@
   justify-content: space-between;
   gap: var(--space-md);
   min-height: 130px;
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.miniStat::before {
-  content: '';
-  position: absolute;
-  top: var(--space-md);
-  right: var(--space-md);
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--gold);
-  opacity: 0.45;
-  box-shadow: 0 0 8px rgba(212,168,67,0.5);
-}
-
-.miniStat:hover {
-  border-color: rgba(212,168,67,0.25);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(212,168,67,0.12);
 }
 
 .miniStatValue {
@@ -111,7 +77,7 @@
   color: var(--text-muted);
 }
 
-/* ── Values — horizontal infinite marquee ── */
+/* ── Values ── */
 .valuesGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -181,61 +147,11 @@
   text-decoration: underline;
 }
 
-.valuesCarousel {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  /* Soft fade-out at left/right edges */
-  -webkit-mask-image: linear-gradient(to right,
-    transparent 0,
-    black 80px,
-    black calc(100% - 80px),
-    transparent 100%);
-  mask-image: linear-gradient(to right,
-    transparent 0,
-    black 80px,
-    black calc(100% - 80px),
-    transparent 100%);
-}
-
-.valuesTrack {
-  display: flex;
-  width: max-content;
-  animation: valuesMarquee 60s linear infinite;
-  will-change: transform;
-}
-
-.valuesCarousel:hover .valuesTrack {
-  animation-play-state: paused;
-}
-
-/* Each card is a fixed-width flex item with right-margin instead of CSS gap
-   — that way -50% translate lands the second copy exactly where the first
-   started, giving a seamless loop. */
 .valueCard {
   padding: var(--space-xl) var(--space-lg);
   min-height: 220px;
   display: flex;
   flex-direction: column;
-  /* No `transform` transition — global Tilt updates --tilt-* vars per mousemove,
-     and a transition would lag the rotation. Border and shadow can fade smoothly. */
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-/* Don't override `transform` on hover — leave it to the global Tilt
-   component (perspective + rotateX/Y + scale3d via CSS variables). */
-.valueCard:hover {
-  border-color: rgba(212,168,67,0.25);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212,168,67,0.15);
-}
-
-@keyframes valuesMarquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .valuesTrack { animation: none; }
 }
 
 .valueIndex {
@@ -265,12 +181,6 @@
 .teamCard {
   padding: var(--space-xl) var(--space-lg);
   text-align: center;
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.teamCard:hover {
-  border-color: rgba(212,168,67,0.25);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212,168,67,0.15);
 }
 
 .teamCount {
@@ -299,146 +209,6 @@
   color: var(--text-secondary);
 }
 
-/* ── Leadership ───────────────────────── */
-.leadershipGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-md);
-}
-
-.leadCard {
-  padding: var(--space-lg);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.leadCard:hover {
-  border-color: rgba(212,168,67,0.28);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212,168,67,0.18);
-}
-
-.leadPhotoWrap {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  overflow: hidden;
-  position: relative;
-  border: 2px solid rgba(212,168,67,0.35);
-  background:
-    linear-gradient(135deg, rgba(212,168,67,0.12), rgba(0,196,167,0.06));
-  flex-shrink: 0;
-  box-shadow: 0 10px 28px rgba(0,0,0,0.45), inset 0 0 0 4px rgba(4,6,12,0.5);
-}
-
-.leadPhoto {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* Фолбэк-аватар (инициалы) для руководителей без фото */
-.leadInitials {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 800;
-  color: var(--gold-light);
-  letter-spacing: 0.02em;
-}
-
-.leadRole {
-  font-family: var(--font-heading);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-top: var(--space-xs);
-  line-height: 1.4;
-}
-
-.leadName {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.35;
-}
-
-/* ── Licenses ─────────────────────────── */
-.licensesGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2xl);
-  align-items: start;
-}
-
-.licenseList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-xl);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-}
-
-.licenseItem {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-md);
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.licenseCheck {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--gold-dim);
-  border: 1px solid rgba(212,168,67,0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  color: var(--gold);
-  font-weight: 700;
-  margin-top: 1px;
-}
-
-/* ── Partners ─────────────────────────── */
-.partnersGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-md);
-}
-
-.partnerCard { padding: var(--space-xl); }
-
-.partnerName {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: var(--space-sm);
-}
-
-.partnerRole {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
 /* ── Equipment ────────────────────────── */
 .equipmentGrid {
   display: grid;
@@ -453,11 +223,6 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-md);
-  transition: border-color 0.3s;
-}
-
-.equipmentCard:hover {
-  border-color: rgba(212,168,67,0.2);
 }
 
 /* ── Equipment categories ── */
@@ -544,15 +309,11 @@
 @media (max-width: 1024px) {
   .teamGrid       { grid-template-columns: repeat(2, 1fr); }
   .equipmentGrid  { grid-template-columns: repeat(2, 1fr); }
-  .leadershipGrid { grid-template-columns: repeat(3, 1fr); }
   .valuesGrid     { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 768px) {
   .missionGrid   { grid-template-columns: 1fr; }
-  .licensesGrid  { grid-template-columns: 1fr; }
-  .partnersGrid  { grid-template-columns: 1fr; }
-  .leadershipGrid { grid-template-columns: repeat(2, 1fr); }
   .valuesGrid    { grid-template-columns: 1fr; }
   .groupGrid     { grid-template-columns: 1fr; }
 
@@ -562,6 +323,4 @@
 @media (max-width: 540px) {
   .teamGrid       { grid-template-columns: repeat(2, 1fr); }
   .equipmentGrid  { grid-template-columns: 1fr; }
-  .leadershipGrid { grid-template-columns: 1fr; }
-  .leadPhotoWrap  { width: 120px; height: 120px; }
 }

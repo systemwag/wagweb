@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
 import { ContactSubmissionSchema, parseOr400 } from '@/lib/admin-schemas';
-import { rateLimit, clientIp } from '@/lib/rate-limit';
-import { notifyNewLead } from '@/lib/notify';
+import { rateLimit, countHit, clientIp } from '@/lib/rate-limit';
+import { notifyNewLead, notifyLeadFlood } from '@/lib/notify';
+
+const HOUR = 60 * 60 * 1000;
+/** Above this many leads per hour from everyone, they stop going to Telegram one by one. */
+const FLOOD_THRESHOLD = 30;
+/** While the flood lasts, remind about it every so many leads. */
+const FLOOD_REMINDER = 50;
 
 /**
  * POST /api/contact — public lead-form endpoint.
@@ -12,12 +18,13 @@ import { notifyNewLead } from '@/lib/notify';
  */
 export async function POST(req: Request) {
   try {
-    const hour = 60 * 60 * 1000;
     const tooMany = () => NextResponse.json(
       { ok: false, error: 'Слишком много заявок. Попробуйте позже или позвоните нам.' },
       { status: 429 },
     );
-    if (!rateLimit(`contact:${clientIp(req)}`, 5, hour)) return tooMany();
+    const ip = clientIp(req);
+    // Any request, valid or not; loose enough to fix typos in the form.
+    if (!rateLimit(`contact-raw:${ip}`, 30, HOUR)) return tooMany();
 
     const parsed = parseOr400(ContactSubmissionSchema, await req.json());
     if ('error' in parsed) {
@@ -27,9 +34,12 @@ export async function POST(req: Request) {
     // Honeypot filled → pretend success, store nothing.
     if (parsed.data.website) return NextResponse.json({ ok: true });
 
-    // Global ceiling, counted only for submissions that passed the honeypot:
-    // a forged X-Forwarded-For gets a fresh per-IP bucket each time.
-    if (!rateLimit('contact:*', 30, hour)) return tooMany();
+    if (!rateLimit(`contact:${ip}`, 5, HOUR)) return tooMany();
+
+    // A lead is never refused because of other visitors: past the shared
+    // threshold it is stored with a mark instead of being sent to Telegram.
+    const total = countHit('contact:*', HOUR);
+    const flood = total > FLOOD_THRESHOLD;
 
     const lead = {
       name: parsed.data.name,
@@ -43,7 +53,10 @@ export async function POST(req: Request) {
     // visitor sees an error only when neither channel got the lead.
     let stored = false;
     try {
-      const { error } = await createServiceClient().from('contacts').insert([lead]);
+      const row = flood
+        ? { ...lead, message: `[Много заявок за час, проверить на спам]\n${lead.message}` }
+        : lead;
+      const { error } = await createServiceClient().from('contacts').insert([row]);
       if (error) console.error('[contact] insert failed:', error.code, error.message);
       else stored = true;
     } catch (e) {
@@ -52,7 +65,11 @@ export async function POST(req: Request) {
 
     let notified = false;
     try {
-      notified = await notifyNewLead(lead);
+      if (flood && stored) {
+        if ((total - FLOOD_THRESHOLD - 1) % FLOOD_REMINDER === 0) await notifyLeadFlood(total);
+      } else {
+        notified = await notifyNewLead(lead);
+      }
     } catch (e) {
       console.error('[contact] notification failed:', e);
     }

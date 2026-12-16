@@ -1,12 +1,12 @@
 .section {
   padding: var(--space-3xl) 0;
   position: relative;
-  overflow: hidden;
-  z-index: 50;
+  isolation: isolate;
+  overflow: clip;
 }
 
-/* Flat dark backdrop — the photo underlay made the logo marquee and the
-   testimonial slider hard to read (white circles landed on faces). */
+/* Flat dark backdrop — the photo underlay made the logos and the
+   testimonials hard to read (white circles landed on faces). */
 .section::after {
   content: '';
   position: absolute;
@@ -29,34 +29,20 @@
   max-width: 520px;
 }
 
-/* ── Marquee ──────────────────────────── */
-.marqueeWrap {
-  position: relative;
-  overflow-x: clip;   /* clips horizontally without creating a scroll context */
-  overflow-y: visible; /* lets scaled cards breathe vertically */
-  padding: 56px 0;    /* room for 2× scale on 88px circle: extra ~44px each side */
-  margin: -28px 0 calc(var(--space-3xl) - 28px);
+/* ── Стена логотипов ──────────────────── */
+.logoWall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-xl) var(--space-md);
+  margin-bottom: var(--space-3xl);
 }
 
-
-
-.track {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  gap: 20px;
-  padding: 8px 0 14px;
-  will-change: transform;
-}
-
-/* ── Single logo card ─────────────────── */
 .logoCard {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  width: 120px;
+  gap: 12px;
+  min-width: 0;
 }
 
 /* Circular white container */
@@ -75,7 +61,7 @@
   box-shadow:
     0 2px 12px rgba(0,0,0,0.35),
     inset 0 1px 0 rgba(255,255,255,0.9);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: box-shadow var(--dur-ui) var(--ease-out);
 }
 
 /* Soft vignette — fades logo edges into the white background */
@@ -89,12 +75,10 @@
   z-index: 1;
 }
 
-.logoCard:hover .logoBox {
-  transform: translateY(-3px);
-  box-shadow:
-    0 8px 24px rgba(0,0,0,0.45),
-    0 0 0 2px rgba(212,168,67,0.4),
-    inset 0 1px 0 rgba(255,255,255,0.9);
+@media (hover: hover) {
+  .logoCard:hover .logoBox {
+    box-shadow: 0 2px 12px rgba(0,0,0,0.35), 0 0 0 3px var(--gold);
+  }
 }
 
 /* The logo image itself.
@@ -106,34 +90,21 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  filter: contrast(1.08) saturate(0.95);
-  transition: filter 0.2s ease;
-}
-
-.logoCard:hover .logoImg {
-  filter: contrast(1.12) saturate(1.05);
 }
 
 /* Company name below */
 .logoName {
   font-family: var(--font-heading);
-  font-size: 0.52rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.4;
-  width: 100%;
-  background: linear-gradient(90deg, #D4A843 0%, #F0C85A 50%, #D4A843 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
 }
 
-/* ── Testimonials marquee ─────────────── */
+/* ── Отзывы ───────────────────────────── */
 .testimonialsBlock {
   margin-top: var(--space-2xl);
   margin-bottom: var(--space-md);
@@ -157,60 +128,48 @@
   color: var(--gold);
   text-decoration: none;
   letter-spacing: 0.04em;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color var(--dur-ui) var(--ease-out);
 }
 
-.testimonialsLink:hover {
-  color: var(--gold-light);
-  transform: translateX(4px);
+.testimonialsLink svg { transition: translate var(--dur-ui) var(--ease-out); }
+
+@media (hover: hover) {
+  .testimonialsLink:hover { color: var(--gold-light); }
+  .testimonialsLink:hover svg { translate: 4px 0; }
 }
 
-.testSliderWrap {
+.testWrap {
   margin-top: var(--space-lg);
   margin-bottom: var(--space-2xl);
-  max-width: 820px;
-  margin-left: auto;
-  margin-right: auto;
 }
+
+.testRow {
+  display: flex;
+  gap: var(--space-md);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.testRow::-webkit-scrollbar { display: none; }
 
 .testSlide {
-  position: relative;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-left: 3px solid var(--gold);
-  border-radius: var(--radius-lg);
-  padding: var(--space-xl) var(--space-2xl);
+  flex: 0 0 min(560px, 88%);
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  min-height: 200px;
-  transition: opacity 0.28s ease, transform 0.28s ease;
-}
-
-.testSlide::before {
-  content: '"';
-  position: absolute;
-  top: 6px;
-  left: 18px;
-  font-family: 'Times New Roman', serif;
-  font-size: 5rem;
-  color: rgba(212,168,67,0.22);
-  line-height: 1;
-  pointer-events: none;
-}
-
-.testSlideOut {
-  opacity: 0;
-  transform: translateY(-6px);
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
 }
 
 .testQuote {
   font-size: 1rem;
-  line-height: 1.75;
+  line-height: 1.7;
   color: var(--text-primary);
-  font-style: italic;
-  margin: 0;
-  padding-top: var(--space-sm);
 }
 
 .testAttr {
@@ -230,42 +189,41 @@
 
 .testCompany {
   font-family: var(--font-heading);
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--gold);
-  opacity: 0.9;
 }
 
-.testDots {
+.testNav {
   display: flex;
-  justify-content: center;
-  gap: 8px;
+  justify-content: flex-end;
+  gap: var(--space-sm);
   margin-top: var(--space-md);
 }
 
-.testDot {
-  width: 8px;
-  height: 8px;
+.testNav button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(212, 168, 67, 0.45);
   border-radius: 50%;
-  border: none;
-  background: rgba(255,255,255,0.18);
-  padding: 0;
-  cursor: pointer;
-  transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+  color: var(--gold-light);
+  transition:
+    background-color var(--dur-ui) var(--ease-out),
+    opacity var(--dur-ui) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.testDot:hover {
-  background: rgba(212,168,67,0.5);
-  transform: scale(1.2);
+.testNav button:active { scale: 0.95; }
+.testNav button:disabled { opacity: 0.3; cursor: default; }
+
+@media (hover: hover) {
+  .testNav button:not(:disabled):hover { background-color: rgba(212, 168, 67, 0.1); }
 }
 
-.testDotActive {
-  background: var(--gold);
-  width: 26px;
-  border-radius: 999px;
-  box-shadow: 0 0 12px rgba(212,168,67,0.5);
+@media (prefers-reduced-motion: no-preference) {
+  .testRow { scroll-behavior: smooth; }
 }
 
 /* ── CTA Block ────────────────────────── */
@@ -319,7 +277,12 @@
   .cta { flex-direction: column; align-items: flex-start; }
   .ctaActions { width: 100%; }
 
-  .logoBox { width: 72px; height: 72px; }
-  .logoCard { width: 96px; }
-  .track { gap: 14px; }
+
+  .logoWall {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: var(--space-lg) var(--space-sm);
+    margin-bottom: var(--space-2xl);
+  }
+  .logoBox { width: 68px; height: 68px; padding: 9px; }
+  .testSlide { padding: var(--space-lg); }
 }
