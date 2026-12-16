@@ -1,6 +1,6 @@
 'use client';
 
-import { ViewTransition, type ReactNode } from 'react';
+import { useLayoutEffect, ViewTransition, type ReactNode } from 'react';
 import { useSelectedLayoutSegments } from 'next/navigation';
 
 /**
@@ -13,7 +13,24 @@ export default function PageTransition({ children }: { children: ReactNode }) {
   const page = useSelectedLayoutSegments().join('/');
   return (
     <ViewTransition key={page} enter="page" exit="page" default="none">
+      <ReleaseReveals />
       {children}
     </ViewTransition>
   );
+}
+
+/**
+ * Chrome не отпускает из памяти блоки, чьё появление по прокрутке (`animation-trigger`
+ * в globals.css) так и не запустилось, а с ними и всю старую страницу. Поэтому
+ * появления снимаются, пока уходящая страница ещё в документе: стоит перед ней,
+ * чтобы React вызвал очистку раньше, чем уберёт саму страницу.
+ */
+function ReleaseReveals() {
+  useLayoutEffect(() => () => {
+    const root = document.documentElement;
+    root.dataset.leaving = '';
+    document.getAnimations(); // пересчитывает стили сейчас: потом снимать будет поздно
+    delete root.dataset.leaving;
+  }, []);
+  return null;
 }

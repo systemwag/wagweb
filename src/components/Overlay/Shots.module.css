@@ -78,3 +78,9 @@
   }
   .thumb { flex: 0 0 88px; scroll-snap-align: start; }
 }
+
+/* На бумаге рамка — по снимку, а не наоборот */
+@media print {
+  .main { aspect-ratio: auto; border: 0; }
+  .open { position: static; }
+}

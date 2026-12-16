@@ -6,15 +6,12 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { isTopLayer, openLayer } from './layers';
+import { isTopLayer, openLayer, STRAY_CLICK_MS } from './layers';
 import { clearNames, inSight, pinPage, setNames, underlay } from './morph';
 import { cardOrder } from './card-order';
 import { WindowContext, type OpenCard } from './window-context';
 import { useSheetSwipe } from './useSheetSwipe';
 import styles from './WindowHost.module.css';
-
-/** Второй щелчок двойного клика приходит уже в окно — столько его не слушаем. */
-const STRAY_CLICK_MS = 500;
 
 /** На телефоне окно — лист снизу, карточка в него не превращается. */
 const isSheet = () => window.matchMedia('(max-width: 767px)').matches;
@@ -174,7 +171,7 @@ export default function WindowHost({ modal, children }: { modal: ReactNode; chil
         tabIndex={-1}
         {...(visible && { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'window-title' })}
       >
-        {wasOpen && <Veil on={visible !== null} onClose={requestClose} />}
+        {wasOpen && <Veil card={visible?.path ?? null} onClose={requestClose} />}
         {visible && (
           <Frame
             card={visible}
@@ -191,15 +188,14 @@ export default function WindowHost({ modal, children }: { modal: ReactNode; chil
 }
 
 /** Затемнение страницы под окном. Живёт постоянно и только проявляется. */
-function Veil({ on, onClose }: { on: boolean; onClose: () => void }) {
+function Veil({ card, onClose }: { card: string | null; onClose: () => void }) {
   const since = useRef(0);
-  useLayoutEffect(() => { if (on) since.current = performance.now(); }, [on]);
+  useLayoutEffect(() => { since.current = performance.now(); }, [card]);
 
-  const press = (e: MouseEvent) => {
-    if (e.detail >= 2 && performance.now() - since.current < STRAY_CLICK_MS) return;
-    onClose();
+  const press = () => {
+    if (performance.now() - since.current > STRAY_CLICK_MS) onClose();
   };
-  return <div className={styles.veil} data-on={on || undefined} onClick={press} aria-hidden="true" />;
+  return <div className={styles.veil} data-on={card !== null || undefined} onClick={press} aria-hidden="true" />;
 }
 
 type Box<T> = { current: T };
@@ -281,7 +277,8 @@ function Frame({
   }, [go, next, prev, root]);
 
   const swallowStray = (e: MouseEvent) => {
-    if (e.detail < 2 || performance.now() - born.current > STRAY_CLICK_MS) return;
+    // detail 0 — нажатие с клавиатуры, оно случайным не бывает
+    if (e.detail === 0 || performance.now() - born.current > STRAY_CLICK_MS) return;
     e.preventDefault();
     e.stopPropagation();
   };
@@ -317,7 +314,7 @@ function Frame({
         </div>
       </ViewTransition>
 
-      <nav className={styles.dock} aria-label="Соседние карточки">
+      <nav className={styles.dock} aria-label="Соседние карточки" onClickCapture={swallowStray}>
         <Step to={prev} label="Предыдущая карточка" onGo={() => onStep('window-prev')} path="M10 3L5 8l5 5" />
         {index > 0 && <span className={styles.count}>{index} / {total}</span>}
         <Step to={next} label="Следующая карточка" onGo={() => onStep('window-next')} path="M6 3l5 5-5 5" />

@@ -514,6 +514,12 @@ p { text-wrap: pretty; }
         animation-delay: calc(min(sibling-index() - 1, 5) * var(--stagger));
       }
     }
+    /* Страница уходит — см. PageTransition.tsx */
+    [data-leaving] :is(.reveal, .reveal-group > *),
+    [data-leaving] .title-rule::after {
+      animation: none;
+      timeline-trigger: none;
+    }
   }
 }
 

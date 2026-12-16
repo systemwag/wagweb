@@ -49,11 +49,14 @@ describe('POST /api/contact', () => {
 
   it('says so in Telegram when the lead is not in the database', async () => {
     const POST = await loadPost();
-    const error = { code: 'X', message: 'down' };
+    const error = { code: 'X', message: 'down', details: 'Failing row contains (Имя, a@b.kz)' };
     insert.mockResolvedValue({ error });
     expect((await POST(request('5.5.5.5'))).status).toBe(200);
     expect(notifyNewLead.mock.calls[0][1]).toBe(false);
     expect(notifyServerError).toHaveBeenCalledWith('заявка не записана в базу', error);
+    // The lead goes out first: the request may be cut off before the alert.
+    expect(notifyNewLead.mock.invocationCallOrder[0]).toBeLessThan(notifyServerError.mock.invocationCallOrder[0]);
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('a@b.kz');
   });
 
   it('never refuses a lead because of other visitors', async () => {

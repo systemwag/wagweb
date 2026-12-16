@@ -4,6 +4,9 @@ import { ContactSubmissionSchema, parseOr400 } from '@/lib/admin-schemas';
 import { rateLimit, countHit, clientIp } from '@/lib/rate-limit';
 import { notifyNewLead, notifyLeadFlood, notifyServerError } from '@/lib/notify';
 
+/** A hanging database takes 10 s, Telegram up to 5 s per message. */
+export const maxDuration = 30;
+
 const HOUR = 60 * 60 * 1000;
 /** Above this many leads per hour from everyone, they stop going to Telegram one by one. */
 const FLOOD_THRESHOLD = 30;
@@ -55,7 +58,7 @@ export async function POST(req: Request) {
     // when the insert fails (DB outage, missing table or service key). The
     // visitor sees an error only when neither channel got the lead.
     let stored = false;
-    let refused: unknown = null;
+    let refused: { code?: string; message?: string } | null = null;
     try {
       const row = flood
         ? { ...lead, message: `[Много заявок за час, проверить на спам]\n${lead.message}` }
@@ -64,12 +67,10 @@ export async function POST(req: Request) {
       if (error) refused = error;
       else stored = true;
     } catch (e) {
-      refused = e;
+      refused = e instanceof Error ? e : { message: String(e) };
     }
-    if (!stored) {
-      console.error('[contact] insert failed:', refused);
-      await notifyServerError('заявка не записана в базу', refused);
-    }
+    // Not the whole object: its `details` repeat the visitor's name and phone.
+    if (!stored) console.error('[contact] insert failed:', refused?.code, refused?.message);
 
     let notified = false;
     try {
@@ -81,6 +82,8 @@ export async function POST(req: Request) {
     } catch (e) {
       console.error('[contact] notification failed:', e);
     }
+    // After the lead itself, in case the platform cuts a slow request off.
+    if (!stored) await notifyServerError('заявка не записана в базу', refused);
 
     if (!stored && !notified) {
       return NextResponse.json(

@@ -159,6 +159,9 @@
       object-fit: contain !important;
     }
 
+    /* Чертёж в «синьке» — светлое по тёмному, на бумаге наоборот */
+    main img[src*='blueprint'] { filter: invert(1) hue-rotate(180deg) !important; }
+
     /* Карточка-ссылка в списке: снимок мельче, чтобы на лист вошло больше */
     main a img { max-height: 40mm !important; }
 
