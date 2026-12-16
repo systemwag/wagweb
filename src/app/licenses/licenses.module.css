@@ -256,6 +256,7 @@
 @media (max-width: 600px) {
   .hero { padding: var(--space-xl) 0 var(--space-lg); }
   .subtitle { font-size: 1rem; line-height: 1.6; }
+  .section { padding-top: var(--space-lg); }
   .section, .certSection { padding-bottom: var(--space-xl); }
   .sectionHeading { margin-bottom: var(--space-md); font-size: 1.45rem; line-height: 1.25; }
 
