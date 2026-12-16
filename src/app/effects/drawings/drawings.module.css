@@ -1,0 +1,78 @@
+.page {
+  padding: 120px 0 var(--space-2xl);
+  background: var(--bg-primary);
+}
+
+.page > h1,
+.page > p,
+.variant,
+.bench > h2,
+.bench > p,
+.controls {
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-lg);
+}
+
+.page h1 { font-family: var(--font-heading); font-size: clamp(28px, 4vw, 44px); }
+.page h2 { font-family: var(--font-heading); font-size: 24px; }
+
+.page > p,
+.bench > p {
+  margin-bottom: var(--space-lg);
+  color: var(--text-secondary);
+}
+
+.bench { margin-top: var(--space-2xl); }
+
+.phone {
+  width: 390px;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.variant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-2xl);
+  border: 0;
+}
+
+.variant legend { color: var(--text-secondary); }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  color: var(--text-secondary);
+}
+
+.controls button {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  color: var(--text-primary);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border-hover);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.controls label {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.controls input { flex: 1; accent-color: var(--gold); }
+.controls output { min-width: 260px; color: var(--gold-light); }
+
+.still {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg-primary);
+}
