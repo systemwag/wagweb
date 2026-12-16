@@ -206,3 +206,11 @@
   .bottomInner { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 0.82rem; }
   .bottomLinks a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* Планшет: ссылки под палец, вид прежний */
+@media (pointer: coarse) and (min-width: 769px) {
+  .contactItem a { display: inline-flex; align-items: center; min-height: 44px; }
+  .colList { gap: 0; }
+  .colLink { display: flex; align-items: center; min-height: 44px; }
+  .bottomLinks a { display: inline-flex; align-items: center; min-height: 44px; }
+}

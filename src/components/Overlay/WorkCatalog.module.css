@@ -232,6 +232,52 @@
   .chip { min-height: 44px; }
 }
 
+/* ── Телефон: каталог — список строк, крупным остаётся только первый объект.
+      Описание и метки не теряются: они в карточке, которая открывается по нажатию ── */
+@media screen and (max-width: 700px) {
+  .bar { background: var(--bg-primary); }
+  .grid { gap: 10px; }
+  .grid > :not(.featured) .card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    height: auto;
+  }
+  .grid > :not(.featured) .media { grid-row: 1 / -1; aspect-ratio: auto; min-height: 136px; }
+  .noMedia { display: none; }
+  .grid > div .card:has(> .noMedia) { grid-template-columns: minmax(0, 1fr); }
+
+  .grid > :not(.featured) .status,
+  .noMedia + .status {
+    position: static;
+    align-self: flex-start;
+    justify-self: start;
+    margin: 12px 14px 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .grid > :not(.featured) .status::before,
+  .noMedia + .status::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    translate: 0 -1px;
+  }
+  .grid > :not(.featured) .body { gap: 6px; padding: 4px 14px 14px; }
+  .grid > :not(.featured) :is(.desc, .tags, .more) { display: none; }
+  .grid > :not(.featured) .meta { margin-top: 2px; padding-top: 0; border-top: 0; gap: 2px 14px; }
+  .grid > :not(.featured) .title { font-size: 1rem; line-height: 1.3; }
+  .top { font-size: 0.78rem; line-height: 1.35; }
+
+  .featured .body { padding: var(--space-md); }
+  .featured .noMedia ~ .body { padding: 6px 14px 14px; }
+}
+
 /* На бумаге значок статуса — обычной строкой, а не поверх года или снимка */
 @media print {
   .noMedia { display: none; }
@@ -241,4 +287,8 @@
     margin: 10px 24px 0;
   }
   .bar { display: none; }
+}
+
+@media (pointer: coarse) {
+  .chip { min-height: 44px; }
 }

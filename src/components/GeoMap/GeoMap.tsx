@@ -10,6 +10,7 @@ import {
   type PlacedHub,
 } from '@/lib/geo/layout';
 import { filterIndex, KIND_META, KIND_ORDER, type GeoIndex, type WorkKind } from '@/lib/geo/works';
+import { plural } from '@/lib/plural';
 import { usePhone } from '@/components/ui/Fold';
 import DebugPanel from './DebugPanel';
 import MapSheet from './MapSheet';
@@ -260,8 +261,9 @@ export default function GeoMap({ index, initialKinds, debug = false }: Props) {
           })}
         </div>
         <p className={styles.toolbarMeta}>
-          <strong>{view.total}</strong> объектов · <strong>{view.hubs.length}</strong> точек присутствия
-          {' · '}<strong>{view.regions.length}</strong> регионов
+          <strong>{view.total}</strong> {worksWord(view.total)} ·{' '}
+          <strong>{view.hubs.length}</strong> {plural(view.hubs.length, 'точка', 'точки', 'точек')} присутствия ·{' '}
+          <strong>{view.regions.length}</strong> {plural(view.regions.length, 'регион', 'региона', 'регионов')}
         </p>
       </div>
 

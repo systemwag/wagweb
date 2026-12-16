@@ -516,8 +516,52 @@
   .directionNumBg { display: none; }
 }
 
-@media (max-width: 540px) {
-  .servicesGrid { grid-template-columns: 1fr; }
-  .accordionSummary { padding: var(--space-md) var(--space-lg); }
-  .accordionBody { padding: var(--space-md) var(--space-lg) var(--space-lg); }
+/* ── Телефон: услуги — строки одного списка, а не карточки ── */
+@media (max-width: 768px) {
+  .hero { padding: var(--space-xl) 0 var(--space-xl); }
+  .heroTitle { margin-top: 0; margin-bottom: var(--space-md); }
+  .heroDesc { font-size: 1rem; line-height: 1.6; margin-bottom: var(--space-lg); }
+  .heroCtas { margin-top: var(--space-lg); gap: 12px; }
+
+  .principleSection { padding: 0 0 var(--space-xl); }
+  .principleBox { padding: var(--space-lg) var(--space-md); gap: var(--space-lg); }
+  .principleText, .principleSteps { flex-basis: 100%; min-width: 0; }
+  .principleDesc { line-height: 1.6; }
+
+  .directionSection { padding: 48px 0; }
+  .directionHeader { margin-bottom: var(--space-lg); }
+  .directionDesc { line-height: 1.6; }
+
+  .servicesGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: rgba(6, 9, 18, 0.88);
+    overflow: clip;
+  }
+  .serviceCard {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 4px 14px;
+    padding: 14px var(--space-md);
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .serviceCard + .serviceCard { border-top: 1px solid var(--glass-border); }
+  .serviceCard::before, .serviceCard::after { display: none; }
+  .serviceIconWrap { width: 36px; height: 36px; margin: 2px 0 0; grid-row: span 2; }
+  .serviceIconWrap svg { width: 20px; height: 20px; }
+  .serviceDesc { line-height: 1.55; }
+
+  .accordionSummary, .workTypeCard { padding: 12px var(--space-md); gap: 14px; }
+  .accordionSummary { min-height: 56px; }
+  .accordionIconWrap, .workTypeIconWrap { width: 36px; height: 36px; }
+  .accordionBody { padding: var(--space-md); }
+  .accordionSubItem { gap: 12px; line-height: 1.5; }
+
+  .ctaSection { padding: 48px 0; }
+  .ctaBox { padding: var(--space-xl) var(--space-md); }
+  .ctaDesc { margin-bottom: var(--space-lg); }
 }

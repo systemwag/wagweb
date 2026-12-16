@@ -9,6 +9,7 @@ import { LICENSES } from '@/lib/company-facts';
 import { SITE_URL } from '@/lib/site';
 import { jsonLdHtml } from '@/lib/json-ld';
 import DrawingFigure from '@/components/Drawings/DrawingFigure';
+import WideOnly from '@/components/ui/WideOnly';
 import styles from './services.module.css';
 import layout from './drawings.module.css';
 import {
@@ -304,7 +305,8 @@ export default async function ServicesPage() {
               </p>
             </div>
 
-            {/* Порядок видов работ прежний; чертёж стоит рядом со своим видом. */}
+            {/* Порядок видов работ прежний; чертёж стоит рядом со своим видом.
+                На телефоне этих трёх чертежей нет: список читается подряд. */}
             <div className={layout.split}>
             <div className={`reveal-group ${styles.accordionList}`}>
 
@@ -377,7 +379,7 @@ export default async function ServicesPage() {
               </details>
 
             </div>
-              <DrawingFigure scene="road" variant="mobile" />
+              <WideOnly><DrawingFigure scene="road" variant="mobile" className={layout.wide} /></WideOnly>
             </div>
 
             <div className={layout.split}>
@@ -475,7 +477,7 @@ export default async function ServicesPage() {
               </details>
 
             </div>
-              <DrawingFigure scene="bridge" variant="mobile" />
+              <WideOnly><DrawingFigure scene="bridge" variant="mobile" className={layout.wide} /></WideOnly>
             </div>
 
             <div className={layout.stack}>
@@ -511,7 +513,7 @@ export default async function ServicesPage() {
               </details>
 
             </div>
-              <DrawingFigure scene="powerline" />
+              <WideOnly><DrawingFigure scene="powerline" className={layout.wide} /></WideOnly>
             </div>
           </div>
         </section>

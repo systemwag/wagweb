@@ -251,3 +251,40 @@
   .grid { grid-template-columns: 1fr; }
   .accrGrid { grid-template-columns: 1fr; }
 }
+
+/* ── Телефон: скан слева, данные справа; скан открывается по нажатию ── */
+@media (max-width: 600px) {
+  .hero { padding: var(--space-xl) 0 var(--space-lg); }
+  .subtitle { font-size: 1rem; line-height: 1.6; }
+  .section, .certSection { padding-bottom: var(--space-xl); }
+  .sectionHeading { margin-bottom: var(--space-md); font-size: 1.45rem; line-height: 1.25; }
+
+  .licGrid, .accrGrid { gap: 12px; }
+  .licCard, .accrCard {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    align-content: start;
+    gap: 6px 14px;
+    padding: 14px;
+  }
+  .licCard .certImageWrap { grid-row: 1 / span 3; align-self: start; }
+  .accrCard .certImageWrap { grid-row: 1 / span 3; align-self: start; }
+  .certImageWrap img { padding: 3px; }
+
+  .licHead { flex-wrap: wrap; justify-content: flex-start; align-content: start; gap: 6px 10px; margin-top: 0; }
+  .licMeta { gap: 4px; align-self: start; }
+  .licMetaRow { flex-direction: column; gap: 0; font-size: 0.86rem; }
+  .licMetaRow dt { font-size: 0.76rem; }
+  .licMetaRow dd { text-align: left; }
+}
+
+/* Планшет: скан на всю ширину занимал весь экран */
+@media (min-width: 601px) and (max-width: 900px) {
+  .licCard {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: var(--space-sm) var(--space-lg);
+  }
+  .licCard .certImageWrap { grid-row: 1 / -1; align-self: start; }
+}

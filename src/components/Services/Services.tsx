@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getProjects, getMaintenanceProjects, getDesignProjects } from '@/lib/data';
 import { plural } from '@/lib/plural';
+import Fold from '@/components/ui/Fold';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import styles from './Services.module.css';
 import { DesignIcon, ConstructionIcon, MaintenanceIcon } from '@/components/icons/ServiceIcons';
@@ -130,14 +131,16 @@ export default async function Services() {
                 </div>
               )}
 
-              <ul className={styles.dirList}>
-                {dir.services.map((s) => (
-                  <li key={s} className={styles.dirListItem}>
-                    <span className={`${styles.dirListDot} ${styles[`dot_${dir.color}`]}`} />
-                    {s}
-                  </li>
-                ))}
-              </ul>
+              <Fold title="Что входит" className={styles.dirFold} summaryClassName={styles.dirFoldTitle}>
+                <ul className={styles.dirList}>
+                  {dir.services.map((s) => (
+                    <li key={s} className={styles.dirListItem}>
+                      <span className={`${styles.dirListDot} ${styles[`dot_${dir.color}`]}`} />
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </Fold>
 
               <Link
                 href={dir.href}

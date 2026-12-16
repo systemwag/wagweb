@@ -3,13 +3,13 @@ import Footer from '@/components/Footer/Footer';
 import ContactForm from '@/components/ContactForm/ContactForm';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import Fold from '@/components/ui/Fold';
-import { EMAIL, PHONE_HREF } from '@/lib/company-facts';
+import { EMAIL, PHONE, PHONE_HREF } from '@/lib/company-facts';
 import styles from './contacts.module.css';
 
 export const metadata: Metadata = {
   title: 'Контакты — офис в Актобе',
   description:
-    'Свяжитесь с West Arlan Group: г. Актобе, ул. Казангапа 57В, офис 34. Телефон +7 (7132) 53-82-88. Оставьте заявку на проект — ответим в течение одного рабочего дня.',
+    'Свяжитесь с West Arlan Group: г. Актобе, ул. Казангапа 57В, офис 34. Телефон +7 (7132) 538-288. Оставьте заявку на проект — ответим в течение одного рабочего дня.',
 };
 
 const contacts = [
@@ -31,8 +31,8 @@ const contacts = [
       </svg>
     ),
     label: 'Телефон',
-    value: '8(7132) 538-288',
-    link: 'tel:+77132538288',
+    value: PHONE,
+    link: PHONE_HREF,
   },
   {
     icon: (
@@ -92,7 +92,7 @@ export default function ContactsPage() {
             </p>
             {/* Только телефон: контакты стоят ниже формы, а нужны сразу */}
             <p className={`${styles.heroDirect} hero-reveal-4`}>
-              <a href={PHONE_HREF}>8(7132) 538-288</a>
+              <a href={PHONE_HREF}>{PHONE}</a>
               <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             </p>
           </div>

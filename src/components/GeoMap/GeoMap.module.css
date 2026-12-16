@@ -625,10 +625,21 @@
 
   .toolbar { flex-direction: column; align-items: stretch; }
   .toolbarMeta { order: -1; font-size: 0.95rem; }
-  .chips { display: grid; grid-template-columns: 1fr 1.15fr 1.4fr; gap: 6px; }
-  .chip { justify-content: center; gap: 6px; min-height: 44px; padding: 0 6px; font-size: 0.82rem; }
-  .chipDot { flex-shrink: 0; }
-  .chipCount { padding-left: 6px; margin-left: 0; }
+  /* Число под названием: в одну строку три кнопки шире экрана */
+  .chips { display: grid; grid-template-columns: 1fr 1.15fr 1.5fr; gap: 6px; }
+  .chip {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-content: center;
+    gap: 0 6px;
+    min-height: 52px;
+    padding: 6px;
+    border-radius: var(--radius-md);
+    font-size: 0.78rem;
+  }
+  .chipDot { align-self: center; }
+  .chipCount { grid-column: 1 / -1; padding: 0; margin: 0; border: 0; text-align: center; font-size: 0.95rem; }
 
   .mapWrap {
     margin-inline: calc(-1 * var(--space-md));
@@ -667,4 +678,8 @@
   .workMeta { font-size: 0.82rem; }
 
   .footnote { font-size: 0.85rem; }
+}
+
+@media (pointer: coarse) {
+  .chip { min-height: 44px; }
 }

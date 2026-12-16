@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { yearsOnMarket } from '@/lib/company-facts';
+import { plural } from '@/lib/plural';
 import Footer  from '@/components/Footer/Footer';
 import GeoMap from '@/components/GeoMap/GeoMap';
 import WorkCatalog, { type WorkCard, type WorkGroup } from '@/components/Overlay/WorkCatalog';
@@ -104,8 +106,8 @@ export default async function ProjectsPage() {
               </div>
               <div className={styles.statDivider} aria-hidden="true" />
               <div className={styles.statItem}>
-                <span className={styles.statValue}>15+</span>
-                <span className={styles.statLabel}>Лет опыта</span>
+                <span className={styles.statValue}>{yearsOnMarket()}</span>
+                <span className={styles.statLabel}>{plural(yearsOnMarket(), 'Год', 'Года', 'Лет')} на рынке</span>
               </div>
               <div className={styles.statDivider} aria-hidden="true" />
               <div className={styles.statItem}>

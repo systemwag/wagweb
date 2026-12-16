@@ -317,3 +317,7 @@
 
   .inner { padding: 0 6px 0 14px; }
 }
+
+@media (pointer: coarse) {
+  .ctaBtn { min-height: 44px; }
+}

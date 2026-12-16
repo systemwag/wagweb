@@ -23,6 +23,9 @@
   border-top: none;
 }
 
+.sectionTitle { margin-bottom: var(--space-2xl); }
+.sectionTitleClose { margin-bottom: var(--space-lg); }
+
 .body {
   font-size: 1rem;
   color: var(--text-secondary);
@@ -231,6 +234,7 @@
 }
 
 .equipmentCategoryTitle {
+  flex: 1;
   font-family: var(--font-heading);
   font-size: 0.75rem;
   font-weight: 700;
@@ -323,4 +327,72 @@
 @media (max-width: 540px) {
   .teamGrid       { grid-template-columns: repeat(2, 1fr); }
   .equipmentGrid  { grid-template-columns: 1fr; }
+}
+
+/* ── Телефон: карточки с одной-двумя строками становятся списками ── */
+@media (max-width: 768px) {
+  .hero { min-height: 0; padding: var(--space-xl) 0; }
+  .section { padding: 36px 0; }
+  .sectionTitle, .sectionTitleClose { margin-bottom: var(--space-lg); }
+  .body { line-height: 1.65; }
+
+  .missionGrid { gap: var(--space-lg); }
+  .miniStat { min-height: 104px; padding: 14px var(--space-md); }
+  .miniStatValue { font-size: 2.1rem; }
+  .miniStatLabel { letter-spacing: 0.06em; }
+
+  .valuesGrid,
+  .groupGrid {
+    gap: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: rgba(6, 9, 18, 0.88);
+    overflow: clip;
+  }
+  .valueCard,
+  .groupCard {
+    min-height: 0;
+    padding: var(--space-md);
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .valueCard::before, .valueCard::after,
+  .groupCard::before, .groupCard::after { display: none; }
+  .valueCard + .valueCard,
+  .groupCard + .groupCard { border-top: 1px solid var(--glass-border); }
+
+  .valueCard {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .valueIndex { margin: 0; grid-row: span 2; }
+  .valueTitle { margin-bottom: 4px; font-size: 1.1rem; }
+  .valueDesc { grid-column: 2; line-height: 1.55; }
+  .groupCard { gap: 6px; }
+  .groupRole, .groupNote { line-height: 1.6; }
+
+  .teamGrid { gap: var(--space-sm); }
+  .teamCard { padding: var(--space-md) 12px; }
+  .teamCount { font-size: 2.1rem; }
+  .teamRole { letter-spacing: 0.06em; }
+
+  .equipmentCategory,
+  .equipmentCategory:first-of-type { margin-top: 0; border-bottom: 1px solid rgba(212, 168, 67, 0.22); }
+  .equipmentCategoryTitle { margin: 0; padding: 0; border: 0; font-size: 0.82rem; letter-spacing: 0.08em; }
+  .equipmentGrid { gap: 0; padding-bottom: var(--space-md); }
+  .equipmentCard {
+    padding: 10px 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .equipmentCard::before, .equipmentCard::after { display: none; }
+  .equipmentCard + .equipmentCard { border-top: 1px solid var(--glass-border); }
+  .equipmentName, .equipmentCount { font-size: 0.92rem; }
+
+  .ctaSection { padding: 48px 0; }
+  .ctaBox { padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); }
+  .ctaDesc { margin-bottom: var(--space-lg); }
 }

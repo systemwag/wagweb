@@ -131,3 +131,25 @@
 @media (max-width: 900px) {
   .dirGrid { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 768px) {
+  .hero { padding: var(--space-xl) 0 var(--space-lg); }
+  .hero :global(.section-label) { letter-spacing: 0.06em; font-size: 0.7rem; padding-inline: 12px; }
+  .subtitle { font-size: 1rem; line-height: 1.65; }
+  .heroActions { margin-top: var(--space-lg); gap: 12px; }
+  .section { padding-bottom: 64px; }
+
+  .dirGrid { gap: 12px; margin-bottom: 12px; }
+  .dirCard, .contactCard { padding: 20px var(--space-md); }
+  .dirDesc, .note { line-height: 1.6; }
+
+  .contactTitle { margin-bottom: var(--space-md); }
+  .contactRow { flex-direction: column; gap: 2px; font-size: 0.95rem; }
+  .contactRow dt { font-size: 0.82rem; }
+  .contactRow dd { text-align: left; }
+  .contactRow dd a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px; }
+}
+
+@media (pointer: coarse) {
+  .contactRow dd a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
+}

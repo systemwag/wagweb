@@ -9,7 +9,10 @@
   align-items: center;
   gap: 12px;
   padding: 64px 24px 16px;
-  background: rgba(2, 3, 8, 0.95);
+  background: rgba(2, 3, 8, calc(0.95 * var(--veil, 1)));
+  overflow: clip;
+  /* Все жесты над фото обрабатывает ui/zoom-camera.ts */
+  touch-action: none;
 }
 
 .layer:focus { outline: none; }
@@ -24,13 +27,25 @@
   overflow: hidden;
   border-radius: var(--radius-sm);
   background: center / cover no-repeat;
+  cursor: zoom-in;
+  user-select: none;
 }
+
+.layer[data-zoomed] .box { cursor: grab; border-radius: 0; }
+.layer[data-zoomed] .box:active { cursor: grabbing; }
 
 .box[data-document] { background-color: #f4f1ea; }
 
-.img { object-fit: contain; }
+.img,
+.full { object-fit: contain; }
+
+/* Полный размер проступает поверх сжатого, когда загрузился */
+.full { opacity: 0; transition: opacity var(--dur-ui) var(--ease-out); }
+.full[data-ready] { opacity: 1; }
 
 .bar {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1200px;
   min-height: 52px;
@@ -40,6 +55,28 @@
   color: var(--text-secondary);
   font-size: 0.88rem;
   line-height: 1.5;
+}
+
+/* Увеличенный лист уходит под подпись и кнопки */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: -8px -100vw -100vh;
+  z-index: -1;
+  background: #020308;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+.layer[data-zoomed] .bar::before { opacity: 1; }
+
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .caption { flex: 1; min-width: 0; }
@@ -68,6 +105,8 @@
 .steps button:hover,
 .close:hover { color: var(--gold); background: var(--gold-dim); }
 
+.steps button[aria-disabled='true'] { color: var(--text-muted); cursor: default; }
+
 .count {
   min-width: 56px;
   text-align: center;
@@ -81,12 +120,17 @@
   position: absolute;
   top: 12px;
   right: 16px;
+  z-index: 1;
   border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(4, 6, 12, 0.82);
 }
 
 @media (max-width: 767px) {
-  .layer { padding: 64px 12px max(12px, env(safe-area-inset-bottom)); }
-  .box { --w: calc(100vw - 24px); --h: calc(100dvh - 210px); }
-  .bar { flex-wrap: wrap; justify-content: space-between; }
+  .layer { padding: calc(64px + env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+  .close { top: calc(12px + env(safe-area-inset-top)); right: 12px; }
+  .box { --w: calc(100vw - 24px); --h: calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .bar { flex-wrap: wrap; justify-content: space-between; gap: 8px; }
   .caption { flex-basis: 100%; }
+  .original { font-size: 0.8rem; }
+  .count { min-width: 34px; }
 }

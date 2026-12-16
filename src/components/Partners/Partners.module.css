@@ -285,4 +285,18 @@
   }
   .logoBox { width: 68px; height: 68px; padding: 9px; }
   .testSlide { padding: var(--space-lg); }
+
+  .section { padding: 64px 0; }
+  .header { margin-bottom: var(--space-xl); }
+  .subtitle { font-size: 1rem; line-height: 1.65; }
+  .testimonialsBlock { margin-top: 0; }
+  .testimonialsHeader :global(.section-label) { margin-bottom: 0; }
+  .testimonialsLink { min-height: 44px; }
+  .testRow { align-items: flex-start; }
+  .testWrap { margin-top: var(--space-md); margin-bottom: var(--space-xl); }
+  .cta { padding: var(--space-lg) 20px; gap: var(--space-lg); border-radius: var(--radius-lg); }
+}
+
+@media (pointer: coarse) {
+  .testimonialsLink { min-height: 44px; }
 }

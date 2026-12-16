@@ -864,3 +864,78 @@
 }
 
 .tableWrap .showcaseHead { margin-bottom: 12px; padding: 16px 16px 0; }
+
+/* Свой крестик уже есть */
+.search::-webkit-search-cancel-button { display: none; }
+
+/* ── Телефон ───────────────────────────────────────────── */
+@media screen and (max-width: 768px) {
+  .hero { padding: var(--space-xl) 0 var(--space-lg); }
+  .heroTitle { margin: 0 0 var(--space-md); }
+  .heroDesc { font-size: 1rem; line-height: 1.6; }
+  .tableSection { padding-bottom: 64px; }
+  .tableBlock { padding-top: var(--space-lg); }
+
+  /* Те же четыре фильтра с теми же числами стоят в строке под шапкой */
+  .statsStrip { display: none; }
+
+  .controls { flex-wrap: nowrap; gap: 12px; margin-bottom: var(--space-lg); }
+  .tabs {
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-inline: calc(var(--space-md) * -1);
+    padding: 0 var(--space-md);
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .tab {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    font-size: 0.86rem;
+  }
+  .tabActive { border-color: rgba(212, 168, 67, 0.3); }
+  .tabCount { display: inline; }
+
+  /* 16 px: с меньшим шрифтом iPhone сам приближает страницу при вводе */
+  .search { min-height: 48px; padding-right: 48px; font-size: 1rem; }
+  .searchClear { right: 2px; width: 44px; height: 44px; padding: 0; }
+
+  .showcase { margin-bottom: var(--space-xl); }
+  .showcaseHead { margin-bottom: 12px; }
+  .showcaseGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+  /* Чертёж слева, подпись справа; описание — в карточке по нажатию */
+  .dCard { display: grid; grid-template-columns: 128px minmax(0, 1fr); height: auto; }
+  .dCardImage { aspect-ratio: auto; min-height: 132px; border-bottom: 0; }
+  .dCardImageReal { padding: 4px; }
+  .dCardNum { top: 6px; left: 6px; }
+  .dCardSheets { right: 6px; bottom: 6px; padding: 2px 8px; }
+  .dCardBody { gap: 6px; padding: 12px 14px; }
+  .dCardDesc, .dCardArrow { display: none; }
+  .dCardMeta { align-items: baseline; font-size: 0.82rem; line-height: 1.4; color: var(--text-secondary); }
+  .dCardMeta svg { flex-shrink: 0; }
+  .dCardYear { font-size: 0.76rem; }
+
+  .tableHead { padding-block: 0; }
+  .thButton { min-height: 44px; font-size: 0.82rem; }
+  .row { min-height: 52px; }
+  .clientName { font-size: 0.92rem; }
+  .worksText { font-size: 0.9rem; }
+  .cardLink { min-height: 44px; font-size: 0.85rem; }
+  .emptyReset, .clearBtn { min-height: 44px; }
+}
+
+/* Планшет: те же размеры под палец; 16 px в поиске — без прыжка масштаба на iPad */
+@media (pointer: coarse) and (min-width: 769px) {
+  .tab { min-height: 44px; }
+  .search { min-height: 44px; font-size: 1rem; }
+  .thButton { min-height: 44px; }
+  .tableHead { padding-block: 0; }
+  .cardLink { min-height: 44px; }
+}

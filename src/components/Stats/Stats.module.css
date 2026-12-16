@@ -197,12 +197,19 @@
     padding-left: var(--space-md);
   }
 
-  .regalia {
-    gap: 8px;
-  }
+  .grid { gap: var(--space-lg) var(--space-md); padding-bottom: var(--space-lg); }
+  .valueRow { margin-bottom: var(--space-sm); }
 
+  /* Лицензии — столбиком: в строку они рвались как попало */
+  .regalia {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: var(--space-lg);
+  }
+  .regaliaSep { display: none; }
   .regaliaItem {
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
   }
 }

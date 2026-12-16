@@ -239,7 +239,7 @@
   .caption:hover .go svg { translate: 4px 0; }
 }
 
-@media (min-width: 768px) and (min-height: 640px) {
+@media (min-width: 769px) and (min-height: 640px) {
   .bar { position: sticky; bottom: 0; }
 }
 
@@ -292,6 +292,10 @@
   .scene { min-height: 48px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
   .scene:first-child { border-left: 0; padding-left: 0; }
   .pause { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+}
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .scene { padding-inline: 8px; font-size: 0.78rem; }
 }
 
 /* Здесь название компании уже стоит в шапке */
@@ -358,8 +362,16 @@
   .trustLogos img { height: 36px; max-width: 150px; }
 }
 
+/* Короткий экран: перечень работ уходит под чертёж, чтобы чертёж был виден сразу */
+@media (max-width: 767px) and (max-height: 720px) {
+  .lead { display: contents; }
+  .lead p { padding-inline: var(--gutter); }
+  .lead p:first-child { order: 2; }
+  .lead p:last-child { order: 6; margin-top: 24px; font-size: 1rem; line-height: 1.45; color: var(--text-secondary); }
+}
+
 /* ── Выход первого экрана ─────────────────
-   Текст уходит чуть быстрее страницы, чертёж опускается под следующий раздел. */
+   Чертёж гаснет и опускается под строку заказчиков, как лист под следующий. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .stage {

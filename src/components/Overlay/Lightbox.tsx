@@ -6,6 +6,9 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
+import { usePhone } from '@/components/ui/Fold';
+import { useCloseWatcher } from '@/components/ui/useCloseWatcher';
+import { ZoomCamera } from '@/components/ui/zoom-camera';
 import { isTopLayer, openLayer } from './layers';
 import { clearNames, inSight, setNames, underlay } from './morph';
 import styles from './Lightbox.module.css';
@@ -28,6 +31,9 @@ export interface Shot {
  * `thumbFor(i)` — элемент на странице, который показывает кадр `i`. `onShow`
  * вызывается при листании: галерея может сменить и свой большой кадр.
  * Esc, ×, клик по фону — закрыть; ← → — листать; фокус возвращается на миниатюру.
+ * Приблизить: двумя пальцами, двойным касанием, Ctrl + колесом, кнопками и
+ * клавишами + − 0. Палец вбок — соседний кадр, вниз — закрыть. Файл в полном
+ * размере загружается только при увеличении.
  */
 export function useLightbox(
   shots: Shot[],
@@ -56,6 +62,9 @@ export function useLightbox(
   return { open, node: node && createPortal(node, document.body) };
 }
 
+/** Во сколько раз можно приблизить: в скане мелкий текст, у фото его нет. */
+const MAX_ZOOM = { document: 6, photo: 4 };
+
 function Viewer({
   shots, index, thumbFor, onIndex,
 }: {
@@ -67,6 +76,16 @@ function Viewer({
   const layer = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const shot = shots[index];
+  const camera = useRef<ZoomCamera | null>(null);
+  const phone = usePhone();
+  /** Масштаб помнит свой кадр: у соседнего он снова 1. */
+  const [zoom, setZoom] = useState({ src: shot.src, scale: 1 });
+  const scale = zoom.src === shot.src ? zoom.scale : 1;
+  const maxScale = shot.document ? MAX_ZOOM.document : MAX_ZOOM.photo;
+  /** Полный размер: 'wait' — грузится поверх сжатого, 'ready' — показан. */
+  const [full, setFull] = useState<Record<string, 'wait' | 'ready'>>({});
+  // На телефоне скан сначала приходит ужатым под экран: оригинал весит до 0,5 МБ
+  const original = Boolean(shot.document) && !phone;
   const [ratios, setRatios] = useState<Record<string, number>>({});
   const thumbImg = thumbFor(index)?.querySelector('img');
   const ratio = ratios[shot.src]
@@ -112,11 +131,40 @@ function Viewer({
     };
   }, []);
 
+  // Системное «назад» на Android закрывает фото, а не уводит со страницы
+  useCloseWatcher(close);
+
+  useEffect(() => {
+    if (!layer.current || !box.current) return;
+    const src = shot.src;
+    const cam = new ZoomCamera(layer.current, box.current, {
+      max: maxScale,
+      onScale: (value) => {
+        const next = Math.round(value * 100) / 100;
+        setZoom((was) => (was.src === src && was.scale === next ? was : { src, scale: next }));
+        if (next > 1.05) setFull((was) => (was[src] ? was : { ...was, [src]: 'wait' }));
+      },
+      onStep: (delta) => actions.current.step(delta),
+      onClose: () => actions.current.close(),
+    });
+    camera.current = cam;
+    return cam.attach();
+  }, [shot.src, maxScale]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!isTopLayer(layer.current)) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); actions.current.step(1); }
+      const cam = camera.current;
+      const pan: Record<string, [number, number]> = {
+        ArrowRight: [-120, 0], ArrowLeft: [120, 0], ArrowDown: [0, -120], ArrowUp: [0, 120],
+      };
+      if (pan[e.key] && cam?.panBy(...pan[e.key])) e.preventDefault();
+      else if (e.key === 'ArrowRight') { e.preventDefault(); actions.current.step(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); actions.current.step(-1); }
+      else if (e.ctrlKey || e.metaKey || e.altKey) return;
+      else if (e.key === '+' || e.key === '=') cam?.zoomBy(1.6);
+      else if (e.key === '-') cam?.zoomBy(1 / 1.6);
+      else if (e.key === '0') cam?.reset();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -131,6 +179,7 @@ function Viewer({
         aria-modal="true"
         aria-label={shot.alt}
         tabIndex={-1}
+        data-zoomed={scale > 1 || undefined}
         onClick={close}
       >
         <ViewTransition
@@ -151,32 +200,57 @@ function Viewer({
               alt={shot.alt}
               fill
               sizes="95vw"
-              unoptimized={shot.document}
+              unoptimized={original}
               loading="eager"
+              draggable={false}
               className={styles.img}
               onLoad={(e) => {
                 const { naturalWidth, naturalHeight } = e.currentTarget;
                 if (naturalWidth) setRatios((was) => ({ ...was, [shot.src]: naturalWidth / naturalHeight }));
               }}
             />
+            {!original && full[shot.src] && (
+              <Image
+                src={shot.src}
+                alt=""
+                fill
+                unoptimized
+                loading="eager"
+                draggable={false}
+                className={styles.full}
+                data-ready={full[shot.src] === 'ready' || undefined}
+                onLoad={() => setFull((was) => ({ ...was, [shot.src]: 'ready' }))}
+              />
+            )}
           </div>
         </ViewTransition>
 
-        <div className={styles.bar} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.bar} data-zoom-bar="" onClick={(e) => e.stopPropagation()}>
           <p className={styles.caption}>{shot.caption ?? shot.alt}</p>
           {shot.document && (
             <a href={shot.src} target="_blank" rel="noopener noreferrer" className={styles.original}>
               Открыть оригинал
             </a>
           )}
+          <span className={styles.steps}>
+            <button type="button" onClick={() => camera.current?.zoomBy(1 / 1.6)} aria-disabled={scale <= 1} aria-label="Уменьшить">
+              <Icon path="M3 8h10" />
+            </button>
+            <button type="button" onClick={() => camera.current?.zoomBy(1.6)} aria-disabled={scale >= maxScale} aria-label="Увеличить">
+              <Icon path="M3 8h10M8 3v10" />
+            </button>
+          </span>
+          <span className={styles.status} role="status">
+            {scale > 1 ? `Увеличено в ${String(Math.round(scale * 10) / 10).replace('.', ',')} раза` : ''}
+          </span>
           {shots.length > 1 && (
             <span className={styles.steps}>
               <button type="button" onClick={() => step(-1)} aria-label="Предыдущее изображение">
-                <Arrow path="M10 3L5 8l5 5" />
+                <Icon path="M10 3L5 8l5 5" />
               </button>
               <span className={styles.count}>{index + 1} / {shots.length}</span>
               <button type="button" onClick={() => step(1)} aria-label="Следующее изображение">
-                <Arrow path="M6 3l5 5-5 5" />
+                <Icon path="M6 3l5 5-5 5" />
               </button>
             </span>
           )}
@@ -192,7 +266,7 @@ function Viewer({
   );
 }
 
-function Arrow({ path }: { path: string }) {
+function Icon({ path }: { path: string }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" width="18" height="18" aria-hidden="true">
       <path d={path} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

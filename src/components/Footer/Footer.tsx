@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import styles from './Footer.module.css';
 import { WAG_LOGO_PATH } from '@/lib/wag-logo';
-import { EMAIL, PHONE_HREF } from '@/lib/company-facts';
+import { EMAIL, PHONE, PHONE_HREF } from '@/lib/company-facts';
 import Fold from '@/components/ui/Fold';
 
 const navColumns = [
@@ -56,7 +56,7 @@ export default function Footer() {
               <svg viewBox="0 0 20 20" fill="none" width="18" height="18">
                 <path d="M4 4h3l1.5 4-2 1.5C7.5 12 9 13.5 11.5 14.5L13 12.5l4 1.5v3C10 18.5 2 11.5 4 4z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
               </svg>
-              <a href={PHONE_HREF}>8(7132) 538-288</a>
+              <a href={PHONE_HREF}>{PHONE}</a>
             </div>
             <div className={styles.contactItem}>
               <svg viewBox="0 0 20 20" fill="none" width="18" height="18">

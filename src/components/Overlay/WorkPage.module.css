@@ -30,6 +30,11 @@
 .back { padding: 64px 0 96px; }
 
 @media (max-width: 768px) {
-  .crumbs { padding: 20px 0 28px; }
+  .crumbs { padding: 4px 0 12px; }
+  .crumbs a { display: flex; align-items: center; min-height: 44px; }
   .back { padding: 40px 0 64px; }
+}
+
+@media (pointer: coarse) {
+  .crumbs a { display: flex; align-items: center; min-height: 44px; }
 }

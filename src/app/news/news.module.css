@@ -191,3 +191,14 @@
   .grid { grid-template-columns: 1fr; }
   .cardBody { padding: var(--space-lg); }
 }
+
+@media (max-width: 768px) {
+  .hero { padding: var(--space-xl) 0 var(--space-lg); }
+  .heroTitle { margin: 0 0 var(--space-md); }
+  .heroDesc { font-size: 1rem; line-height: 1.6; }
+  .section { padding: var(--space-lg) 0 var(--space-xl); }
+  .cardBody { padding: var(--space-md); }
+  .ctaSection { padding: 0 0 64px; }
+  .ctaBox { padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); }
+  .ctaDesc { margin-bottom: var(--space-lg); }
+}

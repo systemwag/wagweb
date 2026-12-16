@@ -33,7 +33,7 @@ export default function Hero({ registryTotal, years }: HeroProps) {
         </p>
 
         <p className={styles.numbers}>
-          <span><b>{registryTotal}</b> {plural(registryTotal, 'объект', 'объекта', 'объектов')} и работ</span>
+          <span><b>{registryTotal}</b> {plural(registryTotal, 'объект', 'объекта', 'объектов')} в реестре</span>
           <span><b>{years}</b> {plural(years, 'год', 'года', 'лет')} на рынке</span>
         </p>
 

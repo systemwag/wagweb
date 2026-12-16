@@ -30,3 +30,17 @@
     max-width: 480px;
   }
 }
+
+@media screen and (max-width: 768px) {
+  .split { gap: var(--space-lg); margin-bottom: var(--space-lg); }
+  .stack { gap: var(--space-lg); }
+
+  /* Списки видов работ идут подряд, как один. */
+  .split:has(> .wide), .split:not(:has(> figure)) { margin-bottom: var(--space-sm); }
+  .wide { display: none; }
+}
+
+/* Планшет: чертёж рядом с текстом, а не под ним с пустым местом справа */
+@media (min-width: 769px) and (max-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--space-xl); }
+}

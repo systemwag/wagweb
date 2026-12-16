@@ -209,3 +209,24 @@
   .clientName { font-size: 1rem; }
   .quoteText { font-size: 0.88rem; }
 }
+
+@media (max-width: 768px) {
+  .hero { padding: var(--space-xl) 0 var(--space-lg); }
+  .heroTitle { margin: 0 0 var(--space-md); }
+  .heroDesc { font-size: 1rem; line-height: 1.6; }
+  .noteText { font-size: 0.9rem; line-height: 1.6; }
+
+  .section { padding: var(--space-lg) 0 var(--space-xl); }
+  .list { gap: 12px; }
+  .card { padding: 20px var(--space-md); gap: 12px; }
+  .cardTop { flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .projectText { line-height: 1.55; }
+  .quoteBlock { padding: 12px 14px; }
+  .quoteText { font-size: 0.92rem; line-height: 1.6; }
+  .signature { padding-top: 12px; }
+  .sigRole { font-size: 0.85rem; }
+
+  .ctaSection { padding: var(--space-lg) 0 64px; }
+  .ctaBox { padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); }
+  .ctaDesc { margin-bottom: var(--space-lg); }
+}

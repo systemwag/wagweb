@@ -158,13 +158,15 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
           </svg>
           <input
             className={styles.search}
+            type="search"
+            enterKeyHint="search"
             aria-label="Поиск по реестру"
             placeholder="Заказчик или вид работ..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
           {search && (
-            <button className={styles.searchClear} onClick={() => setSearch('')} aria-label="Очистить">✕</button>
+            <button type="button" className={styles.searchClear} onClick={() => setSearch('')} aria-label="Очистить">✕</button>
           )}
         </div>
       </div>
@@ -199,7 +201,7 @@ export default function DesignTable({ projects }: { projects: DesignProject[] })
                     src={p.images[0]}
                     alt={`${p.client} — чертёж проекта`}
                     fill
-                    sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 420px"
+                    sizes="(max-width: 768px) 260px, (max-width: 1100px) 50vw, 420px"
                     className={styles.dCardImageReal}
                   />
                   <span className={styles.dCardNum}>

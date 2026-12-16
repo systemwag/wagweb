@@ -461,3 +461,15 @@
   .window:not([data-cover]) .head { padding-top: 38px; }
   .window .layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; }
 }
+
+@media screen and (max-width: 768px) {
+  .breadcrumbLink { display: inline-flex; align-items: center; min-height: 44px; }
+  .videoLink { min-height: 44px; }
+  .news { gap: var(--space-xl); }
+  .window { gap: 36px; }
+  .page { padding-top: 4px; }
+}
+
+@media (pointer: coarse) {
+  .videoLink { min-height: 44px; }
+}

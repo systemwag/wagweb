@@ -1,5 +1,7 @@
+import { PHONE, PHONE_HREF } from '@/lib/company-facts';
 import Link from 'next/link';
 import type { Partner } from '@/lib/types';
+import { REQUEST_HREF } from '@/components/Header/nav-links';
 import TestimonialRow from './TestimonialRow';
 import styles from './Partners.module.css';
 
@@ -81,15 +83,15 @@ export default function Partners({ partners }: { partners: Partner[] }) {
             </p>
           </div>
           <div className={styles.ctaActions}>
-            <a href="#contacts" className="btn btn-primary">
+            <Link href={REQUEST_HREF} className="btn btn-primary">
               Оставить заявку
               <svg viewBox="0 0 16 16" fill="none" width="16" height="16">
                 <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor"
                   strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </a>
-            <a href="tel:+77132538288" className="btn btn-outline">
-              +7 7132 538-288
+            </Link>
+            <a href={PHONE_HREF} className="btn btn-outline">
+              {PHONE}
             </a>
           </div>
         </div>

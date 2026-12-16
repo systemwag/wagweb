@@ -1,0 +1,23 @@
+.more { display: none; }
+
+@media screen and (max-width: 768px) and (scripting: enabled) {
+  .clamp:not([data-open]) > .text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+  }
+
+  .more {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: -10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    text-align: left;
+  }
+}

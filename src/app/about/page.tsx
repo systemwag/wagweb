@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link                from 'next/link';
 import { Construction, TrainTrack, Truck, Ruler } from 'lucide-react';
 import Footer              from '@/components/Footer/Footer';
+import Fold                from '@/components/ui/Fold';
 import AboutHero           from '@/components/AboutHero/AboutHero';
 import { getProjects, getMaintenanceProjects, getDesignProjects } from '@/lib/data';
 import { yearsOnMarket, BIN, LICENSES } from '@/lib/company-facts';
@@ -158,7 +159,7 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Ценности</span>
-            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-2xl)' }}>
+            <h2 className={`heading-2 title-rule reveal ${styles.sectionTitle}`}>
               <span className="text-gradient-gold">Ценности</span> нашей компании
             </h2>
             <div className={`reveal-group ${styles.valuesGrid}`}>
@@ -179,7 +180,7 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Структура группы</span>
-            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-2xl)' }}>
+            <h2 className={`heading-2 title-rule reveal ${styles.sectionTitle}`}>
               <span className="text-gradient-gold">Компании</span> группы
             </h2>
             <div className={`reveal-group ${styles.groupGrid}`}>
@@ -205,7 +206,7 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Команда</span>
-            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-2xl)' }}>
+            <h2 className={`heading-2 title-rule reveal ${styles.sectionTitle}`}>
               <span className="text-gradient-gold">Люди</span>, которые строят
             </h2>
             <div className={`reveal-group ${styles.teamGrid}`}>
@@ -224,7 +225,7 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Руководство</span>
-            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-2xl)' }}>
+            <h2 className={`heading-2 title-rule reveal ${styles.sectionTitle}`}>
               <span className="text-gradient-gold">Команда</span> руководителей
             </h2>
             <ul className={`reveal-group ${teamStyles.grid}`}>
@@ -248,7 +249,7 @@ export default async function AboutPage() {
         <section className={styles.section}>
           <div className="container">
             <span className="section-label">Техническое оснащение</span>
-            <h2 className="heading-2 title-rule reveal" style={{ marginBottom: 'var(--space-lg)' }}>
+            <h2 className={`heading-2 title-rule reveal ${styles.sectionTitleClose}`}>
               <span className="text-gradient-gold">Парк техники</span> и оборудования
             </h2>
             <p className={styles.body}>
@@ -305,11 +306,16 @@ export default async function AboutPage() {
                 ],
               },
             ].map(({ title, Icon, items }) => (
-              <div key={title} className={`reveal ${styles.equipmentCategory}`}>
-                <h3 className={styles.equipmentCategoryTitle}>
-                  <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
-                  {title}
-                </h3>
+              <Fold
+                key={title}
+                className={`reveal ${styles.equipmentCategory}`}
+                title={
+                  <h3 className={styles.equipmentCategoryTitle}>
+                    <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                    {title}
+                  </h3>
+                }
+              >
                 <div className={styles.equipmentGrid}>
                   {items.map((eq) => (
                     <div key={eq.name} className={`glass-card ${styles.equipmentCard}`}>
@@ -318,7 +324,7 @@ export default async function AboutPage() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </Fold>
             ))}
           </div>
         </section>

@@ -11,9 +11,8 @@
     padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
     background: #080C16;
     border-top: 1px solid rgba(212, 168, 67, 0.28);
-    transition:
-      translate var(--dur-ui) var(--ease-out),
-      visibility var(--dur-ui);
+    /* Видимой становится сразу: на её кнопку «Меню» возвращается фокус */
+    transition: translate var(--dur-ui) var(--ease-out);
   }
 
   /* Подвал целиком прокручивается выше панели */
@@ -28,6 +27,9 @@
   :global(html[data-request-form]) .bar {
     translate: 0 100%;
     visibility: hidden;
+    transition:
+      translate var(--dur-ui) var(--ease-out),
+      visibility var(--dur-ui);
   }
 }
 

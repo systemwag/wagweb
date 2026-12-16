@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
+import Clamp from '@/components/ui/Clamp';
 import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import { getTestimonials } from '@/lib/data';
 import styles from './testimonials.module.css';
@@ -67,7 +68,9 @@ export default async function TestimonialsPage() {
                   <p className={styles.projectText}>{t.project}</p>
 
                   <div className={styles.quoteBlock}>
-                    <p className={styles.quoteText}>«{t.quote}»</p>
+                    <Clamp long={t.quote.length > 220} about={`письмо, ${t.client}`}>
+                      <p className={styles.quoteText}>«{t.quote}»</p>
+                    </Clamp>
                   </div>
 
                   <div className={styles.signature}>

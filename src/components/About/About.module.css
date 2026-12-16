@@ -82,3 +82,22 @@
     align-items: start;
   }
 }
+
+@media (max-width: 768px) {
+  .section { padding: 64px 0; }
+  .grid { gap: var(--space-lg); }
+  .manifesto { gap: var(--space-md); }
+  .manifestoBody { line-height: 1.65; }
+  .aboutLink {
+    min-height: 48px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (pointer: coarse) {
+  .aboutLink { min-height: 44px; }
+}

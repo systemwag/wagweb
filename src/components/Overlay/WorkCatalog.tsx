@@ -124,7 +124,7 @@ function Card({ card, index }: { card: WorkCard; index: number }) {
             fill
             sizes={index === 0
               ? '(max-width: 700px) 100vw, 800px'
-              : '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 420px'}
+              : '(max-width: 700px) 120px, (max-width: 1100px) 50vw, 420px'}
             className={styles.photo}
           />
         </div>

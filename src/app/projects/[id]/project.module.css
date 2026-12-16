@@ -177,3 +177,13 @@
   margin: var(--space-xl) 0 var(--space-md);
   color: var(--text-primary);
 }
+
+@media screen and (max-width: 768px) {
+  .videoLink { min-height: 44px; }
+  .videoThumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .videoThumbTitle { hyphens: auto; overflow-wrap: anywhere; }
+}
+
+@media (pointer: coarse) {
+  .videoLink { min-height: 44px; }
+}
