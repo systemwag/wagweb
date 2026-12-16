@@ -42,6 +42,7 @@ const PUBLIC_CACHE: { source: string; maxAge: number; staleFor: number }[] = [
   { source: '/images/:path*', maxAge: 30 * DAY, staleFor: 30 * DAY },
   { source: '/fonts/:path*', maxAge: 30 * DAY, staleFor: 30 * DAY },
   { source: '/partners/:path*', maxAge: 7 * DAY, staleFor: 30 * DAY },
+  { source: '/drawings/:path*', maxAge: 7 * DAY, staleFor: 30 * DAY },
   { source: '/news/:slug/:file(.+\\.webp)', maxAge: 7 * DAY, staleFor: 30 * DAY },
   // Documents: an updated licence or brochure must not lag behind.
   { source: '/licenses/:file(.+\\.(?:jpg|jpeg|png|webp|pdf))', maxAge: 3600, staleFor: DAY },
@@ -60,6 +61,9 @@ const publicCacheHeaders =
     : [];
 
 const nextConfig: NextConfig = {
+  // `npm run dev` opened on a phone over Wi-Fi: without this the page loads but no
+  // button works. Has no effect on the built site.
+  allowedDevOrigins: ['192.168.*.*'],
   // Exclude temp directories from file watcher and build output tracing
   outputFileTracingExcludes: {
     '*': ['_pdf_pages/**', '_design_pages/**', '*.py', 'Портфолио*'],
