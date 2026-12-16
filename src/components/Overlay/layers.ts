@@ -6,11 +6,20 @@ interface Layer {
 const stack: Layer[] = [];
 
 /**
- * Столько после открытия и листания щелчки мышью и касания не слушаем. Второе
- * касание приходит уже в открытый слой (телефон не отмечает его как двойное), а
- * пока идёт переход, щелчок проходит сквозь карточку на затемнение под ней.
+ * Столько после открытия и листания щелчки мышью и касания не слушаем: второе
+ * касание приходит уже в открытый слой (телефон не отмечает его как двойное).
  */
 export const STRAY_CLICK_MS = 500;
+
+/**
+ * Пришёлся ли щелчок на место этого элемента. Пока идёт переход, он проходит
+ * сквозь окно и фото на затемнение под ними — по цели события этого не видно.
+ */
+export function isOver(el: Element | null, e: { clientX: number; clientY: number }): boolean {
+  if (!el) return false;
+  const { left, right, top, bottom } = el.getBoundingClientRect();
+  return e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY <= bottom;
+}
 
 /** Объявления Next о смене страницы скринридер должен слышать и под окном. */
 const SKIP = new Set(['SCRIPT', 'STYLE', 'NEXT-ROUTE-ANNOUNCER']);

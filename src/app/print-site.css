@@ -165,12 +165,19 @@
     /* Карточка-ссылка в списке: снимок мельче, чтобы на лист вошло больше */
     main a img { max-height: 40mm !important; }
 
-    main :has(> img) {
+    /* Чертёж — тоже ссылка, но в нём мелкий текст: во всю ширину листа */
+    main [data-document] a img { max-height: 170mm !important; }
+
+    /* Рамка — по снимку, а не наоборот, даже если между ними кнопка или ссылка */
+    main :is(:has(> img), :has(> :is(a, button) > img)) {
       opacity: 1 !important;
       height: auto !important;
       min-height: 0 !important;
       aspect-ratio: auto !important;
     }
+
+    main :has(> :is(a, button) > img) { border: 0 !important; }
+    main :is(a, button):has(> img) { position: static !important; }
 
     /* Карта нарисована светлым по тёмному: для белого листа выворачиваем яркость */
     main svg:has([class*='regionLabel']) {
@@ -196,6 +203,8 @@
     main a[href^='http']:not(:has(*))::after {
       content: ' (' attr(href) ')';
     }
+
+    main a[href^='https://youtu.be/']::after { content: ' (' attr(href) ')'; }
 
     /* Фильтры списков: адрес с закодированной кириллицей на бумаге не нужен */
     main a[href*='?']::after { content: none !important; }

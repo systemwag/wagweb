@@ -2,14 +2,14 @@
 
 import {
   addTransitionType, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState,
-  ViewTransition, type ReactNode,
+  ViewTransition, type MouseEvent, type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { usePhone } from '@/components/ui/Fold';
 import { useCloseWatcher } from '@/components/ui/useCloseWatcher';
 import { ZoomCamera } from '@/components/ui/zoom-camera';
-import { isTopLayer, openLayer, STRAY_CLICK_MS } from './layers';
+import { isOver, isTopLayer, openLayer, STRAY_CLICK_MS } from './layers';
 import { clearNames, inSight, pinPage, setNames, underlay } from './morph';
 import styles from './Lightbox.module.css';
 
@@ -121,8 +121,8 @@ function Viewer({
 
   const since = useRef(0);
   useLayoutEffect(() => { since.current = performance.now(); }, [index]);
-  const press = () => {
-    if (performance.now() - since.current > STRAY_CLICK_MS) close();
+  const press = (e: MouseEvent) => {
+    if (performance.now() - since.current > STRAY_CLICK_MS && !isOver(box.current, e)) close();
   };
 
   // Слой открывается один раз за показ, обработчики берёт свежие

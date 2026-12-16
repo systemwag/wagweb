@@ -6,7 +6,7 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { isTopLayer, openLayer, STRAY_CLICK_MS } from './layers';
+import { isOver, isTopLayer, openLayer, STRAY_CLICK_MS } from './layers';
 import { clearNames, inSight, pinPage, setNames, underlay } from './morph';
 import { cardOrder } from './card-order';
 import { WindowContext, type OpenCard } from './window-context';
@@ -192,8 +192,10 @@ function Veil({ card, onClose }: { card: string | null; onClose: () => void }) {
   const since = useRef(0);
   useLayoutEffect(() => { since.current = performance.now(); }, [card]);
 
-  const press = () => {
-    if (performance.now() - since.current > STRAY_CLICK_MS) onClose();
+  const press = (e: MouseEvent) => {
+    if (performance.now() - since.current <= STRAY_CLICK_MS) return;
+    // Следом за затемнением в разметке стоит рамка окна
+    if (!isOver(e.currentTarget.nextElementSibling, e)) onClose();
   };
   return <div className={styles.veil} data-on={card !== null || undefined} onClick={press} aria-hidden="true" />;
 }

@@ -79,8 +79,7 @@
   .thumb { flex: 0 0 88px; scroll-snap-align: start; }
 }
 
-/* На бумаге рамка — по снимку, а не наоборот */
+/* Лента шире листа: из-за неё Chrome печатал всю страницу мельче */
 @media print {
-  .main { aspect-ratio: auto; border: 0; }
-  .open { position: static; }
+  .thumbs { display: grid; grid-template-columns: repeat(5, 1fr); align-items: start; }
 }
