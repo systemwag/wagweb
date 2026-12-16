@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import ScanLightbox from '@/components/ui/ScanLightbox';
 import styles from './licenses.module.css';
 
 /* Реквизиты сверены со скан-копиями (public/licenses/) 2026-07-16. */
@@ -85,27 +86,11 @@ export default function LicenseCards() {
       </div>
 
       {open && (
-        <div
-          className={styles.lightbox}
-          onClick={() => setOpen(null)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <button
-            type="button"
-            className={styles.lightboxClose}
-            onClick={() => setOpen(null)}
-            aria-label="Закрыть"
-          >
-            ✕
-          </button>
-          <img
-            src={open}
-            alt={licenses.find((l) => l.file === open)?.title ?? 'Лицензия'}
-            className={styles.lightboxImg}
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
+        <ScanLightbox
+          src={open}
+          alt={`Лицензия: ${licenses.find((l) => l.file === open)?.title ?? ''}`}
+          onClose={() => setOpen(null)}
+        />
       )}
     </>
   );

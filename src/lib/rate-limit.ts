@@ -5,6 +5,10 @@
  * instances) — adequate as a brute-force/spam speed bump for this site's
  * single-instance deployment. Swap for Redis/KV if the site is ever scaled
  * horizontally.
+ *
+ * Per-IP keys rely on X-Forwarded-For, which a client can forge when the
+ * host doesn't overwrite it — callers pair them with a global key (e.g.
+ * `auth:*`) so a forged-IP flood still hits a ceiling.
  */
 type Bucket = { count: number; resetAt: number };
 
@@ -17,6 +21,11 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
 
   if (buckets.size > MAX_BUCKETS) {
     for (const [k, b] of buckets) if (now > b.resetAt) buckets.delete(k);
+    // Still full (a flood of unique keys) — drop the oldest so memory stays bounded.
+    for (const k of buckets.keys()) {
+      if (buckets.size <= MAX_BUCKETS) break;
+      buckets.delete(k);
+    }
   }
 
   const bucket = buckets.get(key);

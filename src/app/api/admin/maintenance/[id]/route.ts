@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidateRegistry } from '@/lib/revalidate';
 import { createServiceClient } from '@/lib/supabase-server';
 import { requireAdmin, errorMessage, dbErrorMessage } from '@/lib/admin-auth';
 import { MaintenanceProjectUpdateSchema, parseOr400 } from '@/lib/admin-schemas';
@@ -16,8 +16,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const { data, error } = await supabase
       .from('maintenance_projects').update(parsed.data).eq('id', Number(id)).select().single();
     if (error) return NextResponse.json({ ok: false, error: dbErrorMessage(error) }, { status: 400 });
-    revalidatePath('/maintenance');
-    revalidatePath(`/maintenance/${parsed.data.slug ?? id}`);
+    revalidateRegistry();
     return NextResponse.json({ ok: true, project: data });
   } catch (e) {
     return NextResponse.json({ ok: false, error: errorMessage(e) }, { status: 500 });
@@ -32,7 +31,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     const supabase = createServiceClient();
     const { error } = await supabase.from('maintenance_projects').delete().eq('id', Number(id));
     if (error) return NextResponse.json({ ok: false, error: dbErrorMessage(error) }, { status: 400 });
-    revalidatePath('/maintenance');
+    revalidateRegistry();
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ ok: false, error: errorMessage(e) }, { status: 500 });

@@ -24,15 +24,17 @@ export async function POST(req: Request) {
       );
     }
 
-    // Brute-force speed bump: 5 attempts per 15 minutes per IP.
-    if (!rateLimit(`auth:${clientIp(req)}`, 5, 15 * 60 * 1000)) {
+    // Brute-force speed bump: 5 attempts per 15 minutes per IP, plus 30 across
+    // all IPs — a forged X-Forwarded-For gets a fresh per-IP bucket each time.
+    const window = 15 * 60 * 1000;
+    if (!rateLimit(`auth:${clientIp(req)}`, 5, window) || !rateLimit('auth:*', 30, window)) {
       return NextResponse.json(
         { ok: false, error: 'Слишком много попыток. Попробуйте через 15 минут.' },
         { status: 429 },
       );
     }
 
-    const { password } = await req.json();
+    const { password } = await req.json().catch(() => ({}));
 
     if (typeof password !== 'string' || !passwordMatches(password, ADMIN_PASSWORD)) {
       return NextResponse.json({ ok: false, error: 'Неверный пароль' }, { status: 401 });

@@ -40,7 +40,8 @@ export const ProjectSchema = z.object({
 export const ProjectUpdateSchema = ProjectSchema.partial();
 
 export const DesignProjectSchema = z.object({
-  number: z.number().int().min(0).max(100000).optional(),
+  // Форма шлёт null, когда номер пуст; колонка nullable.
+  number: z.number().int().min(0).max(100000).nullable().optional(),
   client: z.string().max(500).optional(),
   works: z.array(z.string().max(1000)).max(100).optional(),
   category: z.enum(['full-cycle', 'design', 'documentation', 'feasibility']).optional(),
@@ -49,7 +50,8 @@ export const DesignProjectSchema = z.object({
   status: z.enum(['completed', 'in-progress']).optional(),
   slug: z.string().min(1).max(200),
   description: z.string().max(10000).nullable().optional(),
-  images: imageList,
+  // design_projects.images — NOT NULL (в отличие от projects/maintenance).
+  images: z.array(z.string().max(2000)).max(100).optional(),
   lat: geoLat,
   lon: geoLon,
   featured: z.boolean().optional(),

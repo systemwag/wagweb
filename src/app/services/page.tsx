@@ -6,6 +6,7 @@ import Footer from '@/components/Footer/Footer';
 import ServicesHeroAnim from '@/components/ServicesHeroAnim/ServicesHeroAnim';
 import { getServices, getMaintenanceProjects } from '@/lib/data';
 import { SITE_URL } from '@/lib/site';
+import { jsonLdHtml } from '@/lib/json-ld';
 import styles from './services.module.css';
 import {
   MagnifyingGlassCircleIcon,
@@ -114,7 +115,7 @@ export default async function ServicesPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(servicesJsonLd) }}
       />
       <main className={styles.main}>
 

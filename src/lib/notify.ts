@@ -4,16 +4,18 @@
  * Telegram: set TELEGRAM_BOT_TOKEN (from @BotFather) and TELEGRAM_CHAT_ID
  * (group or personal chat id) in the environment. With either unset the
  * notifier is a silent no-op, so the form keeps working without it.
+ *
+ * Returns true only when Telegram accepted the message.
  */
 export async function notifyNewLead(lead: {
   name: string;
   email: string;
   phone?: string | null;
   message: string;
-}): Promise<void> {
+}): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
-  if (!token || !chatId) return;
+  if (!token || !chatId) return false;
 
   const text = [
     'Новая заявка с сайта westarlangroup.kz',
@@ -38,4 +40,5 @@ export async function notifyNewLead(lead: {
   if (!res.ok) {
     console.error('[notify] telegram sendMessage failed:', res.status, await res.text());
   }
+  return res.ok;
 }

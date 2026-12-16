@@ -26,18 +26,17 @@ export function createServerClient() {
 
 /**
  * Privileged Supabase client (service role) for admin mutations — bypasses
- * RLS. Falls back to the anon key when SUPABASE_SERVICE_ROLE_KEY is unset
- * (pre-RLS setups keep working). NEVER import from client components.
+ * RLS. No anon-key fallback: RLS leaves anon read-only on every table, so a
+ * fallback could never write and would only turn a missing env var into an
+ * opaque RLS error. NEVER import from client components.
  */
 export function createServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
   if (!url || !key) {
     throw new Error(
-      'Missing Supabase env vars. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or anon key) in .env.local'
+      'Missing Supabase env vars. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local'
     );
   }
 

@@ -8,6 +8,7 @@ import NewsGallery from './NewsGallery';
 import VideoEmbed from './VideoEmbed';
 import { getNewsItem, getNewsItems, getNewsSlugs } from '@/lib/news';
 import { SITE_URL } from '@/lib/site';
+import { jsonLdHtml } from '@/lib/json-ld';
 import styles from './article.module.css';
 
 interface Props {
@@ -75,7 +76,7 @@ export default async function NewsArticlePage({ params }: Props) {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(articleJsonLd) }}
       />
 
       <main className={styles.main}>

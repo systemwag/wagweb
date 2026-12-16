@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import type { NewsPhoto } from '@/lib/news';
+import { lockScroll } from '@/lib/scroll-lock';
 import styles from './article.module.css';
 
 /**
@@ -46,12 +47,11 @@ export default function NewsGallery({ photos }: { photos: NewsPhoto[] }) {
 
     window.addEventListener('keydown', onKey);
     // Фон не должен прокручиваться под открытым лайтбоксом
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
 
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlock();
     };
   }, [active, close, step]);
 

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { lockScroll } from '@/lib/scroll-lock';
 import styles from './Header.module.css';
 
 const navLinks = [
@@ -36,8 +37,8 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    if (!menuOpen) return;
+    return lockScroll();
   }, [menuOpen]);
 
   // WAG triangle tilts toward the cursor (desktop, motion-friendly users only).

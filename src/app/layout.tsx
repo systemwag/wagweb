@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { Space_Grotesk, Onest, Outfit } from 'next/font/google';
 import './globals.css';
 import GlobalAnim from '@/components/ui/GlobalAnim';
@@ -8,6 +7,7 @@ import SmoothScroll from '@/components/ui/SmoothScroll';
 import Tilt from '@/components/ui/Tilt';
 import CursorLogo from '@/components/ui/CursorLogo';
 import { SITE_URL } from '@/lib/site';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 /* Space Grotesk and Outfit have no Cyrillic subset; Russian/Kazakh glyphs
    automatically fall back to Onest in the CSS font-family chain. */
@@ -125,10 +125,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ru" data-scroll-behavior="smooth" className={fontVars}>
       <head>
-        <Script
+        {/* Plain <script>, not next/script: next/script renders nothing on the
+            server, so crawlers that don't run JS (Yandex) would miss it. */}
+        <script
           id="json-ld-org"
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
         />
       </head>
       <body>

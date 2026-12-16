@@ -120,9 +120,10 @@ type Supabase = ReturnType<typeof createServerClient>;
 
 /**
  * Runs a Supabase query, falling back to `seed` when Supabase is not
- * configured or the query throws. Fallbacks are logged outside production so
- * a real DB failure is distinguishable from "Supabase not configured" (in
- * production it falls back silently, as before).
+ * configured or the query throws. A missing row is not a failure: single-row
+ * queries use `.maybeSingle()` and return null (→ 404), so only real DB
+ * errors reach the seed. Those are logged in every environment — in
+ * production the seed is stale, so a silent fallback would hide an outage.
  */
 async function withSeedFallback<T>(
   label: string,
@@ -133,9 +134,7 @@ async function withSeedFallback<T>(
   try {
     return await query(createServerClient());
   } catch (e) {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn(`[data] ${label} fell back to seed:`, e);
-    }
+    console.warn(`[data] ${label} fell back to seed:`, e);
     return seed;
   }
 }
@@ -169,9 +168,9 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
         .from('projects')
         .select('*')
         .eq('slug', slug)
-        .single();
+        .maybeSingle();
       if (error) throw error;
-      return data as Project;
+      return data as Project | null;
     },
   );
 }
@@ -223,9 +222,9 @@ export async function getMaintenanceProjectBySlug(
         .from('maintenance_projects')
         .select('*')
         .eq('slug', slug)
-        .single();
+        .maybeSingle();
       if (error) throw error;
-      return data as MaintenanceProject;
+      return data as MaintenanceProject | null;
     },
   );
 }
@@ -608,9 +607,9 @@ export async function getDesignProjectById(id: number): Promise<DesignProject | 
         .from('design_projects')
         .select('*')
         .eq('id', id)
-        .single();
+        .maybeSingle();
       if (error) throw error;
-      return data as DesignProject;
+      return data as DesignProject | null;
     },
   );
 }
@@ -624,9 +623,9 @@ export async function getDesignProjectBySlug(slug: string): Promise<DesignProjec
         .from('design_projects')
         .select('*')
         .eq('slug', slug)
-        .single();
+        .maybeSingle();
       if (error) throw error;
-      return data as DesignProject;
+      return data as DesignProject | null;
     },
   );
 }

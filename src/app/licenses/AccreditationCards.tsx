@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import ScanLightbox from '@/components/ui/ScanLightbox';
+import { ACCREDITATIONS_VALID_UNTIL } from '@/lib/company-facts';
 import styles from './licenses.module.css';
 
 /* Формулировки — дословно со свидетельств об аккредитации (public/licenses/accr-*.jpg).
@@ -81,7 +83,7 @@ export default function AccreditationCards() {
               </div>
               <div className={styles.licMetaRow}>
                 <dt>Срок действия</dt>
-                <dd>до 26.06.2028</dd>
+                <dd>до {ACCREDITATIONS_VALID_UNTIL}</dd>
               </div>
             </dl>
           </button>
@@ -89,29 +91,13 @@ export default function AccreditationCards() {
       </div>
 
       {open && (
-        <div
-          className={styles.lightbox}
-          onClick={() => setOpen(null)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <button
-            type="button"
-            className={styles.lightboxClose}
-            onClick={() => setOpen(null)}
-            aria-label="Закрыть"
-          >
-            ✕
-          </button>
-          <img
-            src={open}
-            alt={`Свидетельство об аккредитации ${
-              accreditations.find((a) => a.file === open)?.number ?? ''
-            }`}
-            className={styles.lightboxImg}
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
+        <ScanLightbox
+          src={open}
+          alt={`Свидетельство об аккредитации № ${
+            accreditations.find((a) => a.file === open)?.number ?? ''
+          }`}
+          onClose={() => setOpen(null)}
+        />
       )}
     </>
   );

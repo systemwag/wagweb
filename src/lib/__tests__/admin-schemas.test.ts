@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   ContactSubmissionSchema,
   ProjectSchema,
+  DesignProjectSchema,
   MapCoordsSchema,
   parseOr400,
 } from '@/lib/admin-schemas';
@@ -55,6 +56,18 @@ describe('ProjectSchema', () => {
 
   it('validates enum status', () => {
     expect(ProjectSchema.safeParse({ title: 'x', slug: 'x', status: 'demolished' }).success).toBe(false);
+  });
+});
+
+describe('DesignProjectSchema', () => {
+  const valid = { slug: 'design-101', client: 'ТОО «Тест»', works: ['ПСД'], images: [] };
+
+  it('accepts a blank number (the form sends null)', () => {
+    expect(DesignProjectSchema.safeParse({ ...valid, number: null }).success).toBe(true);
+  });
+
+  it('rejects null images (column is NOT NULL)', () => {
+    expect(DesignProjectSchema.safeParse({ ...valid, images: null }).success).toBe(false);
   });
 });
 
