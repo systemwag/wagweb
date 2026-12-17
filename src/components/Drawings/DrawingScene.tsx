@@ -93,7 +93,11 @@ export default function DrawingScene({
       shownRef.current = scene;
       setFailed(false);
       setPlotter(new Plotter(data, baseRef.current, liveRef.current));
-    }, () => { if (live) setFailed(true); });
+    }, () => {
+      if (!live) return;
+      setFailed(true); // на экране готовая картинка: для того, кто ждёт, чертёж закончен
+      cb.current.onDone?.();
+    });
     return () => { live = false; };
   }, [near, scene, kind]);
 

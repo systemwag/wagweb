@@ -601,6 +601,9 @@
       animation: hubsIn var(--dur-reveal) var(--ease-out) backwards;
       animation-trigger: --map play-once;
     }
+    /* Страница уходит — см. PageTransition.tsx */
+    :global([data-leaving]) .stage { timeline-trigger: none; }
+    :global([data-leaving]) .hubs { animation: none; }
   }
 }
 @keyframes hubsIn { from { opacity: 0; } }

@@ -108,6 +108,10 @@
     .number        { animation: statHide 900ms linear backwards; }
     .value::before,
     .number        { animation-trigger: --stat play-once; }
+    /* Страница уходит — см. PageTransition.tsx */
+    :global([data-leaving]) .value { timeline-trigger: none; }
+    :global([data-leaving]) .value::before,
+    :global([data-leaving]) .number { animation: none; }
   }
 }
 
