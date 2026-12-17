@@ -139,6 +139,20 @@
   color: var(--text-secondary);
 }
 
+/* Телефон: название там же, где в шапке, — при открытии меню оно не сдвигается */
+@media (max-width: 768px) {
+  .head { position: relative; height: 76px; }
+  .brandName {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    font-size: 1.02rem;
+    line-height: 44px;
+    letter-spacing: -0.01em;
+  }
+}
+
 /* Телефон боком: разделы и действия рядом, прокрутка общая */
 @media (orientation: landscape) and (max-height: 560px) {
   .head { height: 60px; }

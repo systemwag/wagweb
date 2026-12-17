@@ -34,9 +34,9 @@ export default function Hero({ registryTotal, years }: HeroProps) {
         </h1>
 
         <div className={styles.lead}>
-          <p>Полный цикл&nbsp;— от&nbsp;изысканий до&nbsp;сдачи объекта под&nbsp;ключ.</p>
+          <p><b>Полный цикл</b>&nbsp;— от&nbsp;изысканий до&nbsp;сдачи объекта под&nbsp;ключ.</p>
           <p>
-            Инфраструктура любого типа: трубопроводы, ЛЭП, автодороги,
+            <b>Инфраструктура любого типа:</b> трубопроводы, ЛЭП, автодороги,
             промышленные объекты, железные дороги.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default function Hero({ registryTotal, years }: HeroProps) {
           </svg>
         </Link>
         <a href="/portfolio.pdf" download="WAG-portfolio.pdf" className="btn btn-beam">Скачать PDF</a>
-        <Link href="/zakazchikam" className="btn btn-beam">Документы для&nbsp;тендера</Link>
+        <Link href="/zakazchikam" className="btn btn-beam">Документы и&nbsp;реквизиты</Link>
       </div>
 
       <HeroStage />

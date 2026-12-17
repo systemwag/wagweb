@@ -301,6 +301,16 @@
   }
 
   .inner { padding: 0 6px 0 14px; }
+
+  /* Название — по центру шапки, между знаком и кнопкой меню */
+  .logo { position: static; }
+  .wordmark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    line-height: 44px;
+  }
 }
 
 @media (pointer: coarse) {

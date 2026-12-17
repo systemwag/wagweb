@@ -56,7 +56,7 @@ export default function LicensesPage() {
 
         <PageCta
           title={<>Готовите <span className="text-gradient-gold">тендер</span>?</>}
-          primary={{ label: 'Документы для тендера', href: '/zakazchikam' }}
+          primary={{ label: 'Документы и реквизиты', href: '/zakazchikam' }}
         >
           Сканы лицензий и аккредитаций одним архивом и реквизиты компании&nbsp;—
           на странице «Заказчикам».

@@ -59,7 +59,7 @@ export default function MobileMenu({ pathname, trigger, onClose }: {
           <svg viewBox={WAG_LOGO_VIEWBOX} width="26" height="23" aria-hidden="true">
             <path fill="var(--gold)" d={WAG_LOGO_PATH} />
           </svg>
-          West Arlan Group
+          <span className={styles.brandName}>West Arlan Group</span>
         </Link>
         <button type="button" className={styles.close} onClick={onClose} aria-label="Закрыть меню">
           <svg viewBox="0 0 14 14" fill="none" width="16" height="16" aria-hidden="true">
