@@ -5,20 +5,20 @@
   overflow: clip;
 }
 
-/* Flat dark backdrop — the photo underlay made the logos and the
-   testimonials hard to read (white circles landed on faces). */
-.section::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse 60% 45% at 50% 28%, rgba(212,168,67,0.05) 0%, transparent 70%),
-    var(--bg-primary);
-}
+/* Фото с рукопожатием — только за заголовком. Под логотипами и отзывами его
+   нет: там оно мешало читать. */
+.section { --band-height: 580px; background: var(--bg-primary); }
 
 /* ── Header ───────────────────────────── */
-.header { margin-bottom: var(--space-xl); }
+/* Высота с запасом: рукопожатие стоит над стеной логотипов, а не под ней */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 380px;
+  margin-bottom: var(--space-xl);
+}
 .title  { margin-bottom: var(--space-md); }
 
 .subtitle {
@@ -93,6 +93,11 @@
 @media (hover: hover) {
   .logoColor { display: block; opacity: 0; transition: opacity var(--dur-ui) var(--ease-out); }
   .logoCard:hover .logoColor { opacity: 1; }
+}
+
+/* На бумаге обе картинки встают друг под друга — остаётся цветная */
+@media print and (hover: hover) {
+  .logoMono { display: none; }
 }
 
 .logoName {
@@ -291,7 +296,8 @@
   .logoName { font-size: 0.78rem; }
   .testSlide { padding: var(--space-lg); }
 
-  .header { margin-bottom: var(--space-lg); }
+  .section { --band-height: 340px; }
+  .header { justify-content: flex-end; min-height: 470px; margin-bottom: var(--space-lg); }
   .subtitle { font-size: 1rem; line-height: 1.65; }
   .testimonialsHeader :global(.section-label) { margin-bottom: 0; }
   .testimonialsLink { min-height: 44px; }

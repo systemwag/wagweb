@@ -62,6 +62,27 @@
       rgba(4, 6, 12, 0.15) 68%, transparent 85%);
 }
 
+/* Полоса сверху: заголовок слева, люди на снимке правее, низ уходит в фон */
+.band { bottom: auto; height: var(--band-height); }
+
+.band::after {
+  background:
+    linear-gradient(to bottom,
+      #04060C 0%, rgba(4, 6, 12, 0.25) 22%,
+      rgba(4, 6, 12, 0.2) 55%, #04060C 100%),
+    linear-gradient(90deg, #04060C 0%, rgba(4, 6, 12, 0.82) 30%, transparent 56%);
+}
+
+@media (max-width: 640px) {
+  .band[data-shift] .photo { inset: 0; mask-image: none; }
+
+  .band::after {
+    background: linear-gradient(to bottom,
+      #04060C 0%, rgba(4, 6, 12, 0.1) 18%,
+      rgba(4, 6, 12, 0.2) 48%, #04060C 100%);
+  }
+}
+
 /* Запас по высоте под параллакс */
 .section .photo { inset: -12% 0; }
 

@@ -318,6 +318,55 @@ p { text-wrap: pretty; }
   }
 }
 
+/* Луч «бирюза → золото» бежит по краю. Вращается подложка, а не угол градиента:
+   так кадр считает видеокарта, сколько бы кнопок ни стояло рядом. */
+.btn-beam {
+  overflow: clip;
+  border: 0;
+  background: rgba(255, 255, 255, 0.2); /* край виден и там, где луча нет */
+}
+
+.btn-beam::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  left: 50%;
+  top: 50%;
+  width: 120%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(transparent 50%, var(--teal) 72%, var(--gold-light) 90%, transparent);
+  animation: btn-beam 3.2s linear infinite;
+}
+
+.btn-beam::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: inherit;
+  background: #0A0E18;
+  transition: background-color var(--dur-ui) var(--ease-out);
+}
+
+@keyframes btn-beam { to { rotate: 1turn; } }
+
+@media (hover: hover) {
+  .btn-beam:hover::after { background: #1B1A17; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-beam { background: var(--gold); }
+  .btn-beam::before { display: none; }
+}
+
+/* На бумаге кнопка — ссылка с адресом (print-site.css) */
+@media print {
+  .btn-beam { overflow: visible; }
+  .btn-beam::before { display: none; }
+  .btn-beam::after { content: none; position: static; background: none; }
+}
+
 /* ============================================
    GLASS CARDS
    ============================================ */

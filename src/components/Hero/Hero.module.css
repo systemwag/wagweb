@@ -1,20 +1,27 @@
-/* Первый экран: текст, под ним чертёж во всю ширину, строка подписи.
-   Чертёж выше экрана: нижняя часть открывается прокруткой, а строка подписи
-   держится у нижнего края окна, пока чертёж не показан целиком. */
+/* Первый экран: чертёж рисуется на заднем плане, поверх него текст и три
+   кнопки, под ними тонкая строка с выбором чертежа. Всё вместе — ровно экран. */
 
 .hero {
   --gutter: max(clamp(24px, 4vw, 64px), calc((100vw - var(--max-width)) / 2 + clamp(24px, 4vw, 64px)));
   position: relative;
-  overflow-x: clip;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  min-height: 100svh;
+  overflow: clip;
   background: var(--bg-primary);
 }
 
 /* ── Текст ────────────────────────────── */
 .top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-xl);
-  padding: calc(var(--header-height) + 34px) var(--gutter) 30px;
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--header-height) + clamp(28px, 7svh, 84px)) var(--gutter) clamp(28px, 5svh, 52px);
+  /* Чертёж под текстом темнее: линии видно, но буквы с ними не спорят */
+  background: linear-gradient(90deg, rgba(4, 6, 12, 0.94) 0%, rgba(4, 6, 12, 0.84) 34%, rgba(4, 6, 12, 0.2) 62%, transparent 78%);
 }
 
 .eyebrow,
@@ -30,93 +37,101 @@
   color: var(--gold-light);
 }
 
-.eyebrow::first-letter { text-transform: uppercase; }
-
-.numbers { display: flex; gap: 28px; }
-.numbers b { font-weight: 700; color: var(--text-primary); }
-
 .title {
-  grid-column: 1 / -1;
-  margin: 10px 0 18px;
+  margin: 14px 0 24px;
   font-family: var(--font-display);
-  /* Одна строка во всю колонку */
-  font-size: clamp(2.2rem, 4.35vw, 3.92rem);
+  font-size: clamp(2.5rem, min(5.6vw, 10.4svh), 5.4rem);
   font-weight: 800;
-  line-height: 1.12;
+  line-height: 1.04;
   letter-spacing: -0.03em;
-  white-space: nowrap;
 }
 
-.accent { color: var(--gold-light); }
+/* Золото переходит со слова на слово: каждому своя треть круга, без пауз.
+   Поверх белого слова проявляется золотая копия: смену прозрачности считает
+   видеокарта, а смена цвета занимала процессор каждый кадр. */
+.title span { display: block; position: relative; width: fit-content; }
+
+.title span::after {
+  content: attr(data-word);
+  content: attr(data-word) / ''; /* вслух слово читается один раз */
+  position: absolute;
+  inset: 0;
+  color: var(--gold-light);
+  text-shadow: 0 0 24px rgba(212, 168, 67, 0.45);
+  opacity: 0;
+  animation: word-gold 4.5s ease-in-out infinite;
+}
+
+.title span:nth-child(2)::after { animation-delay: 1.5s; }
+.title span:nth-child(3)::after { animation-delay: 3s; }
+
+@keyframes word-gold {
+  0%, 33.33%, 100% { opacity: 0; }
+  16.66% { opacity: 1; }
+}
 
 .lead {
   display: grid;
-  align-content: start;
   gap: 4px;
-  max-width: 600px;
+  max-width: 560px;
   font-size: 1.05rem;
   line-height: 1.5;
   text-wrap: pretty;
-  color: var(--text-secondary);
+  color: #A9B2C2; /* светлее обычного: под строками проходят линии чертежа */
 }
 
 .lead p:first-child { color: var(--text-primary); }
 
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-.actions .primary { padding: 17px 32px; font-size: 1rem; }
-
-.more {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  gap: 2px 22px;
-}
-
-.phone {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 4px 0;
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-}
-
-.phone b {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.quiet {
-  padding: 4px 0;
-  font-size: 0.95rem;
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-decoration-color: rgba(212, 168, 67, 0.55);
-  text-underline-offset: 5px;
-  transition: color var(--t-base), text-decoration-color var(--t-base);
-}
+.numbers { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 18px; color: #A9B2C2; }
+.numbers b { font-weight: 700; color: var(--text-primary); white-space: nowrap; transition: color var(--t-base); }
 
 @media (hover: hover) {
-  .quiet:hover,
-  .phone:hover b { color: var(--gold-light); text-decoration-color: currentColor; }
+  .numbers a:hover b { color: var(--gold-light); }
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.actions :global(.btn) { min-height: 56px; padding: 0 30px; font-size: 0.95rem; }
+
+/* Пауза в строке под чертежом останавливает всё движение первого экрана */
+.hero[data-paused] .title span::after,
+.hero[data-paused] :global(.btn-beam)::before { animation-play-state: paused; }
 
 /* ── Чертёж ───────────────────────────── */
 .stage {
+  grid-area: 1 / 1;
   position: relative;
-  aspect-ratio: 1600 / 720;
+  margin-top: var(--header-height);
+  container-type: size;
   overflow: clip;
 }
 
-.sheet { position: absolute; inset: 0; background: var(--bg-primary); }
+/* Часть листов уходит за верхний край: под шапкой линии гаснут, а не обрываются */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64px;
+  background: linear-gradient(var(--bg-primary), transparent);
+}
+
+/* Лист закрывает всё поле, как фото с object-fit: cover */
+.sheet {
+  --ratio: calc(1600 / 720);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+}
 
 .pencil,
 .ink {
@@ -126,28 +141,14 @@
   height: 100%;
 }
 
-/* Карандаш под тушью. Без JS тушь не появится — чертёж сразу в полную силу. */
-.pencil { opacity: 0.5; }
+/* Карандаш под тушью. Без JS тушь не появится — чертёж сразу заметнее. */
+.pencil { opacity: 0.35; }
 
-@media (scripting: none) {
-  .pencil { opacity: 1; }
-  .scenes, .pause { display: none; }
-}
-@media print {
-  .pencil { opacity: 1; }
-  .ink, .scenes, .pause { display: none; }
-}
-
-/* Эти два листа уходят за верхний край: линии гаснут, а не обрываются */
-.sheet[data-scene='railway'],
-.sheet[data-scene='networks'] { mask-image: linear-gradient(transparent, #000 56px); }
-
-/* Смена по времени: затухание. Выбор рукой — hero-transitions.css. */
-.sheet[data-changed='auto'] { transition: opacity 300ms ease; }
+.sheet[data-changed] { transition: opacity 300ms ease; }
 .sheet[data-leaving] { opacity: 0; transition: opacity 300ms ease; }
 
 @starting-style {
-  .sheet[data-changed='auto'] { opacity: 0; }
+  .sheet[data-changed] { opacity: 0; }
 }
 
 /* ── Строка под чертежом ──────────────── */
@@ -162,16 +163,16 @@
   display: grid;
   grid-template-columns: minmax(300px, 1.25fr) 3fr 48px;
   padding-inline: var(--gutter);
-  min-height: 84px; /* подпись в две строки не сдвигает страницу */
+  min-height: 70px; /* подпись в две строки не сдвигает страницу */
 }
 
 .caption {
   display: grid;
   align-content: center;
   justify-items: start;
-  gap: 3px 16px;
-  padding: 10px 20px 10px 0;
-  font-size: 0.9rem;
+  gap: 1px 16px;
+  padding: 6px 20px 6px 0;
+  font-size: 0.84rem;
   line-height: 1.35;
 }
 
@@ -198,10 +199,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  padding: 10px 12px;
+  padding: 6px 12px;
   border-left: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.86rem;
-  line-height: 1.3;
+  font-size: 0.82rem;
+  line-height: 1.25;
   text-align: left;
   color: var(--text-secondary);
   transition: color var(--t-base), background-color var(--t-base);
@@ -240,10 +241,6 @@
   .caption:hover .go svg { translate: 4px 0; }
 }
 
-@media (min-width: 769px) and (min-height: 640px) {
-  .bar { position: sticky; bottom: 0; }
-}
-
 /* ── Планшет ──────────────────────────── */
 @media (max-width: 1180px) {
   .barInner { grid-template-columns: 1fr 48px; min-height: 0; }
@@ -251,55 +248,55 @@
   .scene { min-height: 48px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
   .scene:first-child { border-left: 0; padding-left: 0; }
   .pause { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .top { background: linear-gradient(90deg, rgba(4, 6, 12, 0.94) 0%, rgba(4, 6, 12, 0.84) 52%, rgba(4, 6, 12, 0.1) 84%); }
 }
 
 @media (min-width: 768px) and (max-width: 900px) {
   .scene { padding-inline: 8px; font-size: 0.78rem; }
 }
 
-/* Здесь название компании уже стоит в шапке */
+/* Здесь название компании уже стоит в шапке, телефон — в ней же или в панели внизу */
 @media (max-width: 1279px) {
-  .eyebrow b { display: none; }
+  .eyebrow b,
+  .numbers a { display: none; }
+  .eyebrow::first-letter { text-transform: uppercase; }
 }
 
-@media (max-width: 1080px) {
-  .top { column-gap: var(--space-lg); }
-  .actions { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .actions .primary { padding: 14px 26px; }
-}
-
-/* ── Телефон: заголовок в три строки, кнопка, чертёж своим кадром ── */
+/* ── Телефон: чертёж своим кадром, кнопки внизу во всю ширину ── */
 @media (max-width: 767px) {
-  .hero { --gutter: 20px; display: flex; flex-direction: column; }
-  .top,
-  .actions { display: contents; }
+  /* 61 px занимает закреплённая панель «Позвонить · Заявка · …» */
+  .hero { --gutter: 20px; min-height: calc(100svh - 61px - env(safe-area-inset-bottom)); }
+
+  .top {
+    padding: calc(var(--header-height) + 22px) var(--gutter) 18px;
+    background: none;
+  }
+  /* Затемнение кончается вместе с текстом, какой бы высоты он ни вышел */
+  .text { position: relative; }
+  .text::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-22px - var(--header-height)) calc(-1 * var(--gutter)) -72px;
+    background: linear-gradient(to bottom, rgba(4, 6, 12, 0.9) 0%, rgba(4, 6, 12, 0.8) calc(100% - 72px), transparent);
+  }
+  /* Лист почти целиком, от нижнего края: растянутый на весь экран, он не узнаётся */
+  .sheet { --ratio: calc(780 / 800); top: auto; bottom: 0; translate: -50% 0; width: max(100cqw, 80cqh * var(--ratio)); }
+  .stage::after { display: none; }
 
   .eyebrow { display: none; } /* «с 2010 года» есть ниже, у счётчиков */
-  .numbers { order: 0; flex-wrap: wrap; gap: 2px 20px; padding: calc(var(--header-height) + 26px) var(--gutter) 0; }
-  .title {
-    order: 1;
-    margin: 8px 0 12px;
-    padding-inline: var(--gutter);
-    font-size: clamp(2.2rem, 11.2vw, 3.6rem);
-    line-height: 1.06;
-  }
-  .title span { display: block; }
-  .lead { order: 2; padding-inline: var(--gutter); font-size: 1rem; line-height: 1.45; }
-  .actions .primary { order: 3; align-self: flex-start; margin: 18px var(--gutter) 14px; padding: 16px 30px; }
-  .stage { order: 4; aspect-ratio: 780 / 800; }
-  .bar { order: 5; }
-  .more {
-    order: 7;
-    justify-content: start;
-    gap: 4px 28px;
-    padding: 18px var(--gutter) 8px;
-  }
-  .phone, .quiet { min-height: 44px; align-items: center; display: flex; }
+  .title { margin: 0 0 14px; font-size: clamp(2.2rem, min(12vw, 6.2svh), 3.8rem); }
+  .lead { font-size: 1rem; line-height: 1.45; }
+  .numbers { margin-top: 12px; }
 
-  .caption { padding: 14px 0 4px; }
-  .name { display: block; font-size: 1.05rem; font-weight: 600; }
+  .actions { width: 100%; gap: 10px; padding-top: 24px; }
+  .actions :global(.btn) { flex: 1 1 auto; min-height: 50px; padding: 0 14px; font-size: 0.88rem; letter-spacing: 0.02em; }
+  .actions :global(.btn):first-child { flex-basis: 100%; font-size: 0.95rem; }
+
+  .caption { padding: 10px 0 0; }
+  .name { display: block; font-size: 0.95rem; font-weight: 600; }
   .go { grid-area: 1 / 2; }
-  .what { grid-column: 1 / -1; min-height: 2.7em; color: var(--text-secondary); }
+  .what { display: none; }
   .scene {
     min-height: 44px;
     padding: 0;
@@ -313,32 +310,30 @@
   .pause { border: 0; justify-items: end; }
 }
 
-/* Короткий экран: перечень работ уходит под чертёж, чтобы чертёж был виден сразу */
-@media (max-width: 767px) and (max-height: 720px) {
-  .lead { display: contents; }
-  .lead p { padding-inline: var(--gutter); }
-  .lead p:first-child { order: 2; }
-  .lead p:last-child { order: 6; margin-top: 24px; font-size: 1rem; line-height: 1.45; color: var(--text-secondary); }
+@media (max-width: 379px) {
+  .actions :global(.btn) { padding: 0 10px; font-size: 0.82rem; letter-spacing: 0; }
 }
 
-/* ── Выход первого экрана ─────────────────
-   Чертёж гаснет и опускается под строку подписи, как лист под следующий. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .stage {
-      animation: sink linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-  }
-}
-
-@keyframes sink {
-  to { translate: 0 120px; opacity: 0.15; }
+@media (scripting: none) {
+  .pencil { opacity: 0.8; }
+  .scenes, .pause { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet[data-changed='auto'],
+  .title span::after { animation: none; }
+  .title span:nth-child(2)::after { opacity: 1; }
+  .sheet[data-changed],
   .sheet[data-leaving] { transition: none; }
   .scene[aria-current]::before { transform: none; }
+}
+
+/* На бумаге чертёж — под текстом, готовый */
+@media print {
+  .hero { display: block; }
+  .top { background: none; }
+  .stage { container-type: normal; }
+  .sheet { position: static; translate: none; width: 100%; }
+  .pencil { opacity: 1; }
+  .title span::after { content: none; }
+  .ink, .scenes, .pause { display: none; }
 }

@@ -1,15 +1,12 @@
 'use client';
 
-import {
-  addTransitionType, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState, ViewTransition,
-} from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import DrawingScene from '@/components/Drawings/DrawingScene';
 import { loadScene } from '@/components/Drawings/engine';
 import { SCENE_ORDER, SCENES, sceneSvg, type SceneId } from '@/components/Drawings/scenes';
 import { MOBILE, REDUCED, useMedia } from '@/components/Drawings/useMedia';
-import './hero-transitions.css';
 import styles from './Hero.module.css';
 
 /** За сколько секунд чертится каждый лист: линии видно, но ждать не приходится. */
@@ -42,18 +39,19 @@ function whenIdle(run: () => void): () => void {
 }
 
 /**
- * Чертёж первого экрана и строка под ним: что начерчено, выбор из шести, пауза.
+ * Чертёж на заднем плане первого экрана и строка внизу: что начерчено, выбор из
+ * шести, пауза (она останавливает и золото в заголовке, и лучи у кнопок).
  *
- * Бледный «карандашный» чертёж — обычная картинка в HTML: он виден до гидрации,
- * а без JS остаётся в полную силу. Поверх него перо обводит те же линии.
- *
- * Сама по себе смена идёт затуханием (страница в это время может прокручиваться),
- * выбор рукой — через View Transition: лист уходит в сторону выбранного.
+ * Бледный «карандашный» чертёж — обычная картинка в HTML: он виден до гидрации
+ * и без JS. Поверх него перо обводит те же линии. Листы сменяются затуханием.
  */
 export default function HeroStage() {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<'draw' | 'hold' | 'leave'>('draw');
-  const [changed, setChanged] = useState<'auto' | 'pick' | undefined>();
+  /** Лист, выбранный рукой: ждёт, пока погаснет прежний. */
+  const [picked, setPicked] = useState<number | null>(null);
+  /** Который по счёту лист: 0 — первый, он появляется без затухания. */
+  const [turn, setTurn] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
   const [seen, setSeen] = useState(false);
@@ -65,7 +63,7 @@ export default function HeroStage() {
   const covered = usePathname() !== '/';
 
   const id = SCENE_ORDER[index];
-  const next = (index + 1) % SCENE_ORDER.length;
+  const next = picked ?? (index + 1) % SCENE_ORDER.length;
   const running = !paused && !covered;
 
   useEffect(() => whenIdle(() => setReady(true)), []);
@@ -97,7 +95,8 @@ export default function HeroStage() {
     }
     const t = setTimeout(() => {
       setIndex(next);
-      setChanged('auto');
+      setPicked(null);
+      setTurn((n) => n + 1);
       setPhase('draw');
     }, FADE);
     return () => clearTimeout(t);
@@ -111,47 +110,44 @@ export default function HeroStage() {
   useLayoutEffect(() => progress(0), [index, progress]);
 
   const pick = (to: number) => {
-    if (to === index) return;
-    startTransition(() => {
-      addTransitionType('scene');
-      addTransitionType(to > index ? 'scene-next' : 'scene-prev');
+    if (to === (picked ?? index)) return;
+    if (reduced) {
       setIndex(to);
-      setChanged('pick');
-      setPhase('draw');
-    });
+      return;
+    }
+    setPicked(to);
+    setPhase('leave');
+  };
+
+  const pause = () => {
+    setPaused(!paused);
+    stage.current?.closest('section')?.toggleAttribute('data-paused', !paused);
   };
 
   return (
     <>
       <div ref={stage} className={styles.stage}>
-        <ViewTransition
-          key={id}
-          enter={{ 'scene-next': 'sheet-in-next', 'scene-prev': 'sheet-in-prev', default: 'none' }}
-          exit={{ 'scene-next': 'sheet-out-next', 'scene-prev': 'sheet-out-prev', default: 'none' }}
-          default="none"
-        >
-          <div className={styles.sheet} data-scene={id} data-changed={changed} data-leaving={phase === 'leave' || undefined}>
-            <picture>
-              <source media={MOBILE} srcSet={sceneSvg(id, 'mobile')} />
-              {/* Первый лист — самое крупное на экране: 5–15 КБ, грузится вперёд скриптов */}
-              <img className={styles.pencil} src={sceneSvg(id, 'full')} alt={SCENES[id].alt} decoding="async" fetchPriority={changed ? 'low' : 'high'} />
-            </picture>
-            {ready && (
-              <DrawingScene
-                scene={id}
-                seconds={DRAW}
-                playing={running}
-                decorative
-                className={styles.ink}
-                onProgress={progress}
-                onDone={() => setPhase((p) => (p === 'draw' ? 'hold' : p))}
-              />
-            )}
-          </div>
-        </ViewTransition>
+        <div key={turn} className={styles.sheet} data-changed={turn > 0 || undefined} data-leaving={phase === 'leave' || undefined}>
+          <picture>
+            <source media={MOBILE} srcSet={sceneSvg(id, 'mobile')} />
+            {/* Первый лист — самое крупное на экране: 5–15 КБ, грузится вперёд скриптов */}
+            <img className={styles.pencil} src={sceneSvg(id, 'full')} alt={SCENES[id].alt} decoding="async" fetchPriority={turn > 0 ? 'low' : 'high'} />
+          </picture>
+          {ready && (
+            <DrawingScene
+              scene={id}
+              seconds={DRAW}
+              playing={running}
+              decorative
+              className={styles.ink}
+              onProgress={progress}
+              onDone={() => setPhase((p) => (p === 'draw' ? 'hold' : p))}
+            />
+          )}
+        </div>
       </div>
 
-      <div ref={bar} className={styles.bar} data-hero-bar="">
+      <div ref={bar} className={styles.bar}>
         <div className={styles.barInner}>
           <Link href={WHERE[id].href} className={styles.caption}>
             <b className={styles.name}>{SCENES[id].title}</b>
@@ -170,7 +166,7 @@ export default function HeroStage() {
                 key={s}
                 type="button"
                 className={styles.scene}
-                aria-current={i === index ? 'true' : undefined}
+                aria-current={i === (picked ?? index) ? 'true' : undefined}
                 onClick={() => pick(i)}
                 onPointerEnter={() => preload(s)}
                 onFocus={() => preload(s)}
@@ -181,8 +177,8 @@ export default function HeroStage() {
           </div>
 
           {!reduced && (
-            <button type="button" className={styles.pause} onClick={() => setPaused((v) => !v)}
-              aria-label={paused ? 'Продолжить черчение' : 'Остановить черчение'}>
+            <button type="button" className={styles.pause} onClick={pause}
+              aria-label={paused ? 'Продолжить анимацию' : 'Остановить анимацию'}>
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                 {paused ? <path d="M5 3l8 5-8 5z" /> : <path d="M4 3h3v10H4zM9 3h3v10H9z" />}
               </svg>

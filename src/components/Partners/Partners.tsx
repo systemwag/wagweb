@@ -2,6 +2,7 @@ import { PHONE, PHONE_HREF } from '@/lib/company-facts';
 import Link from 'next/link';
 import type { Partner } from '@/lib/types';
 import { REQUEST_HREF } from '@/components/Header/nav-links';
+import PhotoBackdrop from '@/components/ui/PhotoBackdrop';
 import TestimonialRow from './TestimonialRow';
 import { WALL_LOGOS, WALL_SIZE } from './wall-logos.generated';
 import styles from './Partners.module.css';
@@ -19,6 +20,7 @@ function wallLogo(url: string): string | undefined {
 export default function Partners({ partners }: { partners: Partner[] }) {
   return (
     <section className={styles.section}>
+      <PhotoBackdrop src="/images/bg/partners-desktop.webp" mobile="/images/bg/partners-mobile.webp" variant="band" shift />
       <div className="container">
         <div className={`reveal ${styles.header}`}>
           <span className="section-label">Партнёры</span>

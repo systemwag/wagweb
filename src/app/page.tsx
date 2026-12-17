@@ -25,9 +25,9 @@ export default async function HomePage() {
       <main className={styles.home}>
         <Hero registryTotal={registryTotal} years={years} />
         <Stats registryTotal={registryTotal} years={years} />
-        <FeaturedWorks projects={projects} />
-        <About />
         <Geography />
+        <About />
+        <FeaturedWorks projects={projects} />
         <Services />
         <Partners partners={partners} />
       </main>

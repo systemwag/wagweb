@@ -1,7 +1,7 @@
 /**
  * Лёгкие копии фоновых фото из public/images → public/images/bg.
  *
- *   <имя>-mobile.webp   вертикальный кадр для телефона (до 640 px)
+ *   <имя>-mobile.webp   кадр для телефона (до 640 px), обычно вертикальный
  *   <имя>-desktop.webp  весь кадр, не шире 2560 px
  *
  * Зачем отдельный кадр: снимки панорамные (3:1), а экран телефона вертикальный.
@@ -17,10 +17,12 @@ import sharp from 'sharp';
 const SRC = 'public/images';
 const OUT = 'public/images/bg';
 
-/** focus — где вертикальный кадр стоит на панораме (0 — левый край, 1 — правый): по человеку. */
+/** focus — где кадр телефона стоит на панораме (0 — левый край, 1 — правый): по человеку.
+    aspect — его ширина к высоте, если фото занимает не весь экран. */
 const PHOTOS = [
   { file: '1.webp', name: '1', focus: 0.62 },
   { file: '2.webp', name: '2', focus: 0.67 },
+  { file: '6.webp', name: 'partners', focus: 0.52, aspect: 1.2 },
   { file: '7.webp', name: '7' },
   { file: '8.webp', name: '8', focus: 0.38 },
   { file: '9.webp', name: '9' },
@@ -37,11 +39,11 @@ const DESKTOP_WIDTH = 2560;
 mkdirSync(OUT, { recursive: true });
 const kb = (file) => `${Math.round(statSync(file).size / 1024)} КБ`;
 
-for (const { file, name, focus = 0.5 } of PHOTOS) {
+for (const { file, name, focus = 0.5, aspect = MOBILE_ASPECT } of PHOTOS) {
   const src = path.join(SRC, file);
   const { width, height } = await sharp(src).metadata();
 
-  const cropWidth = Math.round(height * MOBILE_ASPECT);
+  const cropWidth = Math.round(height * aspect);
   const mobile = path.join(OUT, `${name}-mobile.webp`);
   await sharp(src)
     .extract({ left: Math.round((width - cropWidth) * focus), top: 0, width: cropWidth, height })
