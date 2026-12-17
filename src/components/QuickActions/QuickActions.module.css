@@ -1,0 +1,59 @@
+.box { display: none; }
+
+@media screen and (max-width: 768px) {
+  .box {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 900;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    transition:
+      opacity var(--dur-ui) var(--ease-out),
+      translate var(--dur-ui) var(--ease-out);
+  }
+
+  /* Прячутся: первый экран главной, поверх страницы окно (openLayer ставит inert),
+     набирают текст (экранная клавиатура), форма заявки уже на экране (метка ContactForm) */
+  .box[data-away],
+  .box[inert],
+  :global(body):has(:is(input:not([type='checkbox'], [type='radio']), textarea, select):focus) > .box,
+  :global(html[data-request-form]) .box {
+    opacity: 0;
+    translate: 0 12px;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-ui) var(--ease-out),
+      translate var(--dur-ui) var(--ease-out),
+      visibility var(--dur-ui);
+  }
+}
+
+.call,
+.request {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.call:active,
+.request:active { scale: 0.94; }
+
+.call {
+  width: 58px;
+  height: 58px;
+  background: var(--gold);
+  color: #14100A;
+}
+
+.request {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(212, 168, 67, 0.55);
+  background: #080C16;
+  color: var(--gold-light);
+}

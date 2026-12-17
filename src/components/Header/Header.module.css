@@ -286,7 +286,7 @@
   .logo      { border-right: none; margin-right: auto; padding-right: 0; min-height: 44px; }
 }
 
-/* Телефон: звонок и заявка — в нижней панели */
+/* Телефон: звонок и заявка — плавающими кнопками (QuickActions) */
 @media (max-width: 768px) {
   .ctaGroup { display: none; }
 

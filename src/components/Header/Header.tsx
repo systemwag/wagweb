@@ -3,7 +3,7 @@
 import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition, type MouseEvent as ReactMouseEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import MobileBar from '@/components/MobileBar/MobileBar';
+import QuickActions from '@/components/QuickActions/QuickActions';
 import { PHONE, PHONE_HREF } from '@/lib/company-facts';
 import { WAG_LOGO_PATH, WAG_LOGO_VIEWBOX } from '@/lib/wag-logo';
 import { headerText, isActiveLink, isKk, NAV_LINKS, REQUEST_HREF } from './nav-links';
@@ -12,12 +12,13 @@ import '@/components/ui/layer-transition.css';
 import styles from './Header.module.css';
 
 /** Полноэкранные 3D-презентации: внизу у них свои кнопки. */
-const NO_BAR = ['/construction-3d', '/construction-3d-claude', '/effects'];
+const NO_QUICK = ['/construction-3d', '/construction-3d-claude', '/effects'];
 
 export default function Header() {
   const pathname = usePathname();
   const text = headerText(pathname);
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   /* Меню помнит адрес, на котором его открыли. Сменилась страница — оно
      закрывается тем же переходом, а не раньше: старая страница не мелькает. */
   const [menuAt, setMenuAt] = useState<string | null>(null);
@@ -25,7 +26,10 @@ export default function Header() {
   const logoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20);
+      setPastHero(window.scrollY > window.innerHeight / 2);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -117,8 +121,8 @@ export default function Header() {
         </div>
       </header>
 
-      {!NO_BAR.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && (
-        <MobileBar menuOpen={menuOpen} onMenu={openMenu} />
+      {!NO_QUICK.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && (
+        <QuickActions away={pathname === '/' && !pastHero} />
       )}
 
       {/* Рядом с <header>, а не внутри: у шапки transform и overflow, закреплённый

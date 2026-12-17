@@ -57,8 +57,8 @@ export const metadata: Metadata = {
   },
 };
 
-/* viewport-fit=cover: иначе env(safe-area-inset-*) всегда ноль и нижняя панель
-   телефона ложится под полоску «домой». */
+/* viewport-fit=cover: иначе env(safe-area-inset-*) всегда ноль и плавающие
+   кнопки телефона ложатся на полоску «домой». */
 export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: '#04060C',

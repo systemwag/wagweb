@@ -199,16 +199,15 @@
   .mark { --size: min(132cqh, 100cqw, 660px); margin: 0; }
 }
 
-/* Здесь название компании уже стоит в шапке, телефон — в ней же или в панели внизу */
+/* Здесь название компании уже стоит в шапке */
 @media (max-width: 1279px) {
-  .eyebrow b,
-  .numbers a { display: none; }
+  .eyebrow b { display: none; }
   .eyebrow::first-letter { text-transform: uppercase; }
 }
 
-/* 61 px внизу занимает закреплённая панель «Позвонить · Заявка · …» */
-@media (max-width: 768px) {
-  .hero { min-height: calc(100svh - 61px - env(safe-area-inset-bottom)); }
+/* И телефон тоже. Уже 769 px его в шапке нет */
+@media (min-width: 769px) and (max-width: 1279px) {
+  .numbers a { display: none; }
 }
 
 /* ── Телефон: чертёж своим кадром, кнопки внизу во всю ширину ── */
@@ -245,14 +244,21 @@
   .actions :global(.btn) { padding: 0 10px; font-size: 0.82rem; letter-spacing: 0; }
 }
 
-/* Панели браузера оставляют от экрана две трети: всё плотнее, чтобы над панелью сайта
-   были видны и знак, и все три кнопки */
+/* Панели браузера оставляют от экрана две трети: всё плотнее, чтобы на первом
+   экране были видны и знак, и все три кнопки */
 @media (max-width: 767px) and (max-height: 800px) {
   .text { padding-top: calc(var(--header-height) + 10px); }
   .title { margin-bottom: 8px; }
   .lead { font-size: 0.93rem; }
   .numbers { margin-top: 8px; }
   .actions { padding: 6px var(--gutter) 12px; }
+}
+
+/* iPhone SE с панелями браузера (375 × 553) */
+@media (max-width: 767px) and (max-height: 599px) {
+  .text { padding-top: calc(var(--header-height) + 4px); }
+  .title { font-size: 2rem; margin-bottom: 6px; }
+  .actions :global(.btn) { min-height: 46px; }
 }
 
 @media (scripting: none) {

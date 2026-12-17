@@ -30,14 +30,14 @@ export default function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
   const busy = status === 'loading' || status === 'success';
 
-  /* Пока форма на экране, нижняя панель телефона убирается (MobileBar.module.css) */
+  /* Пока форма на экране, плавающие кнопки телефона прячутся (QuickActions.module.css) */
   useEffect(() => {
     const el = form.current;
     if (!el) return;
     const root = document.documentElement;
     const seen = new IntersectionObserver(
       ([entry]) => root.toggleAttribute('data-request-form', entry.isIntersecting),
-      { rootMargin: '-25% 0px -25% 0px' },
+      { rootMargin: '-25% 0px 0px' },
     );
     seen.observe(el);
     return () => {

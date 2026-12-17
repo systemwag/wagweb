@@ -203,7 +203,8 @@
     color: var(--text-secondary);
   }
 
-  .bottomInner { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 0.82rem; }
+  /* Отступ справа — место плавающих кнопок (QuickActions): ниже прокрутить уже нельзя */
+  .bottomInner { flex-direction: column; align-items: flex-start; gap: 4px; padding-right: 72px; font-size: 0.82rem; }
   .bottomLinks a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
