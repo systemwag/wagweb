@@ -144,19 +144,22 @@
   .head { position: relative; height: 76px; }
   .brandName {
     position: absolute;
-    top: 50%;
+    top: 38px;
     left: 50%;
     translate: -50% -50%;
     font-size: 1.02rem;
     line-height: 44px;
     letter-spacing: -0.01em;
+    white-space: nowrap;
   }
 }
 
-/* Телефон боком: разделы и действия рядом, прокрутка общая */
+/* Телефон боком: разделы и действия рядом, если помещаются; прокрутка общая */
 @media (orientation: landscape) and (max-height: 560px) {
-  .head { height: 60px; }
-  .scroller { display: grid; grid-template-columns: 1.5fr 1fr; align-content: start; gap: var(--space-xl); }
+  .head { height: 60px; padding-top: 16px; } /* середина на тех же 38px, что в шапке */
+  .scroller { flex-flow: wrap; align-content: start; gap: var(--space-xl); }
+  .nav { flex: 1.5 0 0; }
+  .actions { flex: 1 0 0; }
   .link[data-main] { grid-column: auto; min-height: 48px; font-size: 1.2rem; }
 }
 

@@ -58,7 +58,7 @@ export default function HeroStage() {
     if (!el) return;
     let near = false;
     const update = () => setSeen(near && !document.hidden);
-    const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; update(); }, { threshold: 0.1 });
+    const io = new IntersectionObserver((entries) => { near = entries.at(-1)!.isIntersecting; update(); }, { threshold: 0.1 });
     io.observe(el);
     document.addEventListener('visibilitychange', update);
     return () => { io.disconnect(); document.removeEventListener('visibilitychange', update); };

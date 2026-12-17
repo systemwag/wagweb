@@ -73,8 +73,8 @@ export default function DrawingScene({
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.at(-1)!.isIntersecting) return;
       setNear(true);
       io.disconnect();
     }, { rootMargin: '400px 0px' });
@@ -121,7 +121,7 @@ export default function DrawingScene({
     if (!root) return;
     let seen = false;
     const update = () => setVisible(seen && !document.hidden);
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; update(); }, { threshold: 0.15 });
+    const io = new IntersectionObserver((entries) => { seen = entries.at(-1)!.isIntersecting; update(); }, { threshold: 0.15 });
     io.observe(root);
     document.addEventListener('visibilitychange', update);
     return () => { io.disconnect(); document.removeEventListener('visibilitychange', update); };

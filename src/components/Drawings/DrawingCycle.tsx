@@ -56,7 +56,7 @@ export default function DrawingCycle({
     if (!root) return;
     let seen = false;
     const update = () => setVisible(seen && !document.hidden);
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; update(); }, { threshold: 0.15 });
+    const io = new IntersectionObserver((entries) => { seen = entries.at(-1)!.isIntersecting; update(); }, { threshold: 0.15 });
     io.observe(root);
     document.addEventListener('visibilitychange', update);
     return () => { io.disconnect(); document.removeEventListener('visibilitychange', update); };

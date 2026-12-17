@@ -157,7 +157,7 @@ export default function GeoMap({ index, initialKinds, debug = false }: Props) {
   useEffect(() => {
     const el = stage.current;
     if (!el || !window.matchMedia('(min-width: 769px) and (prefers-reduced-motion: no-preference)').matches) return;
-    const seen = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.5 });
+    const seen = new IntersectionObserver((entries) => setOnScreen(entries.at(-1)!.isIntersecting), { threshold: 0.5 });
     seen.observe(el);
     return () => seen.disconnect();
   }, []);

@@ -36,7 +36,7 @@ export default function ContactForm() {
     if (!el) return;
     const root = document.documentElement;
     const seen = new IntersectionObserver(
-      ([entry]) => root.toggleAttribute('data-request-form', entry.isIntersecting),
+      (entries) => root.toggleAttribute('data-request-form', entries.at(-1)!.isIntersecting),
       { rootMargin: '-25% 0px 0px' },
     );
     seen.observe(el);

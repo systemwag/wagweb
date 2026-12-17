@@ -62,28 +62,28 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Ролик лежит на снимке и проявляется, когда YouTube убрал с кадра свои надписи */
+/* Ролик лежит на снимке и проявляется, когда YouTube убрал с кадра свои надписи.
+   На паузе они возвращаются, поэтому там он исчезает сразу, без затухания */
 .video {
   position: absolute;
   inset: 0;
   overflow: hidden;
   container-type: size;
   opacity: 0;
-  transition: opacity var(--dur-reveal) var(--ease-out);
 }
 
-.video[data-on] { opacity: 1; }
+.video:not([data-phase='photo']) { transition: opacity var(--dur-reveal) var(--ease-out); }
+.video[data-phase='video'] { opacity: 1; }
 
 /* Закрывает всё поле, как object-fit: cover, с запасом: иначе по краю просвечивает
-   полоска снимка. Прижат вправо: там в кадре знак компании */
+   полоска снимка. Прижат вправо и вверх: там в кадре знак компании */
 .video iframe {
   position: absolute;
-  top: 50%;
+  top: -1px;
   right: -2px;
   width: calc(max(100cqw, 100cqh * 16 / 9) + 4px);
   aspect-ratio: 16 / 9;
   border: 0;
-  translate: 0 -50%;
 }
 
 .pause {

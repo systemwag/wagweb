@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { REDUCED, useMedia } from '@/components/Drawings/useMedia';
 import CardLink from '@/components/Overlay/CardLink';
@@ -11,8 +11,8 @@ import styles from './FeaturedWorks.module.css';
 const CAPTIONS = 4.3;
 /** За столько секунд до конца возвращается фото: повтор снова начинается с надписей. */
 const TAIL = 2;
-/** Плеер ниже этого YouTube встраивать не разрешает. */
-const MIN_HEIGHT = 200;
+/** Только фото: посетитель просил меньше движения или поле ниже 200px — такие плееры YouTube запрещает. */
+const PHOTO_ONLY = `${REDUCED}, (max-width: 353px)`;
 /** Код состояния «идёт» в ответах плеера. */
 const PLAYING = 1;
 
@@ -39,8 +39,8 @@ const savesData = () =>
  * Большая карточка, у которой вместо снимка по кругу идёт ролик с YouTube, без звука.
  *
  * Снимок остаётся под роликом: он виден, пока плеер грузится и показывает свои надписи,
- * между повторами, и всегда — если YouTube недоступен, посетитель просил меньше движения
- * или экономит трафик. Ролик идёт, только когда карточка на экране и окно поверх
+ * между повторами, и всегда — если YouTube недоступен, посетитель экономит трафик
+ * или см. PHOTO_ONLY. Ролик идёт, только когда карточка на экране и окно поверх
  * страницы не открыто. Нажатие, как и раньше, открывает страницу объекта.
  */
 export default function VideoCard({
@@ -58,22 +58,25 @@ export default function VideoCard({
   const [ready, setReady] = useState(false);
   const [seen, setSeen] = useState(false);
   const [stopped, setStopped] = useState(false);
-  const [clean, setClean] = useState(false);
-  const reduced = useMedia(REDUCED);
+  /** fade — конец круга: ролик уже растворяется в снимке. */
+  const [phase, setPhase] = useState<'photo' | 'video' | 'fade'>('photo');
+  /** С какой секунды ролика он идёт без остановок и скачков. */
+  const since = useRef(Infinity);
+  const still = useMedia(PHOTO_ONLY);
   const covered = usePathname() !== '/';
-  const play = ready && seen && !stopped && !covered && !reduced;
+  const play = ready && seen && !stopped && !covered && !still;
   const from = video.loopFrom ?? 0;
 
   // Плеер весит 1,3 МБ: грузится не сразу, а когда до карточки осталось два экрана.
   useEffect(() => {
     const el = box.current;
-    if (!el || src || reduced || savesData()) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && e.boundingClientRect.height >= MIN_HEIGHT) setSrc(playerUrl(video.youtubeId));
+    if (!el || src || still || savesData()) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.at(-1)!.isIntersecting) setSrc(playerUrl(video.youtubeId));
     }, { rootMargin: '0px 0px 200%' });
     io.observe(el);
     return () => io.disconnect();
-  }, [src, reduced, video.youtubeId]);
+  }, [src, still, video.youtubeId]);
 
   // Запускать раньше, чем видна половина, нельзя по правилам YouTube. Останавливается,
   // когда карточка ушла с экрана совсем: от мелкой прокрутки ролик не прерывается.
@@ -82,7 +85,8 @@ export default function VideoCard({
     if (!el) return;
     let inView = false;
     const update = () => setSeen(inView && !document.hidden);
-    const io = new IntersectionObserver(([e]) => {
+    const io = new IntersectionObserver((entries) => {
+      const e = entries.at(-1)!; // при рывке прокрутки событий приходит несколько, верно последнее
       inView = e.intersectionRatio >= 0.5 || (inView && e.isIntersecting);
       update();
     }, { threshold: [0, 0.5] });
@@ -93,7 +97,7 @@ export default function VideoCard({
 
   useEffect(() => {
     if (!src) return;
-    let state = 0, time = 0, length = 0, since = 0, tries = 0;
+    let state = 0, time = 0, length = 0, tries = 0;
     // Плеер отвечает, только когда загрузился, — до тех пор здороваемся (не дольше 15 с).
     const hello = setInterval(() => {
       if (++tries > 60) clearInterval(hello);
@@ -108,25 +112,32 @@ export default function VideoCard({
       state = info?.playerState ?? state;
       length = info?.duration ?? length;
       // Запуск или скачок по времени: надписи появятся снова
-      if (state !== PLAYING || Math.abs(now - time) > 2) since = now;
+      if (state !== PLAYING || Math.abs(now - time) > 2 || since.current === Infinity) since.current = now;
       time = now;
       // Каждый круг YouTube начинает с нуля, а без звука порой сам включает автосубтитры
       if (state === PLAYING && now < 1) {
         command(player.current, 'unloadModule', 'captions');
         if (from) command(player.current, 'seekTo', from, true);
       }
-      setClean(state === PLAYING && time - since >= CAPTIONS && time < length - TAIL);
+      if (state !== PLAYING || time - since.current < CAPTIONS) setPhase('photo');
+      else setPhase(time < length - TAIL ? 'video' : 'fade');
     };
     window.addEventListener('message', listen);
     return () => { clearInterval(hello); window.removeEventListener('message', listen); };
   }, [src, from]);
 
-  useEffect(() => {
+  // Снимок возвращается вместе с паузой, не дожидаясь ответа плеера: на паузе
+  // YouTube выводит название, логотип и «Другие видео».
+  useLayoutEffect(() => {
     const el = player.current;
     if (!play) return;
     command(el, 'mute');
     command(el, 'playVideo');
-    return () => command(el, 'pauseVideo');
+    return () => {
+      command(el, 'pauseVideo');
+      since.current = Infinity;
+      setPhase('photo');
+    };
   }, [play]);
 
   return (
@@ -135,7 +146,7 @@ export default function VideoCard({
         <div ref={box} className={styles.media} data-card-photo="">
           {photo}
           {src && (
-            <div className={styles.video} data-on={clean || undefined} inert>
+            <div className={styles.video} data-phase={phase} inert>
               <iframe
                 ref={player}
                 src={src}
@@ -150,7 +161,7 @@ export default function VideoCard({
       </CardLink>
 
       {/* Видна только при переходе клавишей Tab, как и пауза первого экрана */}
-      {ready && !reduced && (
+      {ready && !still && (
         <button type="button" className={styles.pause} onClick={() => setStopped(!stopped)}>
           {stopped ? 'Включить видео' : 'Остановить видео'}
         </button>
