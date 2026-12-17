@@ -148,8 +148,6 @@ export default function ContactsPage() {
                     <dd>Ақдәулет Айдос Мейірханұлы <a href="tel:+77758808043" className={styles.direct}>+7 (775) 880-80-43</a></dd>
                     <dt>Директор проектной группы</dt>
                     <dd>Валеев Алексей Сергеевич <a href="tel:+77756459051" className={styles.direct}>+7 (775) 645-90-51</a></dd>
-                    <dt>Директор по производству</dt>
-                    <dd>Прусс Альберт Русланович <a href="tel:+77471351492" className={styles.direct}>+7 (747) 135-14-92</a></dd>
                     <dt>ГИП (главный инженер проекта)</dt>
                     <dd>Мартынюк Александр Анатольевич <a href="tel:+77015662454" className={styles.direct}>+7 (701) 566-24-54</a></dd>
                   </dl>

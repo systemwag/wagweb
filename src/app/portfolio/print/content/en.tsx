@@ -494,8 +494,7 @@ const EN_CONTENT: PrintContent = {
     team: [
       { num: '01', role: 'General Director',          name: 'Ayan Aronov' },
       { num: '02', role: 'Director, Design Group', name: 'Aleksey Valeyev',    phone: '+7 (775) 645-90-51' },
-      { num: '03', role: 'Production Director',       name: 'Albert Pruss',      phone: '+7 (747) 135-14-92' },
-      { num: '04', role: 'Chief Project Engineer',    name: 'Aleksandr Martynyuk', phone: '+7 (701) 566-24-54' },
+      { num: '03', role: 'Chief Project Engineer',    name: 'Aleksandr Martynyuk', phone: '+7 (701) 566-24-54' },
     ],
     legalLabel: 'LEGAL ENTITY',
     legalValue: 'West Arlan Group LLP · BIN 100340009758',

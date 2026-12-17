@@ -1331,6 +1331,9 @@
   gap: 4mm 6mm;
   margin-bottom: 4mm;
 }
+/* При нечётном числе карточек первая (генеральный директор) идёт во всю
+   ширину — иначе в последнем ряду остаётся пустое место. */
+.teamCard:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .teamCard {
   position: relative;
   padding: 4.5mm 5mm 4.5mm 13mm;
