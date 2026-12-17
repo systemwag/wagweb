@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import { statSync } from 'node:fs';
-import { join } from 'node:path';
 import Link from 'next/link';
 import Footer from '@/components/Footer/Footer';
 import { REQUEST_HREF } from '@/components/Header/nav-links';
@@ -8,6 +6,7 @@ import ServicesHeroAnim from '@/components/ServicesHeroAnim/ServicesHeroAnim';
 import PageCta from '@/components/ui/PageCta';
 import { getServices, getMaintenanceProjects } from '@/lib/data';
 import { LICENSES } from '@/lib/company-facts';
+import { portfolioSizeMb } from '@/lib/portfolio-size';
 import { SITE_URL } from '@/lib/site';
 import { jsonLdHtml } from '@/lib/json-ld';
 import { tie } from '@/lib/typo';
@@ -156,19 +155,6 @@ const ACCREDITED = [
       'Управление проектами в области архитектуры, градостроительства и строительства. Свидетельство №\u00a0KZ29VWC00283701.',
   },
 ];
-
-/* Размер брошюры берём с диска, а не из константы: файл пересобирается
-   `npm run build:pdf`, и захардкоженное число устаревает молча (до 26.07.2026
-   в кнопке стояло «8 МБ» при реальных 24,7 МБ). Возвращаем null, если файла
-   нет, — тогда просто не показываем размер. */
-function portfolioSizeMb(): string | null {
-  try {
-    const bytes = statSync(join(process.cwd(), 'public', 'portfolio.pdf')).size;
-    return (bytes / (1024 * 1024)).toFixed(0);
-  } catch {
-    return null;
-  }
-}
 
 function ServiceIcon({ icon, color }: { icon: string; color: 'gold' | 'teal' | 'blue' }) {
   return (
