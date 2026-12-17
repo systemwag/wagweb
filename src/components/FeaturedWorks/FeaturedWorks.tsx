@@ -3,8 +3,10 @@ import Link from 'next/link';
 import CardLink from '@/components/Overlay/CardLink';
 import { realDescription } from '@/lib/card-text';
 import { plural } from '@/lib/plural';
+import { getProjectVideos } from '@/lib/project-videos';
 import { tie } from '@/lib/typo';
 import type { Project } from '@/lib/types';
+import VideoCard from './VideoCard';
 import styles from './FeaturedWorks.module.css';
 
 /**
@@ -57,26 +59,38 @@ export default function FeaturedWorks({ projects }: { projects: Project[] }) {
 }
 
 function Card({ project: p, lead = false }: { project: Project; lead?: boolean }) {
+  const href = `/projects/${p.slug}`;
   const text = lead ? realDescription(p.description, p.title) : null;
+  /** Самый новый ролик с объекта идёт в большой карточке вместо снимка. */
+  const video = lead ? getProjectVideos(p.slug).at(-1) : undefined;
+
+  const picture = (
+    <Image
+      src={photo(p)!}
+      alt=""
+      fill
+      sizes={lead ? '(max-width: 767px) 100vw, (max-width: 1280px) 50vw, 570px' : '(max-width: 767px) 120px, (max-width: 1280px) 25vw, 280px'}
+      className={styles.photo}
+    />
+  );
+  const body = (
+    <div className={styles.body}>
+      <h3 className={styles.title} data-card-title="">{tie(p.title)}</h3>
+      {text && <p className={styles.text}>{tie(text)}</p>}
+      <p className={styles.meta}>
+        <span>{tie(p.location)}</span>
+        <span>{[lead && /\d/.test(p.length ?? '') ? tie(p.length!) : null, p.year].filter(Boolean).join(' · ')}</span>
+      </p>
+    </div>
+  );
+
+  if (video) {
+    return <VideoCard href={href} video={video} className={`${styles.card} ${styles.lead}`} photo={picture}>{body}</VideoCard>;
+  }
   return (
-    <CardLink href={`/projects/${p.slug}`} className={`${styles.card} ${lead ? styles.lead : ''}`}>
-      <div className={styles.media} data-card-photo="">
-        <Image
-          src={photo(p)!}
-          alt=""
-          fill
-          sizes={lead ? '(max-width: 767px) 100vw, (max-width: 1280px) 50vw, 570px' : '(max-width: 767px) 120px, (max-width: 1280px) 25vw, 280px'}
-          className={styles.photo}
-        />
-      </div>
-      <div className={styles.body}>
-        <h3 className={styles.title} data-card-title="">{tie(p.title)}</h3>
-        {text && <p className={styles.text}>{tie(text)}</p>}
-        <p className={styles.meta}>
-          <span>{tie(p.location)}</span>
-          <span>{[lead && /\d/.test(p.length ?? '') ? tie(p.length!) : null, p.year].filter(Boolean).join(' · ')}</span>
-        </p>
-      </div>
+    <CardLink href={href} className={`${styles.card} ${lead ? `${styles.lead} ${styles.wide}` : ''}`}>
+      <div className={styles.media} data-card-photo="">{picture}</div>
+      {body}
     </CardLink>
   );
 }

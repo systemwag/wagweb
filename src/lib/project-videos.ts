@@ -6,6 +6,8 @@
 // админки под них нет. Этот же список читает печатная брошюра
 // (portfolio/print/PztmShowcase.tsx — QR-коды), поэтому новый ролик
 // добавляется в одном месте; в брошюре к нему нужна ещё подпись на RU и EN.
+// Порядок — от старых к новым: последний идёт по кругу в большой карточке
+// главной (FeaturedWorks/VideoCard.tsx).
 
 export interface ProjectVideo {
   /** ID ролика на YouTube (часть после youtu.be/) */
@@ -14,6 +16,12 @@ export interface ProjectVideo {
   poster: string;
   /** Подпись на сайте; идёт и в title iframe */
   title: string;
+  /**
+   * С какой секунды ролик идёт в карточке на главной. Начало лучше пропустить: там
+   * заставка, и первые 13 секунд YouTube отдаёт в низком качестве. Картинка
+   * появляется секунды через четыре после этой точки (см. VideoCard.tsx).
+   */
+  loopFrom?: number;
 }
 
 /** Короткая ссылка без ?si=: QR в брошюре из неё получается мельче и читается легче */
@@ -38,6 +46,7 @@ const PROJECT_VIDEOS: Record<string, ProjectVideo[]> = {
       youtubeId: '41bRkf5C8EY',
       poster: '/portfolio/pztm/video-41bRkf5C8EY.webp',
       title: 'Железнодорожный путь на площадке · аэросъёмка, ноябрь 2026',
+      loopFrom: 21,
     },
   ],
 };

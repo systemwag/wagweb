@@ -42,7 +42,7 @@
   transition: border-color var(--t-base);
 }
 
-.lead { grid-row: span 2; }
+.wide { grid-row: span 2; }
 
 .media {
   position: relative;
@@ -54,6 +54,52 @@
 .lead .media { flex: 1 0 auto; aspect-ratio: 16 / 10; }
 
 .photo { object-fit: cover; transition: scale var(--dur-reveal) var(--ease-out); }
+
+/* Карточка с роликом: ссылка во всю ячейку и поверх неё кнопка паузы */
+.cell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Ролик лежит на снимке и проявляется, когда YouTube убрал с кадра свои надписи */
+.video {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  opacity: 0;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+
+.video[data-on] { opacity: 1; }
+
+/* Закрывает всё поле, как object-fit: cover, с запасом: иначе по краю просвечивает
+   полоска снимка. Прижат вправо: там в кадре знак компании */
+.video iframe {
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  width: calc(max(100cqw, 100cqh * 16 / 9) + 4px);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  translate: 0 -50%;
+}
+
+.pause {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 4;
+  padding: 10px 18px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-full);
+  background: var(--bg-primary);
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 .body {
   flex: 1;
@@ -108,7 +154,7 @@
 
 @media (max-width: 1100px) {
   .grid { grid-template-columns: 1fr 1fr; }
-  .lead { grid-row: auto; grid-column: 1 / -1; }
+  .wide { grid-row: auto; grid-column: 1 / -1; }
   .lead .media { aspect-ratio: 16 / 8; }
 }
 

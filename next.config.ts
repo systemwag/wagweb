@@ -5,7 +5,8 @@ import type { NextConfig } from "next";
 // styled JSX) so 'unsafe-inline' stays. External origins: Supabase (storage) and
 // youtube-nocookie.com (player iframe in /news — see VideoEmbed.tsx) вместе
 // с i.ytimg.com для превью внутри плеера. Наши собственные постеры лежат
-// локально в public/news/ — до клика по видео страница в YouTube не ходит.
+// локально в public/ — до клика по видео страница в YouTube не ходит. Кроме
+// главной: там ролик в карточке объекта идёт сам (FeaturedWorks/VideoCard.tsx).
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV !== 'production' ? " 'unsafe-eval'" : ''}`,
